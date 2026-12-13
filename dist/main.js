@@ -1,6 +1,17 @@
 const el=id=>document.getElementById(id),panel=el('panel'),menu=[...document.querySelectorAll('nav button')]
 let game=null,mode='',selection=0,paused=false,ended=false,closing=()=>{},noticeTimer
 let ac,muted=false
+const score = new BattleMusic()
+const musicButton = el('music')
+let musicEnabled = true
+try { musicEnabled = localStorage.getItem('veilfall.music') !== 'off' } catch {}
+musicButton.setAttribute('aria-pressed', musicEnabled)
+musicButton.onclick = () => {
+  musicEnabled = !musicEnabled
+  musicButton.setAttribute('aria-pressed', musicEnabled)
+  try { localStorage.setItem('veilfall.music', musicEnabled ? 'on' : 'off') } catch {}
+  audioOn()
+}
 function audioOn(){
   if(muted||!window.AudioContext)return
   if(!ac)ac=new AudioContext()
@@ -73,6 +84,7 @@ function home(){
   disconnect();game=null;mode='';paused=ended=false;resetInput()
   panel.close();el('pauseBtn').hidden=el('touch').hidden=true
   el('home').hidden=el('hints').hidden=el('art').hidden=false
+  score.stop()
   document.activeElement.blur()
 }
 async function copyCode(){
@@ -160,6 +172,7 @@ addEventListener('pointerdown',e=>{
 el('touch').addEventListener('lostpointercapture',e=>up(e.target.dataset.key))
 function begin(next,nextRound=0,id=0){
   encounter=id
+  score.start(id)
   mode=next;game=newBattle(mode==='solo'?1:2,id)
   if(mode==='guest')round=nextRound
   if(mode==='host'){round++;session.send({type:'start',round,id})}
@@ -188,6 +201,7 @@ function receive(data){
 function checkResult(){
   if(ended||!game.result)return
   ended=true
+  score.stop()
   const win=game.result==='win'
   tone(win?196:124,win?392:31,2,.18)
   checkSummary()
@@ -224,9 +238,13 @@ function frame(){
   const now=performance.now()
   pollPad(now)
   advance(now)
+  score.update(ac, game, musicEnabled && !muted && !paused)
   paint(game,mode==='guest'?1:0,now/1000)
   requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
 setInterval(()=>{if(document.hidden&&mode==='host')advance(performance.now())},50)
-addEventListener('pagehide',disconnect)
+// A physical key or pointer can unlock sound after a controller-only start.
+addEventListener('pointerdown',audioOn,{passive:true})
+addEventListener('keydown',audioOn)
+addEventListener('pagehide',()=>{score.stop();disconnect()})

@@ -8,6 +8,10 @@ for(const file of ['cinzel.woff2','eb-garamond.woff2','title.jpg','arena.jpg']){
   const uri=url(file,file.endsWith('.jpg')?'image/jpeg':'font/woff2')
   page=page.replaceAll(file,()=>uri)
 }
+for(const name of ['eclipse','eclipse-wrath','winter','winter-wrath']){
+  const file='music/'+name+'.mp3'
+  page=page.replaceAll(file,()=>url(file,'audio/mpeg'))
+}
 const licenses=['cinzel','eb-garamond','peerjs'].map(n=>read(n+'-license.txt')).join('\n')
 page=page.replace('</body>',()=>'<script type="text/plain" id="licenses">'+licenses+'</script></body>')
 writeFileSync('dist/Veilfall.html',page)

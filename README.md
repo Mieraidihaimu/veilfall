@@ -10,6 +10,10 @@ One player chooses Host Game. The other chooses Join Game and types the six-char
 
 PeerJS Cloud handles room discovery and signaling. The manual connection option exchanges WebRTC offers and answers by copy and paste. Both modes use Google and Cloudflare STUN for address discovery. Only connect with trusted players, as connection details can reveal network addresses. Gameplay runs on a direct WebRTC data channel. No relay is configured, so restrictive NAT or firewall settings may prevent a connection. The host simulates combat at 60 Hz and sends snapshots to the guest. A disconnect ends the session.
 
+## Battle music
+
+Two original orchestral themes play during combat and build in the second phase. The music note button toggles the score while keeping combat sounds audible. See the [score notes](music/README.md) for the composition and rendering tools.
+
 ## PS5 controller
 
 Connect a DualSense over USB or Bluetooth, focus the game and press a button. Use a browser that exposes a standard Gamepad mapping. The controller prompts appear when the browser detects the pad. Each player uses their own device. The left stick and D-pad navigate menus, Cross selects, and Circle goes back. On the room keypad, Square deletes a character and Triangle submits the code.
