@@ -64,11 +64,13 @@ function leg(side,step,low){
   path([foot-7,y-12,foot+5,y-12,foot+16,y-5,foot+16,y,foot-7,y],metal(foot,10),black,2)
 }
 function knight(p,index,t){
-  const lord=index<0,id=lord?p.id:0,scale=lord?[1.85,1.63,2.02,1.8][id]:1.12,roll=p.a==='roll',dead=!p.hp
-  const fury=lord&&p.phase===2,lit=lord?roster[id].light:index?'#78faff':'#ffe4a6'
-  const cloth=lord?[['#080810','#311a30','#100a15'],['#072844','#55ccef','#122946'],['#2e0b08','#c04010','#2a120e'],['#120819','#73258f','#0c0913']][id]:index?['#041623','#198ba9','#09253d']:['#28070c','#ad1c24','#410812']
+  const guard=index===-2,warden=guard&&p.kind===1
+  const lord=index===-1,id=lord?p.id:0,scale=guard?(warden?1.02:.85):lord?[1.85,1.63,2.02,1.8][id]:1.12,roll=p.a==='roll',dead=!p.hp
+  const fury=lord&&p.phase===2,lit=guard?'#ff9966':lord?roster[id].light:index?'#78faff':'#ffe4a6'
+  const cloth=guard?['#0b0c10',warden?'#946733':'#42354b','#17131f']:lord?[['#080810','#311a30','#100a15'],['#072844','#55ccef','#122946'],['#2e0b08','#c04010','#2a120e'],['#120819','#73258f','#0c0913']][id]:index?['#041623','#198ba9','#09253d']:['#28070c','#ad1c24','#410812']
   let swing=0,charge=0,impact=0
-  if(lord&&attacks[p.a])impact=p.wind
+  if(guard&&p.a==='cut')impact=guards[p.kind].wind
+  else if(lord&&attacks[p.a])impact=p.wind
   else if(p.a==='hit'||p.a==='heavy')impact=p.a==='hit'?.205:.51
   if(impact){
     charge=clamp(p.t/(impact*.68),0,1)*(1-clamp((p.t-impact-.12)/.32,0,1))
@@ -143,7 +145,12 @@ function knight(p,index,t){
   path([2,-1,15,-4],null,lit,2)
   path([0,3,14,0,11,11,6,15],metal(5,8),black)
   for(let i=4;i<12;i+=3)path([i,4,i-1,9],null,black)
-  if(id===1){
+  if(guard){
+    path([-23,12,-16,-14,-5,-23,11,-17,19,-4,9,18,-7,12],gradient(-18,-15,13,3,...cloth),black,2)
+    path([-4,2,7,-11,18,-4,10,14,0,9],black,brass)
+    path([2,-3,15,-4,8,1],lit);glow(8,-2,15,'#ff5929ad')
+    if(warden)path([-19,-3,-19,-24,-8,-14,7,-31,3,-13,14,-18,14,-9],metal(-2,15),brass)
+  }else if(id===1){
     for(let j=-2;j<=2;j++)path([j*6-6,-7,j*10,-38+Math.abs(j)*6,j*6+4,-6,0,4],gradient(0,-34,0,2,'#ecffff','#2798b7','#0b2141'),lit)
     path([-13,-10,16,-9,14,11,4,19,-12,4],'#092334',lit)
     path([-6,-6,15,-4,7,0],lit);glow(7,0,18,'#61faff8c')
@@ -219,7 +226,7 @@ function knight(p,index,t){
   path([14,-2,6,-17,14,-14,20,0,14,14,6,17],brass,black)
   }
   oval(0,0,7,6,metal(0,7),black)
-  if(lord&&impact&&p.t<impact){
+  if((lord||guard)&&impact&&p.t<impact){
     c.shadowBlur=13;c.shadowColor=lit
     path([16,-r,99,0,16,r],null,lit,2)
     glow(94,0,12+30*p.t/impact,lit+'dd')
@@ -240,7 +247,9 @@ function effectsAt(g,t){
       shake=heal?0:hurt?11:slam?7:4
       for(let i=0;i<32;i++)effects.push({x:e.x,y,start:t,vx:Math.random()*490-245,vy:-Math.random()*380,color:hurt?'#f44':heal?'#83ffca':'#ffcf72'})
     }
-    if(e.n||e.type==='evade'||e.type==='break')effects.push({x:e.x,y:hurt?450:307,start:t,label:e.n|| (e.type==='evade'?'Evaded':'Stagger'),color:hurt?'#ff9781':'#fff3c9'})
+    if(e.type==='drain'){
+      effects.push({x:e.x,y:456,start:t,label:'+'+e.n,color:'#94ffbe'})
+    }else if(e.n||e.type==='evade'||e.type==='break')effects.push({x:e.x,y:hurt?450:g.road?375:307,start:t,label:e.n|| (e.type==='evade'?'Evaded':'Stagger'),color:hurt?'#ff9781':'#fff3c9'})
   }
   effects=effects.filter(e=>t-e.start<.7)
   for(const e of effects){
@@ -260,6 +269,64 @@ function bar(x,y,w,h,value,color){
   c.fillStyle=gradient(0,y,0,y+h,color,'#11080a');c.fillRect(x,y,w*value,h)
   c.fillStyle=color;c.fillRect(x,y,w*value,2)
 }
+function drawRoad(g,t){
+  const lit=!g.enemies.some(b=>b.hp),gold=lit?'#ffe5a1':'#938774'
+  // Fixed landmarks make progress along the bridge visible.
+  for(let x=30;x<shrineX;x+=460){
+    const h=85+36*cos(x+g.road)
+    if(g.road===2){
+      const edge=roster[g.boss.id].light
+      path([x-2,615,x-2,337,x+2,337,x+2,615],metal(x,3),brass)
+      path([x,316,x+6,334,x,347,x-6,334],brass,black)
+      const tip=x-103+7*sin(t*3+x)
+      path([x,344,tip-12,365,tip+18,386,tip,421,x,397],gradient(x,344,tip,403,'#110f19',roster[g.boss.id].tint,'#17131b'),black)
+      path([x,349,tip+6,366,tip+27,386,tip+11,412,x,392],null,brass)
+      path([x-38,355,x-30,370,x-38,390,x-46,373],null,edge,2)
+    }
+    path([x-22,615,x-15,615-h,x+2,591-h,x+15,615-h,x+22,615],metal(x,20),black)
+    path([x-12,630-h,x,638-h,x+12,630-h],null,brass,2)
+    path([x-29,615,x-25,594,x+25,594,x+29,615],metal(x,32),black)
+    glow(x,605-h,26,'#ffb85688')
+  }
+  c.save();c.translate(shrineX,615)
+  if(lit){
+    c.fillStyle=gradient(0,-380,0,0,'#ffe69900','#ffc86b66')
+    c.fillRect(-40,-380,80,380)
+    glow(0,-109,160,'#ffb429ae')
+    for(let i=0;i<19;i++)oval(50*sin(i*7+t),-((i*33+70*t)%211),1.5,3,gold)
+  }
+  for(const sign of [-1,1]){
+    c.save();c.scale(sign,1)
+    path([20,-9,26,-100,59,-169,47,-94,58,-13],metal(40,25),black,2)
+    path([28,-23,36,-97,59,-169],null,gold,2)
+    c.restore()
+  }
+  for(let j=0;j<3;j++){
+    const x=74-j*10,y=-j*13
+    path([-x,y,-x+4,y-13,x-4,y-13,x,y],metal(0,x),gold)
+  }
+  const y=-129+sin(t*2.5)*6
+  oval(0,y,39,39,null,gold)
+  path([0,y-58,21,y,0,y+58,-21,y],gradient(-21,0,21,0,gold,lit?'#fffceb':'#403a3b',gold),black)
+  path([0,y-40,9,y,0,y+40,-9,y],lit?'#e6841d':black)
+  if(lit)glow(0,y,57,'#ffea96df')
+  textAt(lit?'Shrine':'Sealed',0,-210,25,gold)
+  c.restore()
+  for(const b of g.enemies){
+    if(!b.hp)continue
+    const spec=guards[b.kind]
+    if(b.a==='cut'&&b.t<spec.wind){
+      const start=b.x-28*b.dir,w=(spec.reach+28)*b.dir
+      c.fillStyle=gradient(0,545,0,615,'#ff330000','#e52d0bdd')
+      c.fillRect(start,545,w,74)
+      path([start,613,start+w*b.t/spec.wind,613],null,'#fff1b7',5)
+    }
+    knight(b,-2,t)
+    const y=b.kind?406:444
+    textAt(spec.name,b.x,y-11,21)
+    bar(b.x-51,y,102,7,b.hp/b.max,'#ff623c')
+  }
+}
 function hud(g,me){
   const b=g.boss,touch=!document.getElementById('touch').hidden&&getComputedStyle(document.getElementById('touch')).display!=='none'
   let pad=W*.036,small=W<700||H<530
@@ -274,11 +341,21 @@ function hud(g,me){
   const yBoss=touch?(W<H?H*.32:H*.24):H*.90,bw=touch?Math.min(W*(W<H?.81:.51),510):Math.min(W*.65,940)
   const center=touch&&W>600&&W>H?W*.62:W/2
   const profile=roster[b.id]
-  textAt(profile.name+', '+profile.title,center,yBoss-13,small?17:26,b.phase===2?'#ffc190':'#ffeac1')
-  bar(center-bw*.5,yBoss,bw,small?8:14,b.hp/b.max,'#f14b32')
+  const active=g.players[me].skills.map(id=>skills[id].name).join('  ·  ')
+  if(active)textAt(active,pad,y+(small?52:75)*g.players.length-5,small?12:17,'#ffd491','left')
+  if(g.road){
+    const alive=g.enemies.filter(b=>b.hp)
+    const hint=alive.length===0?'Walk right to the shrine  ›':alive.length===1?'Defeat the '+guards[alive[0].kind].name:'Defeat both guards'
+    textAt('Path to '+profile.name+'   ·   '+g.road+' / 2',center,yBoss-19,small?14:20,'#f6d392')
+    textAt(hint,center,yBoss+7,small?18:26)
+  }else{
+    textAt(profile.name+', '+profile.title,center,yBoss-13,small?17:26,b.phase===2?'#ffc190':'#ffeac1')
+    bar(center-bw*.5,yBoss,bw,small?8:14,b.hp/b.max,'#f14b32')
+  }
   if(!touch)textAt(padActive?'Stick    Move       R1    Strike       R2    Heavy       Circle    Roll       Square    Heal       Options    Menu':'A / D    Move          J    Strike          K    Heavy          Space    Roll          F    Heal          Esc    Menu',W/2,H*.976,Math.min(18,W/54),'#ddd7c9','center','Garamond')
-  if(g.time<2.3||b.a==='rage'){
-    c.globalAlpha=b.a==='rage'?1:clamp(2.3-g.time,0,1)
+  const elapsed=g.time-g.bossStart
+  if(!g.road&&(elapsed<2.3||b.a==='rage')){
+    c.globalAlpha=b.a==='rage'?1:clamp(2.3-elapsed,0,1)
     textAt(b.a==='rage'?profile.rage:profile.arena,W/2,H*.445,Math.min(W*.06,45),'#ffefd3')
     c.globalAlpha=1
   }
@@ -289,7 +366,13 @@ function paint(g,me,t){
   let b=g.boss
   c.save()
   const portrait=W<H
-  if(portrait){
+  if(g.road){
+    const positions=g.players.map(p=>p.x)
+    const left=Math.min(...positions),right=Math.max(...positions)
+    viewWidth=Math.max(portrait?830:1340,right-left+380)
+    const ahead=Math.min(viewWidth*.21,(viewWidth-(right-left))/2-125)
+    focusX=clamp((left+right)/2+ahead,viewWidth/2-80,Math.max(viewWidth/2-80,shrineX+170-viewWidth/2))
+  }else if(portrait){
     const positions=g.players.map(p=>p.x).concat(b.x)
     const left=Math.min(...positions),right=Math.max(...positions)
     const span=Math.max(640,right-left+330)
@@ -300,11 +383,20 @@ function paint(g,me,t){
   shake*=.81
   c.translate(W/2+shake*(Math.random()-.5),floor+shake*(Math.random()-.5))
   // Parallax follows the action in portrait. The bridge stays at the same height.
-  const bgW=Math.max(W+20,(floor+5)/.78*1.778)
-  const pan=clamp((700-focusX)*.16,(W-bgW)/2,(bgW-W)/2)
+  const bgW=Math.max(W+(g.road?240:20),(floor+5)/.78*1.778)
+  const pan=clamp(((g.road?900:700)-focusX)*.16,(W-bgW)/2,(bgW-W)/2)
   if(arena.naturalWidth)c.drawImage(arena,-bgW/2+pan,-floor-5,bgW,(floor+5)/.78)
   c.scale(scale,scale);c.translate(-focusX,-615)
-  if(b.phase===2||b.id){c.fillStyle=roster[b.id].tint+(b.phase===2?'70':'45');c.fillRect(-400,-2000,2300,3000)}
+  if(b.phase===2||b.id||g.road===2){c.fillStyle=roster[b.id].tint+(b.phase===2?'70':g.road===1?'23':g.road===2?'38':'45');c.fillRect(-2000,-2000,6000,3000)}
+  if(g.road)drawRoad(g,t)
+  else drawBoss(g,t)
+  drawParty(g,me,t)
+  effectsAt(g,t);c.restore()
+  c.fillStyle=gradient(0,0,0,H,'#000a','#0000','#0000','#0000','#000d')
+  c.fillRect(0,0,W,H);drifting(t);hud(g,me)
+}
+function drawBoss(g,t){
+  const b=g.boss
   drawHazards(g,t)
   if(attacks[b.a]&&b.t<b.wind){
     let progress=b.t/b.wind,reach=attacks[b.a].reach
@@ -318,16 +410,15 @@ function paint(g,me,t){
     textAt(b.a.toUpperCase(),b.x,249,23,'#ffdc9a')
   }
   knight(b,-1,t)
+}
+function drawParty(g,me,t){
   g.players.forEach((p,i)=>{
     knight(p,i,t)
     if(g.players.length>1){
       if(p.hp)textAt(i===me?'YOU':'ALLY',p.x,433,17,i?'#a6faff':'#ffcf9d')
-      else{bar(p.x-55,525,110,9,p.revive/1.5,'#8debbc');textAt(g.reviveCooldown>0?'Revive in '+Math.ceil(g.reviveCooldown)+'s':'Stand near to revive',clamp(p.x,120,1280),511,20)}
+      else{bar(p.x-55,525,110,9,p.revive/1.5,'#8debbc');textAt(g.reviveCooldown>0?'Revive in '+Math.ceil(g.reviveCooldown)+'s':'Stand near to revive',clamp(p.x,120,g.road?shrineX:1280),511,20)}
     }
   })
-  effectsAt(g,t);c.restore()
-  c.fillStyle=gradient(0,0,0,H,'#000a','#0000','#0000','#0000','#000d')
-  c.fillRect(0,0,W,H);drifting(t);hud(g,me)
 }
 function drawHazards(g,t){
   const b=g.boss

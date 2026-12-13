@@ -27,34 +27,106 @@ const attacks={
   crush:{reach:204,wind:1.17,recovery:1.64,damage:38},
   dash:{reach:176,wind:.85,recovery:1.28,damage:30}
 }
+// Each shrine offers one row. Players keep their two choices until the run ends.
+const skills=[
+  {name:'Frenzy',gain:'Strikes deal 56 damage instead of 39',cost:'Heavy damage falls from 87 to 65',hit:56,heavy:65},
+  {name:'Sunder',gain:'Heavy damage rises from 87 to 120',cost:'Heavy attacks cost 40 stamina instead of 34',heavy:120,heavyCost:40},
+  {name:'Blood Pact',gain:'Recover 5 HP per enemy hit',cost:'Carry 2 flasks instead of 3',drain:5,flasks:2},
+  {name:'Fleetfoot',gain:'Rolls cost 12 stamina instead of 23',cost:'Flasks heal 32 HP instead of 48',rollCost:12,heal:32},
+  {name:'Ironhide',gain:'Take 25% less damage',cost:'Recover 24 stamina per second instead of 31',incoming:.75,regen:24},
+  {name:'Overdrive',gain:'Recover 46 stamina per second instead of 31',cost:'Take 20% more damage',regen:46,incoming:1.2}
+]
+const shrineX=1650
+const guards=[
+  {name:'Hollow',hp:78,speed:158,reach:123,wind:.78,damage:12},
+  {name:'Warden',hp:150,speed:113,reach:157,wind:1.07,damage:21}
+]
 function fighter(x){
-  return {x,hp:100,st:100,flasks:3,dir:1,move:0,step:0,a:'',t:0,regen:0,flash:0,revive:0}
+  return {x,skills:[],hp:100,st:100,flasks:3,dir:1,move:0,step:0,a:'',t:0,regen:0,flash:0,revive:0}
 }
-function newBattle(count,id=0){
+function newBattle(count,id=0,path=false){
   if(!validBoss(id))id=0
   const max=Math.round(roster[id].hp*(count===2?1480/900:1))
-  return {time:0,reviveCooldown:0,waves:[],players:count===1?[fighter(345)]:[fighter(280),fighter(410)],
+  const g={path,road:0,choosing:false,enemies:[],bossStart:0,time:0,reviveCooldown:0,waves:[],players:count===1?[fighter(345)]:[fighter(280),fighter(410)],
     boss:{...fighter(1040),id,marks:[],dir:-1,hp:max,max,index:0,phase:1,cool:1.2,poise:0},
     result:'',events:[],serial:0}
+  if(path)startRoad(g,1)
+  return g
+}
+function startRoad(g,road){
+  g.road=road
+  g.enemies=(road===1?[[790,0]]:[[745,0],[1120,1]]).map(([x,kind])=>{
+    const max=Math.round(guards[kind].hp*(g.players.length===2?1.6:1))
+    return {...fighter(x),kind,max,hp:max,dir:-1,awake:false}
+  })
+  g.players.forEach((p,i)=>p.x=145+i*115)
+}
+function validSkill(id,row){
+  return Number.isInteger(id)&&id>=row*3&&id<row*3+3
+}
+function takeSkill(g,index,id){
+  const p=g.players[index]
+  if(!g.choosing||!p||p.skills.length!==g.road-1||!validSkill(id,g.road-1))return
+  p.skills.push(id)
+  if(g.players.some(q=>q.skills.length<g.road))return
+  const next=g.road===1?2:0
+  const fresh=newBattle(g.players.length,g.boss.id)
+  fresh.players.forEach((q,i)=>{
+    q.skills=g.players[i].skills
+    q.flasks=skills[q.skills[0]].flasks??3
+  })
+  if(next)startRoad(fresh,next)
+  Object.assign(g,fresh,{path:true,time:g.time,bossStart:g.time,serial:g.serial})
+  for(const p of g.players)eventAt(g,'heal',p.x)
+}
+function closest(from,list){
+  return list.reduce((a,p)=>Math.abs(p.x-from.x)<Math.abs(a.x-from.x)?p:a)
+}
+function guardStep(g,b,dt){
+  if(!b.hp)return
+  const alive=g.players.filter(p=>p.hp)
+  if(!alive.length)return
+  const target=closest(b,alive),dist=Math.abs(target.x-b.x),spec=guards[b.kind]
+  b.t+=dt;b.move=0;b.flash=Math.max(0,b.flash-dt)
+  if(!b.a){
+    b.dir=Math.sign(target.x-b.x)||b.dir
+    if(dist<500)b.awake=true
+    if(!b.awake)return
+    if(dist<=spec.reach-25){b.a='cut';b.t=0;eventAt(g,'wind',b.x)}
+    else{b.move=b.dir;b.step+=dt*10;b.x+=b.dir*spec.speed*dt}
+  }else if(b.a==='hurt'){
+    if(b.t>.38)b.a=''
+  }else{
+    if(b.t>=spec.wind&&b.t-dt<spec.wind){
+      eventAt(g,'slam',b.x+b.dir*80)
+      for(const p of alive){
+        const d=(p.x-b.x)*b.dir
+        if(d>=-28&&d<=spec.reach)hurt(g,p,spec.damage,b.dir)
+      }
+    }
+    if(b.t>spec.wind+1.08)b.a=''
+  }
 }
 function eventAt(g,type,x,n=0){
   g.events.push({id:++g.serial,type,x,n})
   if(g.events.length>10)g.events.shift()
 }
 function playerStep(g,p,input,dt){
-  const b=g.boss
+  const foes=g.road?g.enemies.filter(b=>b.hp):[g.boss]
+  const offense=skills[p.skills[0]],defense=skills[p.skills[1]]
   p.flash=Math.max(0,p.flash-dt)
   p.move=0
   if(!p.hp)return
   p.t+=dt
   p.regen-=dt
-  if(p.regen<=0)p.st=Math.min(100,p.st+31*dt)
+  if(p.regen<=0)p.st=Math.min(100,p.st+(defense?.regen??31)*dt)
   if(p.t>=actionTimes[p.a])p.a=''
   if(!p.a){
-    p.dir=Math.sign(b.x-p.x)||p.dir
+    p.dir=foes.length?Math.sign(closest(p,foes).x-p.x)||p.dir:input.move||p.dir
     const a=input.action
-    if(a && costs[a]<=p.st && (a!=='heal'||(p.flasks&&p.hp<100))){
-      p.a=a;p.t=0;p.st-=costs[a];p.regen=actionTimes[a]+.12
+    const cost=(a==='heavy'?offense?.heavyCost:a==='roll'?defense?.rollCost:null)??costs[a]
+    if(a && cost<=p.st && (a!=='heal'||(p.flasks&&p.hp<100))){
+      p.a=a;p.t=0;p.st-=cost;p.regen=actionTimes[a]+.12
       if(a==='roll')p.dir=input.move||-p.dir
       if(a==='heal')p.flasks--
       if(a==='roll')eventAt(g,'roll',p.x)
@@ -68,18 +140,28 @@ function playerStep(g,p,input,dt){
     p.x+=p.dir*dt*665*Math.sin(Math.PI*p.t/.53)
   }else if(p.a==='heal'){
     if(p.t>=.76&&p.t-dt<.76){
-      p.hp=Math.min(100,p.hp+48);eventAt(g,'heal',p.x)
+      p.hp=Math.min(100,p.hp+(defense?.heal??48));eventAt(g,'heal',p.x)
     }
   }else if(p.a==='hit'||p.a==='heavy'){
     const heavy=p.a==='heavy',impact=heavy?.51:.205
     if(p.t<impact&&p.t>impact-.12)p.x+=dt*p.dir*215
     if(p.t>=impact&&p.t-dt<impact){
-      const dist=(b.x-p.x)*p.dir
       eventAt(g,'swing',p.x)
-      if(dist>=-40&&dist<=(heavy?189:166)){
-        const dmg=heavy?87:39
+      for(const b of foes){
+        const dist=(b.x-p.x)*p.dir
+        if(dist< -40||dist>(heavy?189:166))continue
+        const dmg=heavy?(offense?.heavy??87):(offense?.hit??39)
+        if(offense?.drain&&p.hp<100&&b.hp){
+          const gain=Math.min(100-p.hp,offense.drain)
+          p.hp+=gain
+          eventAt(g,'drain',p.x,gain)
+        }
         b.hp=Math.max(0,b.hp-dmg);b.flash=.135
         eventAt(g,'strike',b.x,dmg)
+        if(g.road){
+          if(heavy||!b.kind){b.a='hurt';b.t=0;b.move=0}
+          continue
+        }
         b.poise+=heavy?32:9
         if(b.poise>=100&&b.a!=='rage'){
           b.poise=0;b.a='stun';b.t=0;b.move=0
@@ -88,17 +170,19 @@ function playerStep(g,p,input,dt){
       }
     }
   }
-  p.x=clamp(p.x,55,1345)
-  if(p.a!=='roll'&&Math.abs(b.x-p.x)<57){
+  const b=foes.length&&closest(p,foes)
+  if(b&&p.a!=='roll'&&Math.abs(b.x-p.x)<57){
     const side=Math.sign(p.x-b.x)||-p.dir
-    p.x=clamp(b.x+side*57,55,1345)
+    p.x=b.x+side*57
   }
+  p.x=clamp(p.x,55,g.road?shrineX:1345)
 }
 function hurt(g,p,damage,dir){
   if(!p.hp||p.a==='hurt')return
   if(p.a==='roll'&&p.t<.415){eventAt(g,'evade',p.x);return}
+  damage=Math.round(damage*(skills[p.skills[1]]?.incoming??1))
   p.hp=Math.max(0,p.hp-damage)
-  p.a='hurt';p.t=0;p.flash=.26;p.x=clamp(p.x+dir*68,55,1345)
+  p.a='hurt';p.t=0;p.flash=.26;p.x=clamp(p.x+dir*68,55,g.road?shrineX:1345)
   eventAt(g,'wound',p.x,damage)
 }
 function waveStep(g,dt){
@@ -117,7 +201,7 @@ function waveStep(g,dt){
 }
 function bossStep(g,dt){
   const b=g.boss,alive=g.players.filter(p=>p.hp)
-  const target=alive.reduce((a,p)=>Math.abs(p.x-b.x)<Math.abs(a.x-b.x)?p:a)
+  const target=closest(b,alive)
   const distance=Math.abs(target.x-b.x)
   b.move=0;b.t+=dt;b.cool-=dt;b.flash=Math.max(0,b.flash-dt)
   if(b.hp<=b.max*.5&&b.phase===1){
@@ -131,7 +215,7 @@ function bossStep(g,dt){
     b.dir=Math.sign(target.x-b.x)||b.dir
     const profile=roster[b.id],pattern=profile.pattern
     let next=pattern[b.index%pattern.length]
-    if(distance>355&&g.time>5&&!attacks[next].range)next=b.id===1?'frost':b.id===3?'blink':'dash'
+    if(distance>355&&g.time-g.bossStart>5&&!attacks[next].range)next=b.id===1?'frost':b.id===3?'blink':'dash'
     if(b.cool<=0&&distance<=(attacks[next].range??(next==='dash'?560:attacks[next].reach-55))){
       b.a=next;b.t=0;b.index++
       b.wind=attacks[next].wind*(b.phase===2?.8:1)
@@ -176,12 +260,17 @@ function bossStep(g,dt){
   if(t>atk.recovery*(b.phase===2?.77:1)){b.a='';b.cool=.13}
 }
 function tick(g,inputs,dt){
-  if(g.result)return
+  if(g.result||g.choosing)return
   g.time+=dt
   g.players.forEach((p,i)=>playerStep(g,p,inputs[i],dt))
-  if(!g.boss.hp){g.result='win';return}
-  if(g.time>1)bossStep(g,dt)
-  waveStep(g,dt)
+  if(g.road){
+    for(const b of g.enemies)guardStep(g,b,dt)
+    if(!g.enemies.some(b=>b.hp)&&g.players.some(p=>p.hp&&p.x>=shrineX-60))g.choosing=true
+  }else{
+    if(!g.boss.hp){g.result='win';return}
+    if(g.time-g.bossStart>1)bossStep(g,dt)
+    waveStep(g,dt)
+  }
   if(!g.players.some(p=>p.hp)){g.result='loss';return}
   g.reviveCooldown=Math.max(0,g.reviveCooldown-dt)
   for(const p of g.players){
