@@ -263,7 +263,7 @@ function bar(x,y,w,h,value,color){
 function hud(g,me){
   const b=g.boss,touch=!document.getElementById('touch').hidden&&getComputedStyle(document.getElementById('touch')).display!=='none'
   let pad=W*.036,small=W<700||H<530
-  const w=Math.min(300,W*(W<540?.49:.32)),y=small?31:45
+  const w=Math.min(300,W*(W<380?.42:W<540?.49:.32)),y=small?31:45
   g.players.forEach((p,i)=>{
     const x=pad,top=y+(small?52:75)*i
     textAt((g.players.length===1?'Knight':(i?'Azure':'Crimson')+(i===me?'  ·  You':'')),x,top-11,small?12:17,'#fff1d4','left')

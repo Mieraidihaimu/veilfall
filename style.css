@@ -108,3 +108,6 @@ dialog.picker{width:min(960px,94vw);padding:32px clamp(16px,3vw,44px) 18px;backg
   .boss span{font-size:.9rem}
   #tip{font-size:1rem;margin-top:10px}
 }
+
+#music span{font-size:1.2em;line-height:1}
+#music[aria-pressed="false"] span{opacity:.55;text-decoration:line-through}
