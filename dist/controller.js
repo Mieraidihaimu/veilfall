@@ -31,7 +31,7 @@ function stepFocus(dx,dy){
     panel.querySelector('.picked').focus()
     return
   }
-  const grid=current.closest('#keypad,#roster')
+  const grid=current.closest('#keypad,#roster,.duel #skills')
   if(grid){
     const columns=getComputedStyle(grid).gridTemplateColumns.split(' ').length
     if(grid.id==='roster'&&dy&&
@@ -40,6 +40,12 @@ function stepFocus(dx,dy){
       return
     }
     const delta=dx+dy*(columns===grid.children.length?1:columns)
+    if(grid.id==='skills'&&dy){
+      const items=[...grid.children],next=items.indexOf(current)+dy*columns
+      if(items[next])items[next].focus()
+      else panel.querySelector('[data-act=home]').focus()
+      return
+    }
     if(grid.id==='roster'||dx){
       const items=[...grid.children]
       items[(items.indexOf(current)+delta+items.length)%items.length].focus()

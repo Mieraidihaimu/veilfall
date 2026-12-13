@@ -1,5 +1,3 @@
-const canvas=document.getElementById('screen')
-let c=canvas.getContext('2d')
 const arenas=['arena.jpg','choir.jpg','vault.jpg','hour.jpg','realms.jpg','realms.jpg'].map(src=>{
   const img=new Image()
   img.src=src
@@ -7,12 +5,6 @@ const arenas=['arena.jpg','choir.jpg','vault.jpg','hour.jpg','realms.jpg','realm
 })
 // Height of the walkable ledge in each painting.
 const ledges=[.78,.81,.787,.797,.807,.807]
-let W,H,dpr
-function resize(){
-  W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio,2)
-  canvas.width=W*dpr;canvas.height=H*dpr
-}
-resize();addEventListener('resize',resize)
 const PI=Math.PI,sin=Math.sin,cos=Math.cos
 function path(points,fill,edge,width=1){
   c.beginPath();c.moveTo(points[0],points[1])
@@ -27,15 +19,21 @@ function oval(x,y,rx,ry,col,edge){
 }
 function gradient(x,y,u,v,...colors){
   let g=c.createLinearGradient(x,y,u,v)
-  colors.forEach((col,i)=>g.addColorStop(i/(colors.length-1),col));return g
+  colors.forEach((col,i)=>{
+    g.addColorStop(i/colors.length,col)
+    g.addColorStop((i+1)/colors.length,col)
+  })
+  return g
 }
 function glow(x,y,r,col){
-  const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'transparent')
-  oval(x,y,r,r,g)
-}
-function textAt(text,x,y,size,color='#ffedcc',align='center',font='Cinzel'){
-  c.save();c.fillStyle=color;c.textAlign=align;c.font=size+'px '+font
-  c.shadowColor='#05080c';c.shadowBlur=5;c.shadowOffsetY=2;c.fillText(text,x,y);c.restore()
+  const g=c.createRadialGradient(x,y,0,x,y,r)
+  const ink=col.slice(0,7)
+  for(const [stop,alpha] of [[0,'e0'],[.24,'e0'],[.24,'90'],[.51,'90'],[.51,'48'],[.78,'48'],[.78,'20'],[1,'20']]){
+    g.addColorStop(stop,ink+alpha)
+  }
+  c.save()
+  c.globalAlpha*=col.length===9?parseInt(col.slice(7),16)/255:1
+  oval(x,y,r,r,g);c.restore()
 }
 const sparks=Array.from({length:85},()=>[Math.random(),Math.random(),Math.random()])
 function drifting(t,id=0){
@@ -57,7 +55,9 @@ function drifting(t,id=0){
 }
 const black='#070a11',brass='#c4995c'
 function metal(x,r){
-  return gradient(x-r,0,x+r,0,'#15212c','#060c15','#354553','#1a2029','#97a7af','#273440')
+  // Keep highlights on the upper left even when the actor turns.
+  const sign=c.getTransform().a<0?-1:1
+  return gradient(x-r*sign,-r,x+r*sign,r,'#a4b5c1','#728399','#475872','#2a3449','#101321')
 }
 // Each segment is posed between two joints so the plates move with the limb.
 function segment(x,y,u,v,r){
@@ -75,20 +75,38 @@ function leg(side,step,low){
   segment(knee,-33+y+low*.48,foot,-7+y,8)
   path([foot-7,y-12,foot+5,y-12,foot+16,y-5,foot+16,y,foot-7,y],metal(foot,10),black,2)
 }
-function knight(p,index,t){
+// Authored keys: windup, weapon arc, compression and torso lean. Impact is
+// pinned to the simulation even when phase two shortens the preparation.
+function attackPose(t,impact){
+  if(!impact)return [0,0,0,0]
+  if(t<impact*.28)return [.32,0,6,-.08]
+  if(t<impact*.64)return [.75,0,2,-.18]
+  if(t<impact-.05)return [1,0,-4,-.29]
+  if(t<impact)return [1,.46,-2,-.04]
+  if(t<impact+.10)return [1,1,9,.28]
+  if(t<impact+.18)return [.72,.78,12,.33]
+  if(t<impact+.31)return [.28,.34,5,.16]
+  return [0,0,0,0]
+}
+const stride=[0,.68,1,.65,0,-.68,-1,-.65]
+function gait(step){return stride[Math.floor(step*4/PI)%8]}
+const tumble=[
+  [0,34,.94,.65],[.64,44,.84,.73],[1.45,52,.78,.82],[2.4,53,.76,.76],
+  [3.24,54,.75,.73],[4.12,51,.83,.73],[5.18,43,.82,.71],[6.08,35,1,.63]
+]
+function snap(x){return Math.round(x/unit)*unit}
+function knight(p,index,t,stats){
+  t=Math.floor(t*8)/8
   const guard=index===-2,warden=guard&&p.kind===1
   const lord=index===-1,id=lord?p.id:0,scale=guard?(warden?1.02:.85):lord?[1.85,1.63,2.02,1.8,1.87,1.84][id]:1.12,roll=p.a==='roll',dead=!p.hp
   const fury=lord&&p.phase===2,lit=guard?'#ff9966':lord?roster[id].light:index?'#78faff':'#ffe4a6'
   const cloth=guard?['#0b0c10',warden?'#946733':'#42354b','#17131f']:lord?[['#080810','#311a30','#100a15'],['#072844','#55ccef','#122946'],['#2e0b08','#c04010','#2a120e'],['#120819','#73258f','#0c0913'],['#061b13','#38803b','#152920'],['#533328','#fff5d2','#b58945']][id]:index?['#041623','#198ba9','#09253d']:['#28070c','#ad1c24','#410812']
-  let swing=0,charge=0,impact=0
-  if(guard&&p.a==='cut')impact=guards[p.kind].wind
+  let impact=0
+  if(guard&&p.a==='cut')impact=stats.wind
   else if(lord&&attacks[p.a])impact=p.wind
   else if(p.a==='hit'||p.a==='heavy')impact=p.a==='hit'?.205:.51
-  if(impact){
-    charge=clamp(p.t/(impact*.68),0,1)*(1-clamp((p.t-impact-.12)/.32,0,1))
-    swing=clamp((p.t-impact+.11)/.2,0,1)*charge
-  }
-  c.save();c.translate(p.x,615);c.scale(scale*p.dir,scale)
+  const [charge,swing,compress,lean]=attackPose(p.t,impact)
+  c.save();c.translate(snap(p.x),615);c.scale(scale*p.dir,scale)
   oval(0,1,54,6,'#02050bad')
   if(id===1||id===5)c.translate(0,-10+sin(t*3)*5)
   if(id===2)c.scale(1.22,1)
@@ -96,11 +114,11 @@ function knight(p,index,t){
   if(p.a==='blink'&&p.t<.22)c.globalAlpha=.28+p.t*3
   if(dead){c.translate(-12,-19);c.rotate(-1.46);c.globalAlpha=.65}
   if(roll){
-    c.translate(0,-46);c.rotate(2*PI*p.t/.53);c.scale(.83,.74);c.translate(0,60)
-    c.globalAlpha=.78
+    const [turn,lift,sx,sy]=tumble[Math.min(7,Math.floor(p.t*8/actionTimes.roll))]
+    c.translate(0,-lift);c.rotate(turn);c.scale(sx,sy);c.translate(0,60)
   }
-  const stagger=p.a==='stun'||p.a==='hurt',low=stagger?16:sin(t*2.9)*1.7+(p.move?Math.abs(sin(p.step))*4:0)+swing*6
-  const walk=p.move?sin(p.step):0
+  const stagger=p.a==='stun'||p.a==='hurt',walk=p.move?gait(p.step):0
+  const low=stagger?16:compress+Math.round(sin(t*2.9)*1.7)+Math.abs(walk)*4
   const fire=fury||p.a==='rage'
   if(lord){
     glow(0,-100,100,lit+(fire?'c0':'69'))
@@ -145,7 +163,7 @@ function knight(p,index,t){
     }
   }
   c.translate(0,-60+low)
-  c.rotate(stagger?.52:roll?.46:.09+.12*p.move*p.dir-.29*charge+.57*swing)
+  c.rotate(stagger?.52:roll?.46:.09+.12*p.move*p.dir+lean)
   segment(10,-36,22,-16,8);segment(22,-16,27,3,7)
   path([-19,-40,2,-51,21,-39,22,-26,12,-4,19,15,-4,28,-22,19,-15,-4],metal(0,23),black,2)
   for(let i=0;i<5;i++){
@@ -213,7 +231,11 @@ function knight(p,index,t){
   }
   c.restore()
   let handX=20-charge*19+swing*40,handY=-8-charge*46+swing*29
-  if(p.a==='heal'){handY=-44;handX=19;glow(20,-40,32,'#ffbd32')}
+  if(p.a==='heal'){
+    handY=p.t<.2?-22:p.t<.76?-44:-12;handX=20
+    glow(handX,handY,32,'#ffbd32')
+    path([14,handY-12,26,handY-12,30,handY+2,12,handY+3],'#ff6946',brass,3)
+  }
   segment(-10,-34,handX*.5-7,handY+6,9)
   segment(handX*.5-7,handY+6,handX,handY,8)
   for(let i=0;i<3;i++){
@@ -228,6 +250,7 @@ function knight(p,index,t){
     glow(-19,-34,23,'#ff54007a')
   }
   c.translate(handX,handY)
+  if(p.a!=='heal'){
   let angle=-.51-1.82*charge+2.57*swing
   if(stagger||roll||p.a==='heal')angle=.6
   if(swing>0&&p.t<impact+.14){
@@ -240,7 +263,7 @@ function knight(p,index,t){
     c.restore()
   }
   c.rotate(angle)
-  const r=lord?8:4
+  const r=lord?8:6
   if(id){
     path([-34,-3,88,-3,88,3,-34,3],gradient(0,-3,0,3,brass,black,brass),black)
     if(id===1){
@@ -263,14 +286,14 @@ function knight(p,index,t){
   }else{
   path([-17,-2,15,-2,15,2,-17,2],brass,black)
   path([12,-r,78,-r*.68,99,0,78,r*.68,12,r],gradient(0,-r,0,r,'#fff4ca','#737b89','#182128','#b7c5ca'),black)
-  path([16,0,94,0],null,lord?lit:'#eee8d6',1.2)
+  path([16,-1,94,0],null,lord?lit:'#eee8d6',lord?3:4)
   path([14,-2,6,-17,14,-14,20,0,14,14,6,17],brass,black)
   }
   oval(0,0,7,6,metal(0,7),black)
   if((lord||guard)&&impact&&p.t<impact){
-    c.shadowBlur=13;c.shadowColor=lit
-    path([16,-r,99,0,16,r],null,lit,2)
+    path([16,-r,99,0,16,r],null,lit,4)
     glow(94,0,12+30*p.t/impact,lit+'dd')
+  }
   }
   c.restore()
   if(p.flash>0)glow(p.x,615-scale*77,scale*85,'#fff0c8bb')
@@ -299,7 +322,7 @@ function effectsAt(g,t){
   for(const e of effects){
     let a=t-e.start
     c.globalAlpha=Math.min(1,(.7-a)*3)
-    if(e.label)textAt(e.label,e.x,e.y-a*115,36,e.color)
+    if(e.label)textAt(e.label,e.x,e.y-a*115,7*unit,e.color)
     else{
       const x=e.x+e.vx*a,y=e.y+e.vy*a+410*a*a
       path([x,y,x+e.vx*.035,y+(e.vy+820*a)*.035],null,e.color,2)
@@ -313,12 +336,13 @@ function bar(x,y,w,h,value,color){
   c.fillStyle=gradient(0,y,0,y+h,color,'#11080a');c.fillRect(x,y,w*value,h)
   c.fillStyle=color;c.fillRect(x,y,w*value,2)
 }
-function drawRoad(g,t){
+function drawRoad(g,t,me){
   const shrineX=fromGate(g,g.end-105)
   for(const trap of g.traps)eruption(trap.x,trap.r,trap.t,trap.wind,roster[g.boss.id].light)
   const lit=!g.enemies.some(b=>b.hp),gold=lit?'#ffe5a1':'#938774'
   // Fixed landmarks make progress along the bridge visible.
   for(let x=30;x<g.end;x+=460){
+    if(lit&&Math.abs(x-bellX(g,1))<480)continue
     if(Math.abs(x-shrineX)<130||Math.abs(x-focusX)>viewWidth*.6)continue
     const h=85+36*cos(x+g.road)
     if(g.road===2){
@@ -335,7 +359,7 @@ function drawRoad(g,t){
     path([x-29,615,x-25,594,x+25,594,x+29,615],metal(x,32),black)
     glow(x,605-h,26,'#ffb85688')
   }
-  if(lit)drawBells(g,t)
+  if(lit)drawBells(g,t,me)
   c.save();c.translate(shrineX,615)
   if(lit){
     c.fillStyle=gradient(0,-380,0,0,'#ffe69900','#ffc86b66')
@@ -361,81 +385,139 @@ function drawRoad(g,t){
   textAt(lit?'Shrine':'Sealed',0,-210,25,gold)
   c.restore()
   for(const b of g.enemies){
-    if(!b.hp)continue
-    const spec=guards[b.kind]
+    if(!b.hp||Math.abs(focusX-b.x)>viewWidth/2+500)continue
+    const spec=guardStats(g,b.kind)
     if(b.a==='cut'&&b.t<spec.wind){
       const start=b.x-28*b.dir,w=(spec.reach+28)*b.dir
       c.fillStyle=gradient(0,545,0,615,'#ff330000','#e52d0bdd')
       c.fillRect(start,545,w,74)
-      path([start,613,start+w*b.t/spec.wind,613],null,'#fff1b7',5)
     }
-    if(b.kind<2)knight(b,-2,t)
+    if(b.kind<2)knight(b,-2,t,spec)
     else drawCreature(b,t)
     const y=[454,421,355,391,290,273,312,365][b.kind]
     const warning=b.a&&b.a!=='hurt'&&b.t<spec.wind
-    c.fillStyle='#070c14cd';c.fillRect(b.x-82,y-35,164,38)
+    const half=Math.max(84,(measure(spec.name)+9)*unit/2)
+    if(Math.abs(focusX-b.x)>viewWidth/2-half)continue
+    c.fillStyle='#070c14ed';c.fillRect(b.x-half,y-46,half*2,48)
     textAt(warning?b.a.toUpperCase():spec.name,b.x,y-11,21,warning?'#ffba79':'#fff1cc')
     if(warning)bar(b.x-51,y+13,102,3,b.t/spec.wind,'#ffdc77')
     bar(b.x-51,y,102,7,b.hp/b.max,'#ff623c')
   }
 }
-function hud(g,me){
-  const b=g.boss,touch=!document.getElementById('touch').hidden&&getComputedStyle(document.getElementById('touch')).display!=='none'
-  const small=W<760||H<530
-  drawStatus(g,me,touch,small)
-  const profile=roster[b.id],elapsed=g.time-g.bossStart
-  if(!g.road&&(elapsed<2.3||b.a==='rage')){
-    c.globalAlpha=b.a==='rage'?1:clamp(2.3-elapsed,0,1)
-    const line=g.path&&b.a==='rage'?chapters[b.id].defiance:''
-    const y=H*(W<H?.47:touch?.50:.395)
-    c.fillStyle=gradient(0,0,W,0,'#06061600','#060616a6','#06061600')
-    c.fillRect(0,y-Math.min(W*.08,54),W,Math.min(W*.08,54)+(line?42:16))
-    textAt(b.a==='rage'?profile.rage:profile.arena,W/2,y,Math.min(W*.06,45),'#ffefd3')
-    if(line)textAt('“'+line+'”',W/2,y+Math.min(W*.065,30),Math.min(W*.043,25),'#ffebba','center','Garamond')
-    c.globalAlpha=1
+// The masonry follows the world, independent of the painted skyline.
+function paving(g){
+  const top=615,step=16*unit
+  const start=Math.max(0,Math.floor((focusX-viewWidth/2)/step)-1)
+  const end=Math.min(Math.ceil(g.end/step),Math.ceil((focusX+viewWidth/2)/step)+1)
+  for(let i=start;i<end;i++){
+    const x=i*step
+    c.fillStyle='#101321';c.fillRect(x,top,step,unit*6)
+    c.fillStyle=['#475872','#2a3449','#3e425b'][i%3];c.fillRect(x,top,step-unit,unit*4)
+    c.fillStyle='#f3c6a1';c.fillRect(x,top,step-unit,unit)
+    c.fillStyle='#728399';c.fillRect(x,top+unit,unit,unit*2)
+    c.fillStyle='#1b2031';c.fillRect(x+unit*(i%5+4),top+unit*3,unit*5,unit)
   }
 }
 function paint(g,me,t){
-  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H)
-  if(!g){drifting(t);return}
-  let b=g.boss
-  c.save()
-  const portrait=W<H
-  if(g.road){
-    const positions=g.players.filter(p=>p.a!=='fall'||g.result).map(p=>p.x)
-    const left=Math.min(...positions),right=Math.max(...positions)
-    viewWidth=Math.max(portrait?930:1340,right-left+380)
-    const ahead=Math.min(viewWidth*.21,(viewWidth-(right-left))/2-125)
-    focusX=clamp((left+right)/2+(reversed(g)?-ahead:ahead),viewWidth/2-80,Math.max(viewWidth/2-80,g.end+90-viewWidth/2))
-  }else if(portrait){
-    const positions=g.players.filter(p=>p.a!=='fall'||g.result).map(p=>p.x).concat(b.x)
-    const left=Math.min(...positions),right=Math.max(...positions)
-    const span=Math.max(640,right-left+330)
-    viewWidth+=(span-viewWidth)*.084
-    focusX+=((right+left)/2-focusX)*.094
-  }else{focusX=700;viewWidth=1560}
-  const scale=Math.min(W/viewWidth,H/675),floor=H*(portrait?.70:.78)
-  shake*=.81
-  c.translate(W/2+shake*(Math.random()-.5),floor+shake*(Math.random()-.5))
-  // Parallax follows the action in portrait. The bridge stays at the same height.
-  const background=arenas[b.id].naturalWidth?b.id:0,arena=arenas[background]
-  const bgH=(floor+2)/ledges[background]
-  const bgW=Math.max(W+(g.road?W*.38:20),bgH*1.778)
-  const pan=clamp((g.end/2-focusX)*.085,(W-bgW)/2,(bgW-W)/2)
-  c.fillStyle='#070a12';c.fillRect(-W,-floor-10,W*2,H+15)
-  if(arena.naturalWidth){
-    const h=arena.naturalHeight/(background>3?2:1)
-    c.drawImage(arena,0,background===5?h:0,arena.naturalWidth,h,-bgW/2+pan,-floor-2,bgW,bgH)
+  display.clearRect(0,0,canvas.width,canvas.height)
+  if(!g){
+    c=display;c.save();c.scale(zoom,zoom);drifting(t);c.restore();return
   }
-  c.scale(scale,scale);c.translate(-focusX,-615)
-  if(b.phase===2||g.road===2){c.fillStyle=roster[b.id].tint+(b.phase===2?'43':'17');c.fillRect(-2000,-2000,g.end+4000,3000)}
+  const b=g.boss,portrait=W<H
+  const touch=!padActive&&getComputedStyle(document.getElementById('touch')).display!=='none'
+  const positions=g.players.filter(p=>p.a!=='fall'||g.result).map(p=>p.x)
+  if(!g.road)positions.push(b.x)
+  const left=Math.min(...positions),right=Math.max(...positions)
+  // Only zoom out for constraints such as separated teammates.
+  const base=portrait?2.75:Math.min(grid.unit,Math.max(grid.width*grid.unit/W,870/H))
+  unit=Math.max(base,(right-left+320)/W)
+  viewWidth=W*unit
+  const ahead=g.road?Math.min(viewWidth*.19,(viewWidth-(right-left))/2-125):0
+  const center=(left+right)/2+(reversed(g)?-ahead:ahead)
+  focusX=viewWidth>=g.end+160?g.end/2:clamp(center,viewWidth/2-80,g.end+80-viewWidth/2)
+  const floor=Math.round(H*(portrait?.69:touch?.71:.77))
+  const offset=W/2-focusX/unit
+  const whole=Math.round(offset)
+  shake*=.81
+  const dx=shake*(Math.random()-.5)/unit,dy=shake*(Math.random()-.5)/unit
+  scenery(b.id,floor,(g.end/2-focusX)*.12/unit)
+  c=scene;c.clearRect(0,0,W+4,H+4)
+  drifting(Math.floor(t*12)/12,b.id)
+  c.save()
+  c.translate(whole+2,floor+2)
+  c.scale(1/unit,1/unit);c.translate(0,-615)
+  paving(g)
   drawEdges(g,t)
-  if(g.road)drawRoad(g,t)
+  if(g.road)drawRoad(g,t,me)
   else drawBoss(g,t)
   drawParty(g,me,t)
-  effectsAt(g,t);c.restore()
-  c.fillStyle=gradient(0,0,0,H,'#000a','#0000','#0000','#0000','#000d')
-  c.fillRect(0,0,W,H);drifting(t,b.id);hud(g,me)
+  drawCountdowns(g)
+  effectsAt(g,t)
+  c.restore()
+  inkLayer(scene)
+  present(scene,offset-whole-2+dx,-2+dy)
+  c=overlay;c.clearRect(0,0,W+4,H+4)
+  if(!g.choosing){
+    drawStatus(g,me,touch,floor)
+    const notice=document.getElementById('notice').textContent
+    if(notice){
+      const y=portrait?Math.round(H*.31):touch&&W<630?H-22:Math.round(H*.20)
+      const width=measure(notice)+16
+      c.fillStyle='#101321';c.fillRect(Math.round((W-width)/2),y-10,width,15)
+      textAt(notice,W/2,y,7,'#f8d383')
+    }
+    const elapsed=g.time-g.bossStart
+    if(!g.road&&((elapsed<2.3&&!attacks[b.a])||b.a==='rage')){
+      const rage=b.a==='rage',profile=roster[b.id]
+      const line=g.path&&rage?chapters[b.id].defiance:''
+      const title=rage?profile.rage:profile.arena
+      const y=Math.round(H*(portrait?.37:.34))
+      c.fillStyle='#101321ed';c.fillRect(0,y-18,W,line?36:24)
+      textAt(title,W/2,y,14)
+      if(line)textAt('“'+line+'”',W/2,y+12,7)
+    }
+  }
+  inkLayer(overlay)
+  present(overlay)
+}
+function dangerSpan(b){
+  const reach=attacks[b.a].reach
+  return [b.x-b.dir*(b.a==='crush'?112:b.a==='quake'?reach:40),
+    b.x+b.dir*(reach+b.travel*clamp((b.wind-b.t)/.25,0,1))]
+}
+// Draw over both knights' feet so even a stationary player can see the timer.
+function drawCountdowns(g){
+  if(g.road){
+    for(const trap of g.traps)if(trap.t<trap.wind)warningLine(trap.x-trap.r,trap.x+trap.r,trap.t/trap.wind)
+    for(const enemy of g.enemies){
+      const spec=guardStats(g,enemy.kind)
+      if(!enemy.hp||enemy.a!==(spec.cast||'cut')||enemy.t>=spec.wind)continue
+      const progress=enemy.t/spec.wind
+      if(enemy.a==='hex'){
+        for(const x of enemy.marks)warningLine(x-spec.reach,x+spec.reach,progress)
+      }else warningLine(enemy.x-(enemy.a==='breath'?0:28)*enemy.dir,enemy.x+spec.reach*enemy.dir,progress)
+    }
+    return
+  }
+  const b=g.boss,atk=attacks[b.a]
+  if(!atk||b.t>=b.wind)return
+  const r=atk.reach,progress=b.t/b.wind
+  if(b.a==='dawn'){
+    if(b.x>r)warningLine(0,b.x-r,progress)
+    if(b.x+r<g.end)warningLine(b.x+r,g.end,progress)
+  }else if(b.a==='frost'||b.a==='roots'){
+    for(const x of b.marks)warningLine(x-r,x+r,progress)
+  }else warningLine(...dangerSpan(b),progress)
+}
+function warningLine(start,end,progress){
+  const x=snap(start),w=snap(end)-x
+  c.fillStyle='#070911';c.fillRect(x,615-unit,w,4*unit)
+  c.fillStyle='#e64130';c.fillRect(x,615,w,2*unit)
+  c.fillStyle='#fff1c2';c.fillRect(x,615,snap(w*progress),2*unit)
+  for(const edge of [x,x+w]){
+    c.fillStyle='#070911';c.fillRect(edge-unit,615-6*unit,3*unit,8*unit)
+    c.fillStyle='#fff1c2';c.fillRect(edge,615-5*unit,unit,6*unit)
+  }
 }
 function drawBoss(g,t){
   const b=g.boss
@@ -458,22 +540,16 @@ function drawBoss(g,t){
     c.restore()
   }
   drawHazards(g,t)
-  if(attacks[b.a]&&b.t<b.wind){
-    let progress=b.t/b.wind,reach=attacks[b.a].reach
-    let end=b.x+b.dir*(reach+b.travel*clamp((b.wind-b.t)/.25,0,1))
-    let start=b.x-b.dir*(b.a==='crush'?112:b.a==='quake'?reach:40)
-    if(!['frost','roots','dawn'].includes(b.a)){
+  if(attacks[b.a]&&b.t<b.wind&&!['frost','roots','dawn'].includes(b.a)){
+    const [start,end]=dangerSpan(b)
     c.fillStyle=gradient(0,545,0,615,'#ff330000','#e52d0bb5')
     c.fillRect(start,545,end-start,74)
-    path([start,613,start+(end-start)*progress,613],null,'#fff1b7',5)
-    }
-
   }
   knight(b,-1,t)
   if(attacks[b.a]&&b.t<b.wind){
     const label=b.a==='dawn'?'Dawn · Shelter inside':b.a.toUpperCase()
-    const half=b.a==='dawn'?165:80,x=clamp(b.x,half,1400-half)
-    c.fillStyle='#0a0b14e0';c.fillRect(x-half,177,half*2,44)
+    const half=(measure(label)+12)*unit/2,x=clamp(b.x,half,1400-half)
+    c.fillStyle='#0a0b14e0';c.fillRect(x-half,165,half*2,56)
     textAt(label,x,207,23,'#ffdc9a')
     bar(x-half+4,221,half*2-8,4,b.t/b.wind,'#ffdc77')
   }
@@ -509,9 +585,18 @@ function drawHazards(g,t){
     oval(b.x,607,r,24,null,'#fffbbe')
     for(const [left,right] of [[0,b.x-r],[b.x+r,1400]]){
       if(left>=right)continue
-      c.fillStyle=gradient(0,0,0,615,'#fff9b900',b.t<b.wind?'#dd401f99':'#fffddd')
-      c.fillRect(left,0,right-left,615)
-      path([left,614,left+(right-left)*Math.min(1,b.t/b.wind),614],null,'#ffeda8',6)
+      const charging=b.t<b.wind
+      c.fillStyle=charging?'#b42d32':'#fff1c2'
+      c.fillRect(left,charging?587:0,right-left,charging?28:615)
+      if(charging){
+        for(let x=left+16;x<right-12;x+=33){
+          const tip=560-24*sin(x*7+Math.floor(t*8)*.6)-b.t/b.wind*85
+          path([x-14,588,x,tip,x+14,588],'#e64130')
+          path([x-7,611,x,tip+36,x+7,611],'#ff9f71')
+        }
+        const side=left===0?right:left
+        path([side,615,side,331],null,'#fff1c2',5)
+      }
     }
 
   }
@@ -523,7 +608,11 @@ function drawHazards(g,t){
         c.fillStyle=gradient(0,510,0,615,'#45fcff00','#1385bbdd')
         c.fillRect(x-r,510,r*2,105)
         oval(x,608,r,11,null,'#bfffff')
-        path([x-r,613,x-r+2*r*b.t/b.wind,613],null,'#ffe696',6)
+        for(const side of [-1,1]){
+          const edge=x+side*(r-12)
+          path([edge-14,615,edge,530,edge+14,615],'#70cbe0','#112d48',5)
+          path([edge,535,edge,603],null,'#ebffff',5)
+        }
         for(let j=-2;j<=2;j++)oval(x+34*j,592+sin(8*t+j)*9,2,6,'#d7ffff')
       }else{
         for(let j=-2;j<=2;j++){
@@ -585,7 +674,6 @@ function eruption(x,r,t,wind,light){
   c.fillStyle=gradient(0,-98,0,0,light+'00',light+'b8')
   c.fillRect(-r,-98,2*r,98)
   oval(0,-5,r,10,null,light)
-  path([-r,-2,-r+2*r*Math.min(1,t/wind),-2],null,'#fff1a5',6)
   if(age>=0){
     c.globalAlpha=clamp(1-age*2.7,0,1)
     for(let i=-4;i<=4;i++){
@@ -595,16 +683,23 @@ function eruption(x,r,t,wind,light){
   }
   c.restore()
 }
-function drawBells(g,t){
+function drawBells(g,t,me){
   bells.forEach((name,i)=>{
     const x=bellX(g,i)
-    const ready=g.players.some(p=>p.hp&&Math.abs(p.x-x)<=102)
+    const ready=!g.solved&&nearbyBell(g,g.players[me])===i
     const last=trials[g.trial][1][g.notes-1]?.toUpperCase()==='ABC'[i]
     const color=g.solved||last?'#8fffd8':ready?'#fff1a3':'#dbb574'
     c.save();c.translate(x,615)
-    path([-53,0,-47,-225,0,-265,47,-225,53,0,42,0,35,-217,0,-246,-35,-217,-42,0],metal(0,61),brass,2)
-    oval(0,-2,102,9,ready?'#ffe09e70':'#090a1699',color)
-    textAt(name,0,-280,26,color)
+    path([-53,0,-47,-225,0,-265,47,-225,53,0,42,0,35,-217,0,-246,-35,-217,-42,0],'#2a3449',brass,3)
+    oval(0,-2,bellRadius,9,ready?'#ffe09e99':'#090a1699',color)
+    if(ready){
+      glow(0,-190,146,'#ffe09edd')
+      path([-bellRadius,-3,bellRadius,-3],null,'#fff1c2',8)
+      path([-19,-355,0,-338,19,-355],null,'#fff1c2',7)
+    }
+    c.fillStyle=ready?'#573731':'#101321'
+    c.fillRect(-88,-322,176,52)
+    textAt(ready?'['+name+']':name,0,-283,26,color)
     c.translate(0,-231);c.rotate(sin(t*3+i)*(ready?.11:.025))
     glow(0,38,ready?115:62,color+'a8')
     oval(0,63,7,9,color,black)
@@ -619,32 +714,57 @@ const advice=[
   'Turn when the ghost vanishes','Roll past the dragon’s jaws','Roll into the dive, then turn',
   'Dodge the horns before striking','Avoid its gaze to keep stamina'
 ]
-function drawStatus(g,me,touch,small){
+function meter(x,y,w,h,value,base,shine){
+  c.fillStyle='#070911';c.fillRect(x-1,y-1,w+2,h+2)
+  c.fillStyle='#312128';c.fillRect(x,y,w,h)
+  const n=Math.round(w*value)
+  c.fillStyle=base;c.fillRect(x,y,n,h)
+  c.fillStyle=shine;c.fillRect(x,y,n,1)
+}
+function drawStatus(g,me,touch,floor){
   const p=g.players[me],b=g.boss,portrait=W<H
-  const pad=Math.min(36,W*.042),r=small?18:31
-  const w=Math.min(small?188:282,W*(portrait?.39:.25)),x=pad+r*2+12
-  const top=W<420?83:small?38:62
-  g.players.forEach((q,i)=>{
-    const y=top+i*(r*2+16)
-    c.fillStyle=gradient(pad,0,x+w+32,0,'#050911bb','#05091195','#05091100')
-    c.fillRect(pad,y-r-3,w+r*2+45,r*2+6)
-    medallion(i?7:0,pad+r,y,r)
-    const label=q.a==='fall'?'Fallen':g.players.length===1?(q.echo?'Knight':'Bell Knight'):i===me?'You':'Ally'
-    textAt(label,x,y-6,small?11:17,'#ffeac1','left')
-    textAt(q.hp+' HP',x+w,y-6,small?11:16,'#fff3dc','right')
-    bar(x,y+2,w,small?5:10,q.hp/100,'#ff5c49')
-    bar(x,y+(small?14:21),w*.61,small?3:6,q.st/100,'#96db82')
-    textAt('Flask ×'+q.flasks,x+w,y+(small?21:29),small?11:15,'#ffe49b','right','Garamond')
-    if(q.echo)textAt('◆ Echo',x+w*.56,y-7,small?9:14,'#ffe394')
-  })
-  const alive=g.enemies.filter(b=>b.hp),foe=g.road?(alive.length?closest(p,alive):null):b
-  const y=touch?(portrait?Math.max(H*.32,top+g.players.length*52+30):Math.max(88,H*.26)):H*.90,center=touch&&!portrait?W*.625:W/2
-  const limit=touch&&!portrait?W*.59:W*.94
-  const caption=(s,dy,size,color,font='Cinzel')=>textAt(s,center,y+dy,Math.min(size,limit/(s.length*(font==='Cinzel'?.72:.5))),color,'center',font)
-  if(touch){
-    c.fillStyle=gradient(center-limit/2,0,center+limit/2,0,'#02071000','#020710ac','#020710d9','#020710ac','#02071000')
-    c.fillRect(center-limit/2,y-36,limit,62)
+  const alive=g.enemies.filter(enemy=>enemy.hp)
+  const foe=g.road?(alive.length?closest(p,alive):null):b
+  const gold='#f8d383',ivory='#fff1c2',paper='#fffbee'
+  const band=(x,y,w,h)=>{
+    c.fillStyle='#101321ed';c.fillRect(x,y,w,h)
+    c.fillStyle='#81533c';c.fillRect(x+2,y+h-1,w-4,1)
   }
+  g.players.forEach((q,i)=>{
+    const top=6+i*33
+    band(6,top,140,31)
+    medallion(i?7:0,21,top+15,11)
+    const label=q.a==='fall'?'Fallen':g.players.length===1?'Knight':i===me?'You':'Ally'
+    textAt(label,38,top+10,7,ivory,'left')
+    textAt(q.hp+' HP',141,top+10,7,paper,'right')
+    meter(38,top+13,103,4,q.hp/100,'#b42d32','#ff6946')
+    meter(38,top+21,55,3,q.st/100,'#34775a','#8bda91')
+    textAt(q.a==='heal'&&q.t<.76?'Drinking':'Flask ×'+q.flasks,142,top+27,7,gold,'right')
+    if(q.echo)textAt('◆',86,top+10,7,gold)
+  })
+  const nearEdge=p.hp&&Math.min(p.x,g.end-p.x)<225
+  const mid=Math.round(W/2)
+  const controls=padActive?'Stick Move   R1 Strike   R2 Heavy   ○ Roll   □ Heal   Options Menu':
+    'A/D Move   J Strike   K Heavy   Space Roll   F Heal   Esc Menu'
+  const compact=padActive?'L Move  R1 Hit  R2 Heavy  ○ Roll  □ Heal  Options':
+    'A/D Move  J Hit  K Heavy  Space Roll  F Heal  Esc'
+  const narrow=touch&&!portrait&&W<630
+  const y=touch?(portrait?Math.round(H*.22):narrow?43:13):H-42
+  const x=narrow&&g.players.length===2?Math.round(W/2)+65:mid
+  const span=touch&&!portrait?W-(narrow? (g.players.length===2?190:16) :316):W-8
+  const line=(s,dy,ink=ivory)=>{
+    if(measure(s)>span-4){
+      const words=s.split(' ')
+      let first=words.shift()
+      while(words.length>1&&measure(first+' '+words[0])<=span-4)first+=' '+words.shift()
+      textAt(first,x,y+dy-2,7,ink)
+      textAt(words.join(' '),x,y+dy+7,7,ink)
+    }else textAt(s,x,y+dy,7,ink)
+  }
+  if(!touch){
+    band(0,H-48,W,48)
+    if(foe||g.solved||padActive)line(measure(controls)<W-10?controls:compact,36,'#d6e8ea')
+  }else band(x-span/2,y-6,span,33)
   if(g.road){
     const chapter=chapters[b.id],trial=trials[g.trial]
     const puzzle=!foe&&!g.solved
@@ -654,27 +774,28 @@ function drawStatus(g,me,touch,small){
     let hint=foe?advice[foe.kind]:g.solved?'Relic claimed   ·   '+(reversed(g)?'‹  Shrine to the left':'Shrine to the right  ›'):trial[0]
     if(foe&&fromGate(g,foe.x)<fromGate(g,p.x)-250)hint=reversed(g)?'Guard behind you  ›':'‹  Guard behind you'
     if(puzzle&&g.time<g.missed)hint='Bells reset   ·   Start again'
-    caption(title,small?-12:-18,small?13:18,'#f9d591')
-    caption(hint,small?10:12,small?18:28,'#fff6da','Garamond')
-    if(foe&&!small&&W>930&&!touch){
-      const ax=W*.51
-      medallion(foe.kind+8,ax,top,26)
-      textAt(guards[foe.kind].name,ax+40,top-3,17,'#ffe6bd','left')
-      bar(ax+40,top+8,Math.min(172,W*.15),7,foe.hp/foe.max,'#fd7754')
+    const brief=puzzle?timer+' · '+g.notes+' / '+trial[1].length:'Road '+g.road+(reversed(g)?' ←':' →')
+    line(measure(title)>span-4?brief:title,6,gold);line(hint,19,paper)
+    if(puzzle&&!padActive&&!touch)line('Strike under a bell · Walk '+(reversed(g)?'left':'right')+' to skip',36)
+    if(foe&&!touch&&W>=400){
+      const ax=mid-40
+      band(ax,6,101,27)
+      medallion(foe.kind+8,ax+14,19,10)
+      textAt(guards[foe.kind].name,ax+30,17,7,ivory,'left')
+      meter(ax+30,21,65,4,foe.hp/foe.max,'#b42d32','#ff6946')
     }
-    if(puzzle)caption('Strike beneath a bell   ·   Walk '+(reversed(g)?'left':'right')+' to skip',small?26:38,small?13:18,'#ffe6b5','Garamond')
   }else{
-    const profile=roster[b.id],bw=Math.min(limit*.75,860),left=center-bw*.5
-    medallion(1+b.id,left-r-12,y-3,r)
-    caption(profile.name+'   ·   '+profile.title+(b.phase===2?'   ◆ II':'   ◆ I'),-11,small?14:23,b.phase===2?'#ffc190':'#ffeac1')
-    bar(left,y,bw,small?8:14,b.hp/b.max,'#ff5336')
-    bar(left,y+(small?15:23),bw,3,b.poise/100,'#ffdc87')
-    textAt(Math.ceil(b.hp/b.max*100)+'%',left+bw+10,y+10,small?12:17,'#fff1ce','left')
+    const profile=roster[b.id],bw=Math.min(244,span-84),left=x-Math.floor(bw/2)
+    medallion(1+b.id,left-18,y+10,11)
+    const phase=b.phase===2?' ◆ II':' ◆ I',label=profile.name+' · '+profile.title+phase
+    line(measure(label)>bw+12?profile.name+phase:label,6,b.phase===2?'#ff9f71':ivory)
+    meter(left,y+10,bw,5,b.hp/b.max,'#b42d32','#ff6946')
+    meter(left,y+18,bw,2,b.poise/100,'#b47c49',gold)
+    textAt(Math.ceil(b.hp/b.max*100)+'%',left+bw+6,y+16,7,ivory,'left')
   }
-  if(p.hp&&Math.min(p.x,g.end-p.x)<225){
-    const edgeY=touch&&!portrait?H*.42:H*.82
-    const edgeX=touch&&!portrait?W*.18:W/2
-    textAt('Edge  ·  Roll inward',edgeX,edgeY,small?14:19,'#ffbd86')
+  if(nearEdge&&foe){
+    const edgeX=p.x<225?70:W-70,edgeY=floor-Math.round(205/unit)-10
+    band(edgeX-59,edgeY-10,118,14)
+    textAt('Edge · Roll inward',edgeX,edgeY,7,'#ff9f71')
   }
-  if(!touch&&(foe||g.solved))textAt(padActive?'Stick    Move       R1    Strike       R2    Heavy       Circle    Roll       Square    Heal       Options    Menu':'A / D    Move          J    Strike          K    Heavy          Space    Roll          F    Heal          Esc    Menu',W/2,H*.977,Math.min(18,W/54),'#ddd7c9','center','Garamond')
 }

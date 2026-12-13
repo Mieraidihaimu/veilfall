@@ -2,6 +2,23 @@
 
 The three new arenas and the triptych of shrine witnesses were generated with the built-in image generation tool, exported as JPEGs and composed with the existing Canvas renderer. Actors, spell effects, weather and combat poses are drawn in code. The following prompts correspond to the assets in dist.
 
+## Combat pixel grid
+
+These checks apply to the playable scene, including the HUD, portraits, effects, bell labels and damage text. Menus and story illustrations keep their painted style and scalable typography. The approach follows the [eight pixel-art principles](https://mopan.ai/blog/how-to-make-real-pixel-art-games-with-ai).
+
+| Property | Target |
+| --- | --- |
+| Canvas | 416 × 234 reference. Fit the largest integer zoom in physical pixels and extend the native viewport to fill unused space. At 1280 × 720 the viewport is 427 × 240 at 3×, with one physical column cropped. Portrait uses a 320-pixel width budget. |
+| Scale | At reference size, 3.75 simulation units per pixel. A standing knight is about 41 px tall, a Hollow 32 px and crowned Veyr 75 px. Bridge stones repeat every 16 px. The camera reframes on portrait and wide screens and zooms out to keep separated allies visible. |
+| Layers | Index the painted backdrop once per size and arena, with reduced contrast. It tracks 12% of camera travel. The foreground follows the bridge and the HUD stays fixed. Offset the nearest-neighbor blit by the camera remainder rounded to a physical pixel. |
+| Materials | Eight ramps of eight inks in `dist/pixels.js`. Steel for plates, brass for trim, crimson for damage, frost for ice, dusk for magic, verdigris for stamina, mist for distance and dawn for warm light. Upper-left key light. Use hard shade boundaries, stepped glows and bright attack edges. |
+| Cleanup | Rasterize at native size. Map RGB555 to the nearest palette entry and discard alpha below 112. Every surviving pixel is opaque. The original illustrated sources remain intact. |
+| Lettering | Seven-pixel capitals with one pixel between glyphs. Double size for arrival and phase banners. Check Circle and Square at 1×. |
+| Timing | Simulate at 60 Hz. Use eight gait poses, eight roll poses over 530 ms and 8 Hz cloth motion. Commit to the last windup pose 50 ms before contact and hold impact for 100 ms. Strike lands at 205 ms and Heavy at 510 ms. |
+| Readability | Check the knight, warning banner, ground countdown and bell marker together at game size. The Veyr test requires a median grayscale gap above 45/255 between knight and sky and a range above 125/255 across the warning stripe. |
+
+Run `node test.mjs` for pose and encounter coverage and `node browser-test.cjs` for real framebuffer checks. See the development section in README for browser setup.
+
 ## choir.jpg
 
 Generate a brand new 16:9 panoramic landscape game environment background plate for a gothic fantasy side-scroller. High-end digital matte painting with richly textured painterly edges, dramatic atmosphere, cinematic lighting, strong depth. Pure side elevation, camera level. Exactly one perfectly flat narrow stone bridge runs uninterrupted, horizontally edge to edge across the foreground. Its walkable top is a fine luminous line EXACTLY 78 percent of the way DOWN the image. Below that, the bottom 22 percent shows dark supporting arches dropping away into darkness. No railings, no obstacles, no road into depth. Keep the entire broad middle band (45–77% height) soft luminous mist for gameplay silhouette contrast. Frame far left and right with detailed ruined arches. Strong majestic focal point in upper center. No people, no enemies, no text, no UI. The Frozen Choir. An immense moonlit glacial hollow. A gothic pipe organ carved entirely of gigantic translucent ice towers above the hanging blue fog, a circular luminous silver rose window floats behind the pipes, green auroras in a midnight blue sky, sparkling icicles and hanging chains. Snow on the low bridge.

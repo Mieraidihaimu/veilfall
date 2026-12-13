@@ -105,15 +105,19 @@ const trials=[
   ['Strike the ends from left. Heavy on the heart.','ACb'],['Heavy on each end from right. Strike between them.','cBa'],
   ['Each light twice, from right to left.','CCBBAA'],['Sun, Moon, Star, Moon, Sun. Heavy on the way back.','ABCba']
 ]
-const bells=['Sun','Moon','Star']
+const bells=['Sun','Moon','Star'],bellRadius=146
 // The inverted city's second procession runs back toward the left edge.
 function reversed(g){return g.boss.id===3&&g.road===2}
 function fromGate(g,x){return reversed(g)?g.end-x:x}
 function bellX(g,i){return (reversed(g)?490:g.end-1130)+i*320}
+function nearbyBell(g,p){
+  const i=Math.round((p.x-bellX(g,0))/320)
+  return p.hp&&i>=0&&i<3&&Math.abs(p.x-bellX(g,i))<=bellRadius?i:-1
+}
 function ringBell(g,p,heavy){
   if(g.enemies.some(b=>b.hp)||g.solved)return
-  const i=Math.round((p.x-bellX(g,0))/320)
-  if(i<0||i>2||Math.abs(p.x-bellX(g,i))>102)return
+  const i=nearbyBell(g,p)
+  if(i<0)return
   const code=trials[g.trial][1],note='ABC'[i]
   if(code[g.notes]!== (heavy?note.toLowerCase():note)){
     g.notes=0;g.missed=g.time+1;eventAt(g,'miss',p.x);return
@@ -176,11 +180,14 @@ function startRoad(g,road){
 function validSkill(id,row){
   return Number.isInteger(id)&&id>=row*3&&id<row*3+3
 }
+function allowedTalent(g,id,row){
+  return g.path?validSkill(id,row):Number.isInteger(id)&&id>=0&&id<skills.length
+}
 function takeSkill(g,index,id){
   const p=g.players[index]
-  if(!g.choosing||!p||p.skills.length!==g.road-1||!validSkill(id,g.road-1))return
+  if(!g.choosing||!p||p.skills.length!==(g.path?g.road-1:0)||!allowedTalent(g,id,g.road-1))return
   p.skills.push(id)
-  if(g.players.some(q=>q.skills.length<g.road))return
+  if(g.players.some(q=>q.skills.length<(g.road||1)))return
   restartAt(g,g.road===1?2:0)
 }
 function restartAt(g,road=g.road){
@@ -191,19 +198,25 @@ function restartAt(g,road=g.road){
     q.echo=p.echo
     q.flasks=attributes(q).flasks
   })
-  fresh.time=g.time
+  fresh.time=g.path?g.time:0
   if(road)startRoad(fresh,road)
-  Object.assign(g,fresh,{path:true,bossStart:g.time,serial:g.serial})
+  Object.assign(g,fresh,{path:g.path,bossStart:fresh.time,serial:g.serial})
   for(const p of g.players)eventAt(g,'heal',p.x)
 }
 function closest(from,list){
   return list.reduce((a,p)=>gap(p,from)<gap(a,from)?p:a)
 }
+// Leave more room to learn the dodge timing on the first crossing.
+function guardStats(g,kind){
+  const spec=guards[kind]
+  if(g.boss.id!==0||g.road!==1)return spec
+  return {...spec,damage:kind===0?8:15,wind:spec.wind+.18}
+}
 function guardStep(g,b,dt){
   if(!b.hp)return
   const alive=g.players.filter(p=>p.hp)
   if(!alive.length)return
-  const target=closest(b,alive),dist=gap(b,target),spec=guards[b.kind]
+  const target=closest(b,alive),dist=gap(b,target),spec=guardStats(g,b.kind)
   b.t+=dt;b.move=0;b.flash=Math.max(0,b.flash-dt)
   if(!b.a){
     face(b,target)
@@ -267,7 +280,6 @@ function playerStep(g,p,input,dt){
     if(a && cost<=p.st && (a!=='heal'||(p.flasks&&p.hp<100))){
       p.a=a;p.t=0;p.st-=cost;p.regen=actionTimes[a]+.12
       if(a==='roll'){p.dir=dx||-p.dir}
-      if(a==='heal')p.flasks--
       if(a==='roll')eventAt(g,'roll',p.x)
     }else{
       p.move=dx
@@ -279,7 +291,7 @@ function playerStep(g,p,input,dt){
     forward(p,dt*665*Math.sin(Math.PI*p.t/.53))
   }else if(p.a==='heal'){
     if(p.t>=.76&&p.t-dt<.76){
-      p.hp=Math.min(100,p.hp+stats.heal);eventAt(g,'heal',p.x)
+      p.flasks--;p.hp=Math.min(100,p.hp+stats.heal);eventAt(g,'heal',p.x)
     }
   }else if(p.a==='hit'||p.a==='heavy'){
     const heavy=p.a==='heavy',impact=heavy?.51:.205
@@ -364,7 +376,7 @@ function bossStep(g,dt){
     if(distance>355&&g.time-g.bossStart>5&&!attacks[next].range)next=b.id===1?'frost':b.id===3?'blink':'dash'
     if(b.cool<=0&&distance<=(attacks[next].range??(next==='dash'?560:attacks[next].reach-55))){
       b.a=next;b.t=0;b.index++
-      b.wind=attacks[next].wind*(b.phase===2?.8:1)
+      b.wind=(attacks[next].wind+(b.id===0?.16:0))*(b.phase===2?.8:1)
       b.travel=next==='dash'?Math.min(430,Math.max(0,distance-76)):0
       if(next==='roots'){
         const spread=b.phase===2?[0,-220,220]:[0]
@@ -404,14 +416,14 @@ function bossStep(g,dt){
       const hit=b.a==='dawn'?gap(b,p)>atk.reach:
         ['frost','roots'].includes(b.a)?b.marks.some(x=>Math.abs(x-p.x)<=atk.reach)
         :b.a==='quake'?gap(b,p)<=atk.reach:insideStrike(b,p,b.a==='crush'?-112:-40,atk.reach)
-      if(hit)hurt(g,p,atk.damage,Math.sign(p.x-b.x))
+      if(hit)hurt(g,p,b.id===0?Math.round(atk.damage*.75):atk.damage,Math.sign(p.x-b.x))
     }
   }
   if(b.id===3&&b.phase===2&&['cleave','blink'].includes(b.a)&&t>.2){
     b.a='echo';b.t=0;b.wind=attacks.echo.wind;face(b,target)
     eventAt(g,'wind',b.x);return
   }
-  if(t>atk.recovery*(b.phase===2?.77:1)){b.a='';b.cool=.13}
+  if(t>(atk.recovery+(b.id===0?.2:0))*(b.phase===2?.77:1)){b.a='';b.cool=.13}
 }
 function tick(g,inputs,dt){
   if(g.result||g.choosing)return

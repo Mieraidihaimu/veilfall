@@ -10,6 +10,8 @@ Choose **Play Solo → Walk the path** or host a co-op room. Six two-phase bosse
 
 Move left and right with **A / D**, arrow keys, a controller or the touch stick. **J** strikes, **K** performs a heavy attack, **Space** rolls and **F** drinks a flask. The knight faces nearby enemies automatically. Move while rolling to pick a direction. A stationary roll dodges backwards. **Rolling past a red edge kills you**, even during the invulnerable part of a roll. Walking and knockback stop at the boundary.
 
+Hollows on the first road hit for 8 HP and the Warden hits for 15. Watch the pale line fill across the red warning zone. A flask takes 0.76 seconds to drink. If a hit interrupts the drink, you keep the flask. After a loss, the retry button arms half a second after “You fell” appears. Release a held roll key and press again to retry.
+
 Each chapter has two roads, two shrines and a duel. Clear each patrol, then follow the arrow to the glowing shrine. Retry after death to start the current road again, or retry the duel directly from the Shrine of Ash. You return with full health, stamina and flasks. The timer includes failed attempts. Leaving the run ends the checkpoint. Talents, bell rewards, boss blessings and story progress stay in your browser. Old four-chapter saves get credit for completed chapters.
 
 | Chapter | Arena and tactic | Permanent path blessing |
@@ -21,11 +23,13 @@ Each chapter has two roads, two shrines and a duel. Clear each patrol, then foll
 | V · The Witness Tree | Orchard of Vows. Avoid the basilisk’s draining gaze and keep moving to escape the roots. | Alder grants one more flask. |
 | VI · A Day Without End | Crown of Dawn. Dodge the chain of eruptions. Stand inside Solenne’s halo, then dodge her second-phase fire. | Solenne grants +12 strike, +24 heavy and +30 Echo damage. |
 
-An **Echo** charges when you dodge a hit in the first 0.15 seconds of a roll. Your next hit gets 30 bonus damage before upgrades. One charge carries across shrines. Each distinct blessing applies once and works on later runs through any chapter. **Boss only** lets you practise any duel with base stats, without Echo or campaign rewards.
+An **Echo** charges when you dodge a hit in the first 0.15 seconds of a roll. Your next hit gets 30 bonus damage before upgrades. One charge carries across shrines. Each distinct blessing applies once and works on later runs through any chapter.
+
+**Boss only** lets each knight pick one of the six talents for the duel. Retry keeps your choice and resets the clock. Choose a boss again to change talents. Your campaign build stays separate, and Echo is only available on the path. Try Ironhide to give yourself more room to learn Veyr’s attacks.
 
 ## Optional bell puzzles
 
-After the last guard falls, stand underneath Sun, Moon or Star and strike to play a note. Use a heavy attack only where the clue calls for one. The green bell marks the last correct note. A wrong note resets the sequence. The Violet Hour’s countdown starts on the first correct note. Walk on to the shrine to skip a puzzle. Both knights share the reward.
+After the last guard falls, approach Sun, Moon or Star. Look for the glow, arrow and brackets around its name, then strike to play a note. Each player sees their own range indicator. Use a heavy attack only where the clue calls for one. The green bell marks the last correct note. A wrong note resets the sequence. The Violet Hour’s countdown starts on the first correct note. Walk on to the shrine to skip a puzzle. Both knights share the reward.
 
 | Chapter | First road | Second road |
 | --- | --- | --- |
@@ -40,7 +44,7 @@ After the last guard falls, stand underneath Sun, Moon or Star and strike to pla
 
 ## Shrine talents
 
-Each knight chooses one skill at each shrine. Both knights recover health, stamina and flasks when the party moves on. Each talent and hidden relic stays with that knight across chapters, retries and browser reloads. Distinct effects add together, including trade-offs. Choosing a learned talent keeps the same build. The numbers below describe a first purchase from base stats. Boss only always uses base stats. The hosted and standalone copies have separate saves.
+Each knight chooses one skill at each shrine. Both knights recover health, stamina and flasks when the party moves on. Each talent and hidden relic stays with that knight across chapters, retries and browser reloads. Distinct effects add together, including trade-offs. Choosing a learned talent keeps the same build. The numbers below describe a first purchase from base stats. The hosted and standalone copies have separate saves.
 
 | Shrine | Skill | Benefit | Trade-off |
 | --- | --- | --- | --- |
@@ -71,7 +75,7 @@ Two original orchestral themes play during combat and build in the second phase.
 
 ## PS5 controller
 
-Connect a DualSense over USB or Bluetooth, focus the game and press a button. Use a browser that exposes a standard Gamepad mapping. The controller prompts appear when the browser detects the pad. Each player uses their own device. The left stick and D-pad navigate menus, Cross selects, and Circle goes back. On the room keypad, Square deletes a character and Triangle submits the code.
+Connect a DualSense over USB or Bluetooth, focus the game and press a button. Use a browser that exposes a standard Gamepad mapping. The combat HUD switches to stick, R1, R2, ○, □ and Options prompts when the browser detects the pad. Each player uses their own device. The left stick and D-pad navigate menus, Cross selects, and Circle goes back. On the room keypad, Square deletes a character and Triangle submits the code.
 
 | Combat action | Control |
 | --- | --- |
@@ -85,6 +89,8 @@ Connect a DualSense over USB or Bluetooth, focus the game and press a button. Us
 ## Development
 
 The 2D game uses Canvas and plain JavaScript. Run `python3 -m http.server 8416 --directory dist` to play locally, or open `dist/Veilfall.html` directly in a browser. See [art notes](ART.md) for the arena and portrait prompts. No package installation is needed. Run `node test.mjs` for deterministic combat checks, shrine and skill tests, co-op hazards, simulated controller inputs, campaign saves and rendering checks. Run `node portable.mjs` after changing any game files to rebuild the self-contained edition. PeerJS 1.5.5, Cinzel and EB Garamond licenses are included alongside the assets and embedded in the single-file edition.
+
+For optional browser checks, install `playwright-core` in your development environment and set `CHROME_PATH` to a Chrome or Chromium executable. Run `node browser-test.cjs` after rebuilding. Set `SHOTS` to an existing directory to save the test frames. Pass a URL as the first argument to test a hosted copy.
 
 ## Publishing
 

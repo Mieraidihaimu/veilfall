@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import vm from 'node:vm'
 const saves=new Map()
 const localStorage={getItem:key=>saves.get(key)??null,setItem:(key,value)=>saves.set(key,value)}
-const {newBattle,tick,roster,attacks,validBoss,takeSkill,hurt,guards,attributes,restartAt,bellX,trials,reversed}=vm.runInNewContext(readFileSync('dist/battle.js','utf8')+'\n;({newBattle,tick,roster,attacks,validBoss,takeSkill,hurt,guards,attributes,restartAt,bellX,trials,reversed})')
+const {newBattle,tick,roster,attacks,validBoss,takeSkill,hurt,guards,attributes,restartAt,bellX,trials,reversed,guardStats,nearbyBell}=vm.runInNewContext(readFileSync('dist/battle.js','utf8')+'\n;({newBattle,tick,roster,attacks,validBoss,takeSkill,hurt,guards,attributes,restartAt,bellX,trials,reversed,guardStats,nearbyBell})')
 const loadScores=()=>vm.runInNewContext(readFileSync('dist/scoreboard.js','utf8')+
   '\n;({recordFight,bossRecord,recordKey,fightTime})',{roster,validBoss,localStorage})
 const {recordFight,bossRecord,recordKey,fightTime}=loadScores()
@@ -37,7 +37,7 @@ g.time=3
 Object.assign(g.boss,{x:p.x+100,a:'reap',wind:.89,t:.84})
 steps(g,6,'roll')
 assert.equal(p.hp,100)
-assert.equal(ally.hp,18)
+assert.equal(ally.hp,25)
 for(let id=0;id<roster.length;id++){
 g=newBattle(1,id)
 let secondPhase=false
@@ -168,8 +168,8 @@ function clearRoad(g){
     tick(g,g.players.map(p=>{
       const target=foes.slice().sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0]
       const d=target?target.x-p.x:reversed(g)?-Infinity:Infinity
-      const warning=target?.a&&target.a!=='hurt'&&guards[target.kind].wind-target.t>0
-      const wait=target&&guards[target.kind].wind-target.t
+      const wait=target&&guardStats(g,target.kind).wind-target.t
+      const warning=target?.a&&target.a!=='hurt'&&wait>0
       let move=Math.sign(d),action=Math.abs(d)<180?'heavy':''
       if(p.hp<58&&p.flasks&&Math.abs(d)>550)action='heal'
       if(warning&&wait<.54&&wait>.18)action=''
@@ -352,19 +352,33 @@ assert.equal(loadStory().journal.ending,0)
 console.log('Verified every approach, spell and breath targeting, Echo damage and campaign persistence.')
 
 // Smoke-test rendering at shrine-to-boss transitions without a DOM dependency.
-const paintContext=new Proxy({},{
-  get:(target,key)=>target[key]??(()=>({addColorStop(){}}))
-})
+function fakeCanvas(){
+  const canvas={}
+  const context=new Proxy({canvas,getTransform:()=>({a:1,d:1,e:0,f:0}),getImageData:()=>({data:new Uint8ClampedArray(4)})},{
+    get:(target,key)=>target[key]??(()=>({addColorStop(){}}))
+  })
+  canvas.getContext=()=>context
+  return canvas
+}
 const render=vm.createContext({
-  document:{getElementById:()=>({hidden:true,getContext:()=>paintContext})},
-  innerWidth:1280,innerHeight:720,devicePixelRatio:1,Image:class{naturalWidth=1672},
-  addEventListener(){},speak(){},soundEffect(){},padActive:false,localStorage
+  document:{getElementById:fakeCanvas,createElement:fakeCanvas},getComputedStyle:()=>({display:'none'}),
+  innerWidth:1280,innerHeight:720,devicePixelRatio:1,Image:class{naturalWidth=1672;naturalHeight=940},
+  addEventListener(){},speak(){},soundEffect(){},padActive:false,localStorage,assert
 })
-for(const script of ['battle','story','relics','draw','creatures']){
+for(const script of ['battle','story','relics','pixels','draw','creatures']){
   vm.runInContext(readFileSync('dist/'+script+'.js','utf8'),render,{filename:script+'.js'})
 }
 vm.runInContext(`
+  assert.equal(new Set(palette).size,64)
+  assert.equal(grid.width,416)
+  assert.equal(grid.height,234)
+  assert.equal(zoom,3)
+  assert.equal(display.imageSmoothingEnabled,false)
+  for(const value of [...trials.map(t=>t[0]),...advice,...roster.map(r=>r.title),'○ □ × ◆']){
+    for(const ch of lettering(value))assert.ok(glyphs[ch],ch)
+  }
   for(const [width,height] of [[1280,720],[390,844]]){
+
     innerWidth=width;innerHeight=height;resize()
     for(let id=0;id<roster.length;id++){
       const g=newBattle(1,id,true)
@@ -491,3 +505,63 @@ const lines=vm.runInNewContext(readFileSync('dist/lines.js','utf8')+';voiceFiles
 assert.equal(Object.keys(lines).length,51)
 for(const file of Object.values(lines))assert.ok(readFileSync('dist/'+file).length>1000)
 console.log('Verified 51 voice assets.')
+
+// Intro damage and timing are local to chapter one.
+g=newBattle(1,0,true)
+assert.equal(guardStats(g,0).damage,8)
+assert.equal(guardStats(g,1).damage,15)
+assert.equal(guardStats(newBattle(1,1,true),0).damage,12)
+g.players[0].x=690
+steps(g,55)
+assert.equal(g.players[0].hp,100)
+steps(g,6)
+assert.equal(g.players[0].hp,92)
+g=newBattle(1)
+g.time=3
+Object.assign(g.boss,{index:1,cool:0,x:460})
+steps(g,76)
+assert.equal(g.boss.a,'crush')
+assert.equal(g.players[0].hp,100)
+steps(g,7)
+assert.equal(g.players[0].hp,71)
+
+// Both co-op players choose once. Practice retries reset the timer and
+// preserve the temporary choice without granting path progress.
+g=newBattle(2)
+g.choosing=true
+takeSkill(g,1,7)
+assert.equal(g.players[1].skills.length,0)
+takeSkill(g,1,2)
+takeSkill(g,1,4)
+steps(g,40)
+assert.equal(g.time,0)
+takeSkill(g,0,4)
+assert.equal(g.choosing,false)
+steps(g,20)
+restartAt(g)
+assert.equal(g.path,false)
+assert.equal(g.time,0)
+assert.equal(g.players[1].flasks,2)
+assert.equal(attributes(g.players[0]).incoming,.75)
+assert.ok(g.players.every(p=>!p.known.length&&!p.crowns.length&&!p.finds.length))
+
+g=newBattle(1,0,true)
+const patient=g.players[0]
+patient.hp=50
+steps(g,46,'heal')
+assert.deepEqual([patient.hp,patient.flasks],[50,3])
+hurt(g,patient,8,1)
+steps(g,50)
+assert.deepEqual([patient.hp,patient.flasks],[42,3])
+steps(g,47,'heal')
+assert.deepEqual([patient.hp,patient.flasks],[90,2])
+g.enemies.forEach(b=>b.hp=0)
+g.notes=2
+patient.x=bellX(g,2)+147
+assert.equal(nearbyBell(g,patient),-1)
+patient.x--
+assert.equal(nearbyBell(g,patient),2)
+steps(g,30)
+steps(g,18,'hit')
+assert.ok(g.solved)
+console.log('Verified opening balance, duel picks, interruption-safe flasks and the Star bell boundary.')

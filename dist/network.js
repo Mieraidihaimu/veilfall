@@ -43,7 +43,7 @@ function sessionFor(host){
       hostLobby()
       return
     }
-    if(!host&&data.type==='start'&&validBoss(data.id))begin('guest',data.round,data.id,data.path===true)
+    if(!host&&data.type==='start'&&validBoss(data.id))begin('guest',data.round,data.id,data.path===true,!!(data.restart&&game?.result==='loss'&&game.boss.id===data.id&&game.path===data.path))
     else if(game)receive(data)
   }
   return s
@@ -70,7 +70,7 @@ function room(host,code=randomCode()){
   const error='Room service unavailable. Try a manual connection to exchange invitations directly.'
   s.timeout(12000,error)
   try{
-    const peer=s.peer=new Peer('veilfall-v5-'+(host?code:'guest-'+randomCode()),{config:rtcConfig,secure:true})
+    const peer=s.peer=new Peer('veilfall-v6-'+(host?code:'guest-'+randomCode()),{config:rtcConfig,secure:true})
     const attach=link=>{
       if(session!==s||s.link){link.close();return}
       s.link=link
@@ -86,7 +86,7 @@ function room(host,code=randomCode()){
       clearTimeout(s.timer)
       if(host){
         show('Host Game','<p>Ask one friend to choose Join Game and enter this code.</p><div id="roomCode" class="code">'+code+'</div>'+button('Copy code','copy')+'<small id="status">Waiting for a player… &nbsp; 1 / 2</small>'+manual)
-      }else attach(peer.connect('veilfall-v5-'+code,{reliable:true,serialization:'json'}))
+      }else attach(peer.connect('veilfall-v6-'+code,{reliable:true,serialization:'json'}))
     })
     peer.on('connection',link=>host?attach(link):link.close())
     peer.on('error',e=>{

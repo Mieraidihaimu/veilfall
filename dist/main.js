@@ -62,7 +62,7 @@ menu.forEach((b,i)=>{
 const button=(label,act,sub=false)=>'<button class="'+(sub?'sub':'action')+'" data-act="'+act+'">'+label+'</button>'
 function show(title,body,back=home){
   stopLine()
-  panel.classList.remove('sheetPanel','picker','scores','shrine','journal','belfry','watch','release')
+  panel.classList.remove('sheetPanel','picker','scores','shrine','journal','belfry','watch','release','duel')
   closing=back
   panel.innerHTML=(back?'<button class="close" aria-label="Close" data-act="close"><svg><use href="#close"/></svg></button>':'')+'<h2 id="heading">'+title+'</h2><div class="ornament"><i></i></div>'+body
   if(!panel.open)panel.showModal()
@@ -86,7 +86,7 @@ function pickBoss(next){
   function setRoute(path){
     selectedPath=path
     routesList.forEach((b,i)=>b.setAttribute('aria-pressed',path===(i===0)))
-    el('routeHint').textContent=path?'Your sister drowned thirty years ago. Today her wedding invitation arrived.':'Face a boss directly. No shrines, relics or Echo strikes.'
+    el('routeHint').textContent=path?'Your sister drowned thirty years ago. Today her wedding invitation arrived.':'Choose one temporary talent. No campaign bonuses or Echo strikes.'
     updateTip()
   }
   routesList.forEach((b,i)=>b.onclick=()=>{setRoute(i===0);panel.querySelector('.picked').focus()})
@@ -109,10 +109,10 @@ function pickBoss(next){
 }
 function help(){
   const enemies=guards.map((guard,i)=>'<div>'+faceIcon(8+i)+'<div><h3>'+guard.name+'</h3>'+
-    '<small>'+guard.hp+' HP solo · '+guard.damage+' damage · '+guard.wind+'s windup</small>'+
+    '<small>'+guard.hp+' HP solo · '+guard.damage+' base damage · '+guard.wind+'s windup</small>'+
     advice[i]+'</div></div>').join('')
   const guide='<details class="guide"><summary>Field guide · '+guards.length+' enemies</summary>'+enemies+'</details>'
-  show('How to Play','<button class="action" data-act="dialogue" id="dialogue">Dialogue · '+(voicesOn?'On':'Off')+'</button>'+guide+'<p>Walk the path or face a boss directly. On the path, defeat the guards and follow the arrow to each lit shrine. Nyx reverses the second road. Shrines refill supplies and save your place for retries in this run. A roll over either red edge kills you. Walking is safe.</p><p>After the guards fall, stand under a bell and strike to ring it. Follow the clue, using Heavy only when specified. Wrong notes reset the puzzle. Walk past to skip it.</p><p>Talents, puzzle rewards and path boss blessings stay with you. Roll just before impact to charge a bonus Echo hit. Gather one relic from each path boss to unlock the ending in Chronicle.</p><table><thead><tr><th>Action</th><th>Keyboard</th><th>DualSense</th></tr></thead><tbody><tr><td>Move</td><td>A D / ← →</td><td>Stick / D-pad</td></tr><tr><td>Strike</td><td>J</td><td>R1</td></tr><tr><td>Heavy</td><td>K</td><td>R2</td></tr><tr><td>Roll</td><td>Space</td><td>Circle</td></tr><tr><td>Heal</td><td>F</td><td>Square</td></tr><tr><td>Menu</td><td>Esc</td><td>Options</td></tr></tbody></table><p>Connect a PS5 controller and press a button. Use Cross to select and Circle to go back.</p><p>You face the nearest enemy automatically. Roll as the gold line fills, then strike during recovery. Without movement input, you roll backwards.</p><p>In co-op the host chooses the route. Each knight picks their own skills. Stand beside a fallen ally for 1.5 seconds to revive them. Revives recharge in 6 seconds. An ally lost over an edge returns at the next shrine or retry.</p>'+button('Back','close'),game?pauseMenu:home)
+  show('How to Play','<button class="action" data-act="dialogue" id="dialogue">Dialogue · '+(voicesOn?'On':'Off')+'</button>'+guide+'<p>Boss only gives you one temporary talent for the duel and its retries. The first road gives you more warning and guards deal less damage. On the path, defeat the guards and follow the arrow to each lit shrine. Nyx reverses the second road. Shrines refill supplies and save your place for retries in this run. A roll over either red edge kills you. Walking is safe.</p><p>After the guards fall, strike when the bell lights up and shows its name in brackets. Follow the clue, using Heavy only when specified. Wrong notes reset the puzzle. Walk past to skip it.</p><p>Talents, puzzle rewards and path boss blessings stay with you. Roll just before impact to charge a bonus Echo hit. Gather one relic from each path boss to unlock the ending in Chronicle.</p><table><thead><tr><th>Action</th><th>Keyboard</th><th>DualSense</th></tr></thead><tbody><tr><td>Move</td><td>A D / ← →</td><td>Stick / D-pad</td></tr><tr><td>Strike</td><td>J</td><td>R1</td></tr><tr><td>Heavy</td><td>K</td><td>R2</td></tr><tr><td>Roll</td><td>Space</td><td>Circle</td></tr><tr><td>Heal</td><td>F</td><td>Square</td></tr><tr><td>Menu</td><td>Esc</td><td>Options</td></tr></tbody></table><p>Connect a PS5 controller and press a button. Use Cross to select and Circle to go back.</p><p>You face the nearest enemy automatically. Roll as the gold line fills, then strike during recovery. Without movement input, you roll backwards.</p><p>In co-op the host chooses the route. Each knight picks their own skills. Stand beside a fallen ally for 1.5 seconds to revive them. Revives recharge in 6 seconds. An ally lost over an edge returns at the next shrine or retry.</p>'+button('Back','close'),game?pauseMenu:home)
 }
 function home(){
   curtain=0;stopLine();disconnect();game=null;mode='';paused=ended=false;resetInput()
@@ -135,7 +135,7 @@ async function copyCode(){
 const commands={
   character,dialogue,chronicle,finale,close:()=>closing?.(),host:()=>room(true),join:joinDialog,help,scoreboard,solo:()=>pickBoss('solo'),
   manualHost:()=>manual(true),manualJoin,answer:()=>manual(false),finish:finishManual,copy:copyCode,
-  start:()=>pickBoss('host'),resume,home,retry:()=>begin(mode,0,encounter,game.path,game.path&&game.result==='loss'),
+  start:()=>pickBoss('host'),resume,home,retry:()=>begin(mode,0,encounter,game.path,game.result==='loss'),
   next:()=>begin(mode,0,nextChapter()),pick:()=>pickBoss(mode)
 }
 document.addEventListener('click',e=>{
@@ -173,7 +173,8 @@ function connectionLost(){
 }
 const keys={KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyJ:'hit',KeyK:'heavy',KeyF:'heal',Space:'roll'}
 const held=new Set()
-let touchX=0
+let touchX=0,summaryUnlock=0
+const blockedKeys=new Set()
 let action='',expires=0,remote,remoteTime=0,sendTime=0,serial=0,round=0
 function resetInput(){held.clear();padMove=touchX=0;action='';sendControls()}
 function movement(){return padMove||touchX||Number(held.has('right'))-Number(held.has('left'))}
@@ -190,6 +191,9 @@ function down(k){
 }
 function up(k){held.delete(k);sendControls()}
 addEventListener('keydown',e=>{
+  if(ended&&['Enter','NumpadEnter','Space'].includes(e.code)&&(e.repeat||performance.now()<summaryUnlock)){
+    blockedKeys.add(e.code);e.preventDefault();return
+  }
   if(panel.open&&(el('roster')||panel.matches('.scores,.shrine,.journal,.sheetPanel'))&&e.code.startsWith('Arrow')){
     e.preventDefault();stepFocus(e.code==='ArrowLeft'?-1:e.code==='ArrowRight'?1:0,e.code==='ArrowUp'?-1:e.code==='ArrowDown'?1:0);return
   }
@@ -204,7 +208,7 @@ addEventListener('keydown',e=>{
   }else if(e.code==='Escape'&&!ended){e.preventDefault();pauseMenu()}
   else if(keys[e.code]){e.preventDefault();if(!e.repeat)down(keys[e.code])}
 })
-addEventListener('keyup',e=>{if(keys[e.code])up(keys[e.code])})
+addEventListener('keyup',e=>{if(blockedKeys.delete(e.code))e.preventDefault();if(keys[e.code])up(keys[e.code])})
 addEventListener('blur',resetInput)
 addEventListener('contextmenu',e=>{if(game&&!panel.open)e.preventDefault()})
 addEventListener('pointerdown',e=>{
@@ -233,26 +237,32 @@ function begin(next,nextRound=0,id=0,path=withPath,restart=false){
   encounter=id
   score.start(id)
   mode=next
+  summaryUnlock=0
+  el('notice').textContent=''
   if(restart)restartAt(game)
-  else game=newBattle(mode==='solo'?1:2,id,path)
+  else{
+    game=newBattle(mode==='solo'?1:2,id,path)
+    game.choosing=!path
+  }
   if(path){
     equip(game.players[mode==='guest'?1:0],hero)
     if(mode==='host'&&session.build)equip(game.players[1],session.build)
   }
   if(game.road)game.solved=game.players.every(p=>p.finds.includes(game.trial))
   if(mode==='guest')round=nextRound
-  if(mode==='host'){round++;session.send({type:'start',round,id,path})}
+  if(mode==='host'){round++;session.send({type:'start',round,id,path,restart})}
   remote={move:0,action:''};sendTime=serial=0
   resetInput();resetEffects();paused=ended=false
   panel.close();document.activeElement.blur()
   el('home').hidden=el('hints').hidden=el('art').hidden=true
   el('pauseBtn').hidden=el('touch').hidden=false
+  if(game.choosing)syncShrine()
   tone(92,55,2,.21);tone(138,110,2.5,.09)
 }
 function receive(data){
   if(mode==='host'&&data.type==='skill'&&data.round===round&&game.choosing){
     takeSkill(game,1,data.id)
-    session.build={known:talents(game.players[1]),finds:game.players[1].finds.slice(),crowns:game.players[1].crowns.slice()}
+    if(game.path)session.build={known:talents(game.players[1]),finds:game.players[1].finds.slice(),crowns:game.players[1].crowns.slice()}
     syncShrine()
     return
   }
@@ -267,15 +277,15 @@ function receive(data){
     const g=data.game
     if(!g||!Array.isArray(g.players)||g.players.length!==2||g.boss?.id!==encounter||!Array.isArray(g.boss.marks)||!Array.isArray(g.waves)||!Array.isArray(g.events)||g.events.length>10)return
     if(!Number.isFinite(g.time)||g.time<0||!['','win','loss'].includes(g.result))return
-    if(g.path!==game.path||![0,1,2].includes(g.road)||!Array.isArray(g.enemies)||typeof g.choosing!=='boolean'||(g.choosing&&!g.road))return
+    if(g.path!==game.path||![0,1,2].includes(g.road)||!Array.isArray(g.enemies)||typeof g.choosing!=='boolean'||(g.choosing&&g.path&&!g.road)||(!g.path&&g.road))return
     const line=roads[encounter][g.road-1]||[]
     if(g.enemies.length!==line.length||g.enemies.some((b,i)=>b?.kind!==line[i][0]||
       (b.a==='hex'&&(!Array.isArray(b.marks)||b.marks.length>2))))return
     if(g.players.some(p=>!validBuild(p)||!Number.isFinite(p.x)))return
     if(g.road&&(g.trial!==encounter*2+g.road-1||!Array.isArray(g.traps)||g.end!==line.at(-1)[1]+1650))return
-    const earned=g.road?g.road-1:g.path?2:0
+    const earned=g.road?g.road-1:g.path?2:g.choosing?0:1
     if(g.players.some(p=>!Array.isArray(p?.skills)||p.skills.length<earned||p.skills.length>earned+Number(g.choosing)||
-      !p.skills.every(validSkill)||!Number.isInteger(p.hp)||p.hp<0||p.hp>100||
+      !p.skills.every((id,row)=>allowedTalent(g,id,row))||!Number.isInteger(p.hp)||p.hp<0||p.hp>100||
       !Number.isInteger(p.flasks)||p.flasks<0||p.flasks>4))return
     serial=data.seq;round=data.round;game=g
     milestones(g,1)
@@ -296,37 +306,40 @@ function syncShrine(){
     return
   }
   const player=game.players[mode==='guest'?1:0]
-  if(player.skills.length===game.road)pendingSkill=null
+  if(player.skills.length===(game.road||1))pendingSkill=null
   if(panel.open&&panel.classList.contains('shrine'))return
   resetInput()
   const first=game.road===1
-  remember(encounter,game.road)
-  const choices=skills.map((_,id)=>id).filter(id=>validSkill(id,game.road-1)).map(id=>
+  if(game.path)remember(encounter,game.road)
+  const choices=skills.map((_,id)=>id).filter(id=>allowedTalent(game,id,game.road-1)).map(id=>
     '<button class="skill" data-skill="'+id+'">'+skillDetails(id)+(player.known.includes(id)?'<small>Learned · keep existing bonuses</small>':'')+'</button>').join('')
-  const learned=player.known.filter(id=>validSkill(id,game.road-1)).length
+  const learned=player.known.filter(id=>allowedTalent(game,id,game.road-1)).length
   const hint=learned===3?'All three talents are active. Choose any to continue.':first?'Learn a permanent attack talent.':'Learn a permanent survival talent.'
-  show(first?'Shrine of Blades':'Shrine of Ash',testimony(encounter,game.road-1)+'<p>'+hint+' Health and supplies refill. Retry from here if you fall.</p>'+
+  const intro=game.path?testimony(encounter,game.road-1)+'<p>'+hint+' Health and supplies refill. Retry from here if you fall.</p>':
+    '<p>Choose one talent for this duel and its retries. Your path build stays unchanged.</p>'
+  show(!game.path?'Duel with '+roster[encounter].name:first?'Shrine of Blades':'Shrine of Ash',intro+
     '<div id="skills">'+choices+'</div>'+button('Leave run','home',true),null)
   panel.classList.add('shrine')
-  speak('meet'+encounter+(game.road-1))
+  if(!game.path)panel.classList.add('duel')
+  else speak('meet'+encounter+(game.road-1))
   const buttons=panel.querySelectorAll('[data-skill]')
   buttons.forEach(b=>b.onclick=()=>{
     const id=Number(b.dataset.skill)
     if(mode==='guest'){
       pendingSkill=id
       session.send({type:'skill',round,id})
-    }else{takeSkill(game,0,id);retain(game.players[0])}
+    }else{takeSkill(game,0,id);if(game.path)retain(game.players[0])}
     if(game.choosing){
       el('skills').innerHTML='<p>'+skills[id].name+' chosen. Waiting for your ally…</p>'
       document.activeElement.blur()
     }
     syncShrine()
   })
-  const focus=[...buttons].find(b=>!player.known.includes(+b.dataset.skill))||buttons[0]
+  const focus=!game.path?buttons[4]:[...buttons].find(b=>!player.known.includes(+b.dataset.skill))||buttons[0]
   focus.focus({preventScroll:true})
   tone(330,660,1.2,.08)
 }
-let personalBest=false,curtain=0
+let personalBest=false,curtain=0,hintIndex=0
 function checkResult(){
   syncShrine()
   if(ended||!game.result)return
@@ -337,7 +350,7 @@ function checkResult(){
   if(win&&game.path){remember(encounter,3);soundEffect('resonance')}
   tone(win?196:124,win?392:31,2,.18)
   panel.close()
-  curtain=performance.now()+1350
+  curtain=performance.now()+(win?1350:680)
 }
 function nextChapter(){
   return game.path&&!completeStory()?suggestedChapter():encounter+1
@@ -354,8 +367,22 @@ function checkSummary(){
   const actions=mode==='guest'?'<p>Waiting for the host to choose a fight…</p>':
     (win&&next?button('Face '+next.name,'next'):'')+button(retry,'retry',!!(win&&next))+button('Choose boss','pick',true)
   const time=(game.path?'Path · ':'Boss only · ')+fightTime(game.time)+(personalBest?' · <strong class="best">New best!</strong>':'')
-  show(win?'Veil broken':'You fell','<p>'+summary+'<br>'+time+'</p>'+relic+actions+
+  const tips=[game.road?'Watch the gold line. Roll just before it fills.':roster[encounter].tip,
+    'Roll through, then punish.', 'Keep enough stamina for a roll.', 'Drink during recovery. A hit interrupts healing.']
+  const tip=win||fallen?'':'<p class="blessing">'+tips[hintIndex++%tips.length]+'</p>'
+  show(win?'Veil broken':'You fell','<p>'+summary+'<br>'+time+'</p>'+tip+relic+actions+
     button('Scoreboard','scoreboard',true)+button('Main menu','home',true),null)
+  if(!win){
+    // Only arm Retry after the result has actually been on screen for half a second.
+    summaryUnlock=performance.now()+500
+    const controls=[...panel.querySelectorAll('button')]
+    for(const control of controls)control.disabled=true
+    setTimeout(()=>{
+      if(!controls[0]?.isConnected)return
+      for(const control of controls)control.disabled=false
+      controls[0].focus({preventScroll:true})
+    },500)
+  }
   if(win&&game.path)speak('clue'+encounter)
 }
 let last=performance.now(),acc=0
