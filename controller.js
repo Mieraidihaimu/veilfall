@@ -24,7 +24,7 @@ function installKeypad(){
 }
 function stepFocus(dx,dy){
   const current=document.activeElement
-  const list=[...panel.querySelectorAll('button:not(.close), a, input, textarea')].filter(n=>n.getClientRects().length)
+  const list=[...panel.querySelectorAll('button:not(.close), a, input, textarea, summary')].filter(n=>n.getClientRects().length)
   if(!list.length)return
   let i=list.indexOf(current)
   if(current.closest('.routes')&&dy){
