@@ -358,12 +358,13 @@ function hud(g,me){
   const yBoss=touch?(W<H?H*.32:H*.24):H*.90,bw=touch?Math.min(W*(W<H?.81:.51),510):Math.min(W*.65,940)
   const center=touch&&W>600&&W>H?W*.62:W/2
   const profile=roster[b.id]
-  const active=g.players[me].skills.map(id=>skills[id].name).join('  ·  ')
+  const count=talents(g.players[me]).length,found=g.players[me].finds.length
+  const active=g.path?count+' talent'+(count===1?'':'s')+'  ·  '+found+' relic'+(found===1?'':'s'):''
   if(active)textAt(active,pad,y+(small?52:75)*g.players.length-5,small?12:17,'#ffd491','left')
   if(g.road){
     const alive=g.enemies.filter(b=>b.hp)
     const foe=alive.length&&closest(g.players[me],alive)
-    const hint=!foe?'Walk right to the shrine  ›':[
+    const hint=Math.abs(g.players[me].z)>235?vaults[g.site.index][0]:!foe?'Walk right to the shrine  ›':[
       'Strike to stagger the Hollow','Heavy hits interrupt the Warden','Leave the witch’s circle','Turn when the ghost vanishes','Roll past the dragon’s jaws'
     ][foe.kind]
     const chapter=chapters[b.id]
@@ -373,7 +374,7 @@ function hud(g,me){
     textAt(profile.name+', '+profile.title,center,yBoss-13,small?17:26,b.phase===2?'#ffc190':'#ffeac1')
     bar(center-bw*.5,yBoss,bw,small?8:14,b.hp/b.max,'#f14b32')
   }
-  if(!touch)textAt(padActive?'Stick    Move       R1    Strike       R2    Heavy       Circle    Roll       Square    Heal       Options    Menu':'A / D    Move          J    Strike          K    Heavy          Space    Roll          F    Heal          Esc    Menu',W/2,H*.976,Math.min(18,W/54),'#ddd7c9','center','Garamond')
+  if(!touch)textAt(padActive?'Stick    Move       R1    Strike       R2    Heavy       Circle    Roll       Square    Heal       Options    Menu':'WASD    Move          J    Strike          K    Heavy          Space    Roll          F    Heal          Esc    Menu',W/2,H*.976,Math.min(18,W/54),'#ddd7c9','center','Garamond')
   const elapsed=g.time-g.bossStart
   if(!g.road&&(elapsed<2.3||b.a==='rage')){
     c.globalAlpha=b.a==='rage'?1:clamp(2.3-elapsed,0,1)

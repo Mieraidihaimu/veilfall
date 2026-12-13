@@ -24,6 +24,7 @@
 </defs>
 </svg>
 <div id="art"></div>
+<canvas id="world" hidden aria-hidden="true"></canvas>
 <canvas id="screen" aria-label="Veilfall combat arena"></canvas>
 <main id="home">
 <svg class="crest" viewBox="0 0 180 126" fill="none" stroke="currentColor" aria-hidden="true">
@@ -40,6 +41,7 @@
 <div class="ornament"><i></i></div>
 <nav aria-label="Main menu">
 <button class="chosen" data-act="solo"><svg><use href="#solo"/></svg>Play Solo</button>
+<button data-act="character"><svg><use href="#solo"/></svg>Character</button>
 <button data-act="chronicle"><svg><use href="#book"/></svg>Chronicle</button>
 <button data-act="host"><svg><use href="#host"/></svg>Host Game</button>
 <button data-act="join"><svg><use href="#join"/></svg>Join Game</button>
@@ -55,13 +57,14 @@
 <button id="full" aria-label="Toggle fullscreen"><svg><use href="#expand"/></svg></button>
 </div>
 <div id="touch" hidden>
-<div><button data-key="left" aria-label="Move left">‹</button><button data-key="right" aria-label="Move right">›</button></div>
+<div id="stick" aria-label="Drag to move"><i></i></div>
 <div><button data-key="heal" aria-label="Drink flask"><svg><use href="#flask"/></svg></button><button data-key="roll">Roll</button><button data-key="heavy">Heavy</button><button data-key="hit">Hit</button></div>
 </div>
 <dialog id="panel" aria-labelledby="heading"></dialog>
 <div id="notice" role="status"></div>
 <script src="peerjs.min.js"></script>
 <script src="battle.js"></script>
+<script src="relics.js"></script>
 <script src="story.js"></script>
 <script src="scoreboard.js"></script>
 <script src="draw.js"></script>
@@ -69,5 +72,12 @@
 <script src="network.js"></script>
 <script src="controller.js"></script>
 <script src="music.js"></script>
+<script src="three.min.js"></script>
+<script src="models.js"></script>
+<script src="realm.js"></script>
+<script src="engine.js"></script>
+<script src="lines.js"></script>
+<script src="character.js"></script>
+<script src="display.js"></script>
 <script src="main.js"></script>
 </body></html>

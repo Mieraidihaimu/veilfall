@@ -1,5 +1,5 @@
 // Standard Gamepad layout. Each browser drives its own knight.
-let padActive=false,padMove=0,activeIndex=-1,lastKeys=[],repeatAt=0,heldDirection=''
+let padActive=false,padMove=0,padDepth=0,activeIndex=-1,lastKeys=[],repeatAt=0,heldDirection=''
 function samplePad(pad){
   const keys=Array.from(pad.buttons,b=>b.pressed||b.value>.55)
   const axis=(n,minus,plus)=>keys[minus]?-1:keys[plus]?1:
@@ -73,7 +73,7 @@ function applyPad(pad,now){
   }else if(!ended){
     if(fresh(9))pauseMenu()
     else{
-      if(padMove!==x){padMove=x;sendControls()}
+      if(padMove!==x||padDepth!==y){padMove=x;padDepth=y;sendControls()}
       if(fresh(1))down('roll')
       else if(fresh(5))down('hit')
       else if(fresh(7))down('heavy')
@@ -92,7 +92,7 @@ function pollPad(now){
     if(!padActive)return
     padActive=false;activeIndex=-1;lastKeys=[];heldDirection=''
     document.body.classList.remove('controller')
-    padMove=0;sendControls()
+    padMove=padDepth=0;sendControls()
     if(game&&!ended&&!panel.open&&mode==='solo')pauseMenu()
     notify('Controller disconnected')
     return
@@ -104,7 +104,7 @@ function pollPad(now){
     notify('Controller connected')
   }
   if(document.hidden||!document.hasFocus()){
-    if(padMove){padMove=0;sendControls()}
+    if(padMove||padDepth){padMove=padDepth=0;sendControls()}
     lastKeys=samplePad(pad).keys
     return
   }
