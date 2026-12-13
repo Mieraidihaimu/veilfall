@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#051117">
+<title>Veilfall — A co-op soulslike</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0">
+<defs>
+<symbol id="host" viewBox="0 0 32 32"><path d="M4 3l5 2 14 16-2 2L5 9zM17 25l8-8m-3 5 6 6m-2 1 3-3M19 12l6-7 4-2-1 5-7 7m-9 2-3 4 2 2 4-4M7 17l8 8m-5-3-6 6m-1-2 3 3"/></symbol>
+<symbol id="join" viewBox="0 0 32 32"><path d="M6 27V13Q6 6 16 2q10 4 10 11v14M10 27V14q0-5 6-8 6 3 6 8v13M3 27h8m10 0h8M16 12l1.5 5 3 1-3 1.5L16 25l-1.5-5.5-3-1.5 3-1z"/></symbol>
+<symbol id="solo" viewBox="0 0 32 32"><path d="M5 13Q5 5 16 3q11 2 11 10l-1 10-8 6 1-11 8-5-10 2-1-4-1 4-10-2 8 5 1 11-8-6zM16 3v5M9 19l.4 3m13.6-3-.4 3"/></symbol>
+<symbol id="book" viewBox="0 0 32 32"><path d="M16 9Q10 5 3 6v18q7-1 13 3 6-4 13-3V6q-7-1-13 3v18M7 11l5 1m-5 3 5 1m8-4 5-1m-5 5 5-1"/></symbol>
+<symbol id="audio" viewBox="0 0 32 32"><path d="M4 13h5l7-6v18l-7-6H4zM21 11q4 5 0 10M25 7q8 9 0 18"/></symbol>
+<symbol id="mute" viewBox="0 0 32 32"><path d="M4 13h5l7-6v18l-7-6H4zM21 13l7 7m0-7-7 7"/></symbol>
+<symbol id="expand" viewBox="0 0 32 32"><path d="M5 12V5h7m8 0h7v7m0 8v7h-7m-8 0H5v-7"/></symbol>
+<symbol id="pause" viewBox="0 0 32 32"><path stroke-width="4" d="M11 7v18m10-18v18"/></symbol>
+<symbol id="close" viewBox="0 0 32 32"><path d="M7 7l18 18M25 7 7 25"/></symbol>
+<symbol id="flask" viewBox="0 0 32 32"><path d="M11 4h10v4h-2v4c12 7 5 17-3 17S1 19 13 12V8h-2zM8 19h16"/></symbol>
+</defs>
+</svg>
+<div id="art"></div>
+<canvas id="screen" aria-label="Veilfall combat arena"></canvas>
+<main id="home">
+<svg class="crest" viewBox="0 0 180 126" fill="none" stroke="currentColor" aria-hidden="true">
+<defs><g id="wing">
+<path d="M86 99Q42 84 43 44 52 79 79 86M72 95Q48 83 33 63l12 8-13-22 16 16M79 100Q49 90 27 72l13 4M69 101l-24-10 11 1M62 78Q46 46 72 27M56 60l-4-21 6 6 3-14M78 29l-2-10M70 34l-3-10M65 38l-6-13"/>
+<path d="M89 44l-22-6 3 5 18 6M87 88l-8-21 8 7M85 98l-16 8 10-1-5 6 13-8" fill="currentColor"/>
+<path d="M32 61L9 58l25-1M28 53l-4-4m7 19-8 1M79 24l1-9" stroke-width=".7"/></g></defs>
+<circle cx="90" cy="60" r="35"/><circle cx="90" cy="60" r="30" stroke-width=".65"/>
+<use href="#wing"/><use href="#wing" transform="translate(180) scale(-1 1)"/>
+<path d="M90 3l4 14-4 8-4-8zM90 22l2 16-2 4-2-4zM90 38l5 10-5 75-5-75z" fill="currentColor"/><path d="M90 47v52" stroke="#554126"/>
+</svg>
+<h1>Veilfall</h1>
+<div class="ornament"><i></i></div>
+<nav aria-label="Main menu">
+<button class="chosen" data-act="host"><svg><use href="#host"/></svg>Host Game</button>
+<button data-act="join"><svg><use href="#join"/></svg>Join Game</button>
+<button data-act="solo"><svg><use href="#solo"/></svg>Play Solo</button>
+<button data-act="help"><svg><use href="#book"/></svg>How to Play</button>
+</nav>
+</main>
+<footer id="hints"><span class="keyHint"><kbd>↑</kbd> <kbd>↓</kbd> &nbsp; Navigate &nbsp; &nbsp; <kbd>Enter</kbd> &nbsp; Select</span><span class="padHint">D-pad &nbsp; Navigate &nbsp; &nbsp; ✕ &nbsp; Select &nbsp; &nbsp; ○ &nbsp; Back</span></footer>
+<div id="tools">
+<button id="pauseBtn" hidden aria-label="Game menu"><svg><use href="#pause"/></svg></button>
+<button id="sound" aria-label="Mute audio"><svg><use href="#audio"/></svg></button>
+<button id="full" aria-label="Toggle fullscreen"><svg><use href="#expand"/></svg></button>
+</div>
+<div id="touch" hidden>
+<div><button data-key="left" aria-label="Move left">‹</button><button data-key="right" aria-label="Move right">›</button></div>
+<div><button data-key="heal" aria-label="Drink flask"><svg><use href="#flask"/></svg></button><button data-key="roll">Roll</button><button data-key="heavy">Heavy</button><button data-key="hit">Hit</button></div>
+</div>
+<dialog id="panel" aria-labelledby="heading"></dialog>
+<div id="notice" role="status"></div>
+<script src="peerjs.min.js"></script>
+<script src="battle.js"></script>
+<script src="draw.js"></script>
+<script src="network.js"></script>
+<script src="controller.js"></script>
+<script src="main.js"></script>
+</body></html>
