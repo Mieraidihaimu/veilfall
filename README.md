@@ -4,39 +4,41 @@
 
 Lowtown drowned thirty years ago. This morning a wet invitation arrived for your sister’s wedding. She was in the church when the water came in.
 
-Choose **Play Solo → Walk the path** or host a co-op room. The **Chronicle** keeps the testimony of Mara the ferrywoman, Cal the bellfounder and Linn the bride. Select the question beneath a portrait to hear more. Defeat each path boss to recover a relic. All four open the belfry, where you can decide how the story ends. Revisit the belfry to explore the other ending.
-
-| Chapter | Place | Encounter |
-| --- | --- | --- |
-| I · The Last Crossing | The Shattered Span | Interrupt Wardens with a heavy strike. |
-| II · The Missing Verse | The Frozen Choir | Step outside the Tide Witch’s circles. In co-op, she marks both knights. |
-| III · A Heart of Brass | The Ember Vault | Close in and roll through the Ash Dragon before she exhales. |
-| IV · Something Borrowed | The Violet Hour | Watch where the Bell Ghost appears. Interrupt it before the sweep. |
-
-An **Echo** rings when an attack connects during the first 0.15 seconds of a path roll. The next hit gets 30 bonus damage. One charge carries across shrines. A fresh run resets it.
-
-Each browser saves its own clues, relics and ending, including in co-op. A failed run keeps conversations you reached. If storage is blocked, progress lasts for that session. Boss only skips the story and Echo mechanic.
-
-Fight Veyr, Iskra, Torven and Nyx alone or in two-player co-op. Each has two phases. Select any boss or move on after a victory. Each encounter restores health, stamina and flasks. Share the game link to play with a friend. The single-file edition at `dist/Veilfall.html` also opens directly in a browser. To serve the game locally, run `python3 -m http.server 8416 --directory dist`.
-
-## Explore in 3D
-
-Move with **WASD**, the arrow keys, the left stick, the D-pad or the touch joystick. Your knight faces nearby threats automatically. Roll in the direction of travel or use the side of the arena to escape a telegraphed attack. The camera tracks your knight and frames the boss during a duel. WebGL draws the 3D world. A basic overhead view is available when WebGL cannot start.
-
-Each approach has an optional side bridge. Follow the map to the two amber dots, activate the seals and approach the pale reliquary to claim a bonus for both players. The main route continues to the right. The side court is safe from pursuing guards.
-
-| Chapter | Trial | First court | Second court |
-| --- | --- | --- | --- |
-| I | Step on both seals | Strike +4 | Damage taken −4% of base |
-| II | Stand still on each for one second | Stamina recovery +3/s | Flask healing +6 |
-| III | Heavy attack while on each seal | Heavy damage +8 | Heavy cost −4 |
-| IV | Light both within four seconds | Roll cost −3 | Echo damage +15 |
-
-**Character** shows your saved knight, stats, talents and hidden relics. Drag the model to rotate it. Select a talent for its effects or a recovered relic to hear its story. The pause menu shows your current build.
+Choose **Play Solo → Walk the path** or host a co-op room. Six two-phase bosses guard the road to your sister’s wedding. Recover all six story relics to enter the belfry and choose an ending. You can revisit the belfry from **Chronicle**, which also keeps the testimony of Mara the ferrywoman, Cal the bellfounder and Linn the bride.
 
 ## Walk the path
 
-Choose **Walk the path** or **Boss only** above the boss portraits. With a keyboard or controller, move up from the top row to change routes. Boss only starts the original duel. On the path, move right, defeat the guards and walk to the glowing shrine. A Hollow staggers on any hit. Use a heavy attack to interrupt a Warden.
+Move left and right with **A / D**, arrow keys, a controller or the touch stick. **J** strikes, **K** performs a heavy attack, **Space** rolls and **F** drinks a flask. The knight faces nearby enemies automatically. Move while rolling to pick a direction. A stationary roll dodges backwards. **Rolling past a red edge kills you**, even during the invulnerable part of a roll. Walking and knockback stop at the boundary.
+
+Each chapter has two roads, two shrines and a duel. Clear each patrol, then follow the arrow to the glowing shrine. Retry after death to start the current road again, or retry the duel directly from the Shrine of Ash. You return with full health, stamina and flasks. The timer includes failed attempts. Leaving the run ends the checkpoint. Talents, bell rewards, boss blessings and story progress stay in your browser. Old four-chapter saves get credit for completed chapters.
+
+| Chapter | Arena and tactic | Permanent path blessing |
+| --- | --- | --- |
+| I · The Last Crossing | The Shattered Span. Stagger Wardens with heavy blows and dodge through griffin dives. | Veyr grants +5 strike damage. |
+| II · The Missing Verse | The Frozen Choir. Leave the frost marks and watch for Iskra’s blink. | Iskra grants +6 stamina per second. |
+| III · A Heart of Brass | The Ember Vault. Escape the vents, slip past dragon breath and roll through Torven’s waves. | Torven grants +18 heavy damage. |
+| IV · Something Borrowed | The Violet Hour. The second road leads left. Interrupt ghosts and watch for Nyx’s second cut. | Nyx reduces damage by 10% of base. |
+| V · The Witness Tree | Orchard of Vows. Avoid the basilisk’s draining gaze and keep moving to escape the roots. | Alder grants one more flask. |
+| VI · A Day Without End | Crown of Dawn. Dodge the chain of eruptions. Stand inside Solenne’s halo, then dodge her second-phase fire. | Solenne grants +12 strike, +24 heavy and +30 Echo damage. |
+
+An **Echo** charges when you dodge a hit in the first 0.15 seconds of a roll. Your next hit gets 30 bonus damage before upgrades. One charge carries across shrines. Each distinct blessing applies once and works on later runs through any chapter. **Boss only** lets you practise any duel with base stats, without Echo or campaign rewards.
+
+## Optional bell puzzles
+
+After the last guard falls, stand underneath Sun, Moon or Star and strike to play a note. Use a heavy attack only where the clue calls for one. The green bell marks the last correct note. A wrong note resets the sequence. The Violet Hour’s countdown starts on the first correct note. Walk on to the shrine to skip a puzzle. Both knights share the reward.
+
+| Chapter | First road | Second road |
+| --- | --- | --- |
+| I | Strike +4 | Damage taken −4% of base |
+| II | Stamina recovery +3/s | Flask healing +6 |
+| III | Heavy damage +8 | Heavy cost −4 |
+| IV | Roll cost −3 | Echo damage +15 |
+| V | Stamina recovery +4/s | Flask healing +8 |
+| VI | Damage taken −5% of base | Heal 2 HP per enemy hit |
+
+**Character** shows your knight’s attributes, talents, blessings and hidden relics. Select a talent for its effects or a recovered relic to hear its story. The pause menu shows your current build.
+
+## Shrine talents
 
 Each knight chooses one skill at each shrine. Both knights recover health, stamina and flasks when the party moves on. Each talent and hidden relic stays with that knight across chapters, retries and browser reloads. Distinct effects add together, including trade-offs. Choosing a learned talent keeps the same build. The numbers below describe a first purchase from base stats. Boss only always uses base stats. The hosted and standalone copies have separate saves.
 
@@ -51,7 +53,7 @@ Each knight chooses one skill at each shrine. Both knights recover health, stami
 
 ## Play together
 
-One player chooses Host Game. The other chooses Join Game and types the six-character code. Both players need the updated build. Once connected, the host chooses a route and a boss for both players. Either knight can reach the shrine once the guards fall. Play resumes after both players choose. Keep the host tab active. WASD moves, J strikes, K performs a heavy attack, Space rolls and F consumes a flask. Leave stamina for a roll as the gold line fills. Stand near a fallen ally without attacking for 1.5 seconds to revive them. The team can revive again after six seconds. Escape pauses solo play only.
+One player chooses Host Game. The other chooses Join Game and types the six-character code. Both players need the updated build. Once connected, the host chooses a route and a boss for both players. Either knight can reach the shrine once the guards fall. Play resumes after both players choose. Keep the host tab active. A and D move, J strikes, K performs a heavy attack, Space rolls and F consumes a flask. Leave stamina for a roll as the gold line fills. Stand near a fallen ally without attacking for 1.5 seconds to revive them. Knights lost over an edge return at the next shrine or retry. The team can revive again after six seconds. Escape pauses solo play only.
 
 PeerJS Cloud handles room discovery and signaling. The manual connection option exchanges WebRTC offers and answers by copy and paste. Both modes use Google and Cloudflare STUN for address discovery. Only connect with trusted players, as connection details can reveal network addresses. Gameplay runs on a direct WebRTC data channel. No relay is configured, so restrictive NAT or firewall settings may prevent a connection. The host simulates combat at 60 Hz and sends snapshots to the guest. A disconnect ends the session.
 
@@ -63,7 +65,7 @@ Records are saved in the current browser. The hosted and standalone editions kee
 
 ## Voices and battle music
 
-The game includes 35 synthetic voice clips rendered offline with Kokoro using eight voices. Listen to the introduction from Chronicle, open follow-up questions at shrines and discover voiced memories in side courts. Bosses speak at half health. Dialogue lowers the score automatically. Toggle speech independently under **How to Play → Dialogue**. All lines have accompanying text. The game makes no calls to a voice service. See [the voice rendering script](music/voices.mjs) for casting and processing.
+The game includes 51 synthetic voice clips rendered offline with Kokoro using ten voices. Listen to the introduction from Chronicle, open follow-up questions at shrines and discover voiced memories at the bells. Bosses speak at half health. Dialogue lowers the score automatically. Toggle speech independently under **How to Play → Dialogue**. All lines have accompanying text. The game makes no calls to a voice service. See [the voice rendering script](music/voices.mjs) for casting and processing.
 
 Two original orchestral themes play during combat and build in the second phase. The music note button toggles the score while keeping combat sounds audible. See the [score notes](music/README.md) for the composition and rendering tools.
 
@@ -82,7 +84,7 @@ Connect a DualSense over USB or Bluetooth, focus the game and press a button. Us
 
 ## Development
 
-The plain JS sources, styles, fonts, audio synthesis and art are in dist. See [art notes](ART.md) for the arena and portrait prompts. No package installation is needed. Run `node test.mjs` for deterministic combat checks, shrine and skill tests, co-op hazards, simulated controller inputs, campaign saves and rendering checks. Run `node portable.mjs` after changing any game files to rebuild the self-contained edition. Three.js r160, PeerJS 1.5.5, Cinzel and EB Garamond licenses are included alongside the assets and embedded in the single-file edition.
+The 2D game uses Canvas and plain JavaScript. Run `python3 -m http.server 8416 --directory dist` to play locally, or open `dist/Veilfall.html` directly in a browser. See [art notes](ART.md) for the arena and portrait prompts. No package installation is needed. Run `node test.mjs` for deterministic combat checks, shrine and skill tests, co-op hazards, simulated controller inputs, campaign saves and rendering checks. Run `node portable.mjs` after changing any game files to rebuild the self-contained edition. PeerJS 1.5.5, Cinzel and EB Garamond licenses are included alongside the assets and embedded in the single-file edition.
 
 ## Publishing
 

@@ -117,7 +117,7 @@ function drawCreature(b,t){
   oval(0,0,dragon?142:67,8,'#080515aa')
   if(casting&&age<.42){
     const marks=hex?b.marks.map(x=>(x-b.x)*b.dir):[0]
-    const color=hex?'#44ffdf':dragon?'#ff5515':'#a550ff'
+    const color=['','','#44ffdf','#a550ff','#ff5515','#ffc342','#ec6031','#beda40'][b.kind]
     for(const x of marks){
       const left=hex?x-spec.reach:dragon?0:-28,right=x+spec.reach
       if(age<0){
@@ -137,7 +137,92 @@ function drawCreature(b,t){
     }
   }
   if(dragon)ashDragon(b,t,charge)
+  else if(b.kind===5)griffin(b,t,charge)
+  else if(b.kind===6)minotaur(b,t,charge)
+  else if(b.kind===7)basilisk(b,t,charge)
   else apparition(b,t,charge)
   if(b.flash>0)glow(0,-96,110,'#fff4dccc')
   c.restore()
+}
+
+// Feather fans are shared by the diving griffin and the seraph.
+function pinions(t,charge,scale){
+  for(let j=1;j>=0;j--){
+    c.save()
+    c.rotate(.13*sin(t*3)+.28*charge+j*.58)
+    c.scale(scale*(1-j*.2),scale)
+    for(let i=0;i<13;i++){
+      const u=i/12,x=-134+76*u,y=-118+166*u+7*sin(t*4-i*.3)
+      const fill=gradient(x,y,-8,0,j?'#c9a870':'#fffbe3','#cba86d','#4d3540')
+      path([0,0,-60,-66,x+21,y+27,x,y,x+4,y+26,-55+39*u,-6+i*2],fill,'#5e463c')
+      path([x,y,x+25,y+29,-16,-12],null,'#fff5d4ac',1.3)
+    }
+    path([0,0,-54,-65,-98,-68,-53,-75,-12,-46],metal(-56,50),brass,3)
+    c.restore()
+  }
+}
+function griffin(b,t,q){
+  const step=b.move?sin(b.step)*19:0
+  c.translate(0,-32-10*sin(t*4)-44*q)
+  path([-30,-41,-93,-19,-145,-64,-134,-37,-96,-14,-59,-16],brass,black)
+  for(const i of [-1,1]){
+    const d=i*(37+step)
+    segment(37*i,-41,d,-8,10)
+    path([d-8,-14,d+8,-16,d+27,-4,d+33,8,d+18,0,d+13,9,d+5,2,d,8],brass,black)
+  }
+  oval(-9,-53,65,35,gradient(0,-87,0,-19,'#f8c578','#8f4b21','#281214'),black)
+  c.save();c.translate(-4,-66);pinions(t*1.7,q,1.22);c.restore()
+  c.translate(56+q*16,-95+q*20)
+  for(let i=5;i>=0;i--){
+    path([-39,-26+i*13,-7,-41+i*12,29,-19+i*11,12,23+i*8,-1,7+i*8,-31,24+i*8],
+      gradient(-40,0,24,0,'#765846','#fffbe6','#e0c297'),black)
+  }
+  path([10,-9,37,-5,49,5,45,23,34,9,7,8],gradient(0,-9,0,19,'#fff29e','#d7790f','#442007'),black,2)
+  path([-22,-22,19,-14,9,-4,-2,-7],black)
+  oval(6,-9,4,3,'#ffbf33')
+}
+function minotaur(b,t,q){
+  const walk=b.move?sin(b.step):0
+  c.scale(1.32,1.32)
+  leg(1,walk,0);leg(-1,-walk,0)
+  c.translate(0,-62);c.rotate(-q*.28+clamp((b.t-1)*7,0,1)*q*.84)
+  const hide=gradient(-48,0,45,0,'#321a14','#aa5f32','#4a2319','#170e10')
+  path([-21,12,-48,-44,-34,-76,22,-77,51,-55,24,10],hide,black,3)
+  for(let i=0;i<4;i++)path([-28,i*7-16,0,i*7-9,31,i*7-19],null,brass,3)
+  for(const i of [-1,1]){
+    const x=47*i+q*45,y=-21+13*i-q*40
+    segment(i*35,-50,x,y,18)
+    oval(x,y,17,16,hide,black)
+  }
+  c.translate(13,-79)
+  for(const i of [-1,1]){
+    c.save();c.scale(i,1)
+    path([9,-19,39,-33,48,-61,50,-31,34,-10,14,-1],gradient(26,-54,22,-4,'#fff8d3','#dfae6b','#633014'),black,2)
+    c.restore()
+  }
+  path([-33,-23,-19,-36,18,-32,32,-17,22,8,29,25,5,35,-22,12],hide,black,2)
+  path([-26,-22,10,-11,28,-20,14,-1,0,-4],black)
+  path([-14,-15,6,-9,0,-6],'#ffba44')
+  oval(15,16,19,10,'#1f1413',brass)
+  oval(19,27,7,8,null,'#ffd16b')
+}
+function basilisk(b,t,q){
+  const scales=gradient(0,-112,0,0,'#b1d967','#1b6149','#041d1b')
+  for(let i=19;i>=0;i--){
+    const x=28-i*12,y=-25-12*sin(t*3-i*.44)
+    oval(x,y,33-i,26-i,scales,'#142117')
+    path([x-8,y-16,x-24,y-48+i*2,x+7,y-16],scales,brass)
+  }
+  for(let i=0;i<12;i++){
+    const x=15-28*sin(i*.39)+q*i*1.5,y=-32-i*9+8*sin(t*3)
+    oval(x,y,36-i,25,scales,'#9dbf55')
+    path([x-19,y+4,x-54,y-22,x-21,y-13],scales,'#9dc757')
+    if(i===11)c.translate(x,y)
+  }
+  for(let j=0;j<5;j++)path([-18,-9,-78+j*20,-57-22*sin(j*.75),15,-20],scales,'#d1e969',2)
+  path([-28,-23,10,-37,55,-11,70,11,32,5,8,29,-25,13],scales,black,2)
+  path([9,-19,44,-9,14,-4],black)
+  oval(22,-12,5,5,'#eafe47')
+  glow(22,-12,19+q*62,'#beff1fca')
+  path([34,6,43,24,52,8],'#ffffe2')
 }

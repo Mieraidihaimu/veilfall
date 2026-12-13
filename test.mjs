@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import vm from 'node:vm'
 const saves=new Map()
 const localStorage={getItem:key=>saves.get(key)??null,setItem:(key,value)=>saves.set(key,value)}
-const {newBattle,tick,roster,attacks,validBoss,takeSkill,hurt}=vm.runInNewContext(readFileSync('dist/battle.js','utf8')+'\n;({newBattle,tick,roster,attacks,validBoss,takeSkill,hurt})')
+const {newBattle,tick,roster,attacks,validBoss,takeSkill,hurt,guards,attributes,restartAt,bellX,trials,reversed}=vm.runInNewContext(readFileSync('dist/battle.js','utf8')+'\n;({newBattle,tick,roster,attacks,validBoss,takeSkill,hurt,guards,attributes,restartAt,bellX,trials,reversed})')
 const loadScores=()=>vm.runInNewContext(readFileSync('dist/scoreboard.js','utf8')+
   '\n;({recordFight,bossRecord,recordKey,fightTime})',{roster,validBoss,localStorage})
 const {recordFight,bossRecord,recordKey,fightTime}=loadScores()
@@ -48,8 +48,11 @@ for(let i=0;!g.result&&i<60*180;i++){
   const warning=attacks[b.a]&&b.wind>b.t
   let move=dist>112?Math.sign(b.x-p.x):0,action=''
   if(!p.a){
-    if(warning&&b.wind-b.t<.18){move=Math.sign(b.x-p.x);action='roll'}
-    else if(!warning&&dist<168&&p.st>=57)action='heavy'
+    if(b.a==='dawn'&&b.phase===2&&b.t-b.wind>.3&&b.t-b.wind<.35){
+      move=Math.sign(b.x-p.x);action='roll'
+    }else if(warning&&b.a!=='dawn'&&b.wind-b.t<.18){move=Math.sign(b.x-p.x);action='roll'}
+    else if(id===5&&!warning&&p.hp<=55&&p.flasks)action='heal'
+    else if(!warning&&dist<168&&p.st>=57&&!(b.a==='dawn'&&b.phase===2&&b.t-b.wind<.5))action='heavy'
     else if(id===3&&!warning&&dist<150&&p.st>=41&&b.a!=='blink'&&b.a!=='cleave')action='hit'
   }
   tick(g,[{move,action}],1/60)
@@ -106,6 +109,15 @@ for(let id=1;id<roster.length;id++){
     assert.equal(battle.waves.length,4)
     steps(battle,160)
     assert.ok(a.hp<100&&c.hp<100)
+  }else if(id===4){
+    assert.equal(b.marks.length,6)
+    steps(battle,53)
+    assert.deepEqual([a.hp,c.hp],[71,71])
+  }else if(id===5){
+    a.x=b.x-120
+    steps(battle,75)
+    assert.deepEqual([a.hp,c.hp],[100,62])
+    assert.equal(battle.waves.length,2)
   }else{
     assert.ok(b.x<c.x)
     steps(battle,59)
@@ -151,11 +163,21 @@ for(let id=0;id<roster.length;id++){
 
 // Play the whole path with ordinary controls, including the walk after each fight.
 function clearRoad(g){
-  for(let i=0;!g.choosing&&i<60*20;i++){
-    const inputs=g.players.map(p=>({
-      move:1,action:g.enemies.some(b=>b.hp&&Math.abs(b.x-p.x)<185)?'heavy':''
-    }))
-    tick(g,inputs,1/60)
+  for(let j=0;j<5000&&!g.result&&!g.choosing;j++){
+    const foes=g.enemies.filter(b=>b.hp)
+    tick(g,g.players.map(p=>{
+      const target=foes.slice().sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0]
+      const d=target?target.x-p.x:reversed(g)?-Infinity:Infinity
+      const warning=target?.a&&target.a!=='hurt'&&guards[target.kind].wind-target.t>0
+      const wait=target&&guards[target.kind].wind-target.t
+      let move=Math.sign(d),action=Math.abs(d)<180?'heavy':''
+      if(p.hp<58&&p.flasks&&Math.abs(d)>550)action='heal'
+      if(warning&&wait<.54&&wait>.18)action=''
+      if(warning&&wait<=.18)action='roll'
+      if(target?.kind===3&&Math.abs(d)<158&&target.hp<40)action='hit'
+      if(p.hp<50&&p.flasks&&!warning)action='heal'
+      return {move,action}
+    }),1/60)
   }
   assert.ok(g.choosing)
   assert.ok(g.enemies.every(b=>!b.hp))
@@ -244,17 +266,10 @@ assert.ok(Math.abs(g.players[0].st-23)<1e-6)
 console.log('Verified path combat, shrine choices, all skill trade-offs, co-op and route records.')
 
 // The new paths are playable with normal inputs in both party sizes.
-for(const count of [1,2])for(let id=0;id<4;id++){
+for(const count of [1,2])for(let id=0;id<roster.length;id++){
   const g=newBattle(count,id,true)
   for(const row of [0,1]){
-    for(let i=0;i<1800&&!g.choosing&&!g.result;i++){
-      const foes=g.enemies.filter(b=>b.hp)
-      tick(g,g.players.map(p=>{
-        const target=foes.slice().sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0]
-        const d=target?target.x-p.x:Infinity
-        return {move:Math.sign(d),action:Math.abs(d)<180?'heavy':''}
-      }),1/60)
-    }
+    clearRoad(g)
     assert.ok(g.choosing,'Party '+count+', chapter '+id+', shrine '+row)
     g.players.forEach((_,i)=>takeSkill(g,i,1+row*3))
   }
@@ -327,6 +342,9 @@ story=loadStory()
 assert.equal(story.suggestedChapter(),1)
 story.remember(1,3)
 story.remember(2,3)
+assert.equal(story.completeStory(),false)
+story.remember(4,3)
+story.remember(5,3)
 assert.ok(story.completeStory())
 story.journal.ending=0
 story.saveJournal()
@@ -340,9 +358,9 @@ const paintContext=new Proxy({},{
 const render=vm.createContext({
   document:{getElementById:()=>({hidden:true,getContext:()=>paintContext})},
   innerWidth:1280,innerHeight:720,devicePixelRatio:1,Image:class{naturalWidth=1672},
-  addEventListener(){},soundEffect(){},padActive:false,localStorage
+  addEventListener(){},speak(){},soundEffect(){},padActive:false,localStorage
 })
-for(const script of ['battle','story','draw','creatures']){
+for(const script of ['battle','story','relics','draw','creatures']){
   vm.runInContext(readFileSync('dist/'+script+'.js','utf8'),render,{filename:script+'.js'})
 }
 vm.runInContext(`
@@ -367,45 +385,72 @@ vm.runInContext(`
 `,render)
 console.log('Rendered all paths, boss arrivals and phase changes at two aspect ratios.')
 
-// Move through both dimensions with the same fixed steps used for live input.
-const expedition=vm.runInNewContext(readFileSync('dist/battle.js','utf8')+
-  '\n;({attributes,talents,newBattle,tick,startRoad,layout,insideStrike})')
-for(let id=0;id<4;id++)for(const road of [1,2]){
-  const g=expedition.newBattle(2,id,true)
-  expedition.startRoad(g,road)
-  const p=g.players[0],s=g.site
-  // Isolate traversal. Guard combat is covered by the approach tests above.
-  for(const b of g.enemies)b.hp=0
-  const move=(x,z,n,action='')=>{
-    for(let i=0;i<n;i++)expedition.tick(g,[{move:x,depth:z,action:i?'':action},idle],1/60)
-  }
-  function walk(axis,to){
-    for(let i=0;Math.abs(p[axis]-to)>4&&i<500;i++){
-      const dir=Math.sign(to-p[axis])
-      move(axis==='x'?dir:0,axis==='z'?dir:0,1)
+// Solve each bell sequence using movement and combat input, including a reset.
+assert.equal(roster.length,6)
+assert.equal(guards.length,8)
+assert.equal(trials.length,12)
+for(let id=0;id<roster.length;id++){
+  const g=newBattle(2,id,true)
+  for(const road of [1,2]){
+    const p=g.players[0]
+    assert.ok(g.end>3200)
+    g.enemies.forEach(b=>b.hp=0)
+    function playNote(note){
+      const x=bellX(g,'ABC'.indexOf(note.toUpperCase()))
+      for(let i=0;i<1800&&Math.abs(x-p.x)>4;i++){
+        tick(g,[{move:Math.sign(x-p.x)},idle],1/60)
+      }
+      assert.ok(Math.abs(x-p.x)<5)
+      steps(g,60,note===note.toUpperCase()?'hit':'heavy')
     }
-    assert.ok(Math.abs(p[axis]-to)<=4,axis+' blocked on '+s.index)
+    const code=trials[g.trial][1]
+    playNote(code[0])
+    assert.equal(g.notes,1)
+    if(id===3){
+      steps(g,800)
+      assert.equal(g.notes,0)
+      playNote(code[0])
+    }
+    playNote(code[1]==='C'?'A':'C')
+    assert.equal(g.notes,0)
+    for(const note of code)playNote(note)
+    assert.ok(g.solved)
+    assert.ok(g.players.every(q=>q.finds.includes(g.trial)))
+    for(let i=0;i<300&&!g.choosing;i++)tick(g,[{move:reversed(g)?-1:1},idle],1/60)
+    assert.ok(g.choosing)
+    takeSkill(g,0,road===1?1:3);takeSkill(g,1,road===1?0:4)
+    // Walking into the edge stops. Both players rolling over it costs the run.
+    for(const p of g.players)p.x=1
+    tick(g,[{move:-1},{move:-1}],1/60)
+    assert.equal(g.players[0].hp,100)
+    tick(g,[{move:-1,action:'roll'},{move:-1,action:'roll'}],1/60)
+    steps(g,35)
+    assert.equal(g.result,'loss')
+    assert.equal(g.players[0].a,'fall')
+    const time=g.time
+    restartAt(g)
+    assert.equal(g.time,time)
+    assert.equal(g.road,road===1?2:0)
+    assert.equal(g.players[0].hp,100)
+    assert.equal(g.players[0].skills.length,road)
+    assert.equal(g.players[0].finds.length,road)
   }
-  move(0,s.side,100)
-  assert.equal(Math.abs(p.z),215)
-  walk('x',s.x);walk('z',s.seals[0].z)
-  for(const point of s.seals){
-    walk('x',point.x)
-    if(id===1)move(0,0,65)
-    if(id===2)move(0,0,55,'heavy')
-  }
-  assert.equal(g.lit,3)
-  walk('x',s.x);walk('z',s.altar.z)
-  assert.equal(g.lit,7)
-  assert.ok(g.players.every(q=>q.finds.length===1&&q.finds[0]===s.index))
-  walk('z',0)
-  walk('x',1590)
-  move(1,0,3)
-  assert.ok(g.choosing)
+  const before=attributes(g.players[0])
+  g.boss.hp=0;steps(g,1)
+  assert.equal(g.result,'win')
+  assert.ok(g.players.every(p=>p.crowns.includes(id)))
+  assert.notDeepEqual(attributes(g.players[0]),before)
 }
+const cliff=newBattle(1)
+cliff.players[0].x=1390
+tick(cliff,[{move:1,action:'roll'}],1/60)
+steps(cliff,40)
+assert.equal(cliff.result,'loss')
+console.log('Verified all bell puzzles, both edges, shrine retries and six boss blessings.')
+
 const profileStore=new Map()
 function loadHero(){
-  return vm.runInNewContext(['battle','character'].map(n=>readFileSync('dist/'+n+'.js','utf8')).join('\n')+
+  return vm.runInNewContext(['battle','story','character'].map(n=>readFileSync('dist/'+n+'.js','utf8')).join('\n')+
     '\n;({retain,equip,hero,newBattle,attributes,talents,takeSkill})',{
       document:{addEventListener(){}},Audio:class{},
       localStorage:{getItem:k=>profileStore.get(k),setItem:(k,v)=>profileStore.set(k,v)}
@@ -430,41 +475,19 @@ campaign.retain(g.players[0])
 assert.equal(campaign.attributes(g.players[0]).incoming,.75)
 assert.equal(campaign.attributes(campaign.newBattle(1).players[0]).hit,39)
 assert.deepEqual(Array.from(loadHero().hero.known),[0,4])
-assert.equal(expedition.insideStrike({x:0,z:0,dir:0,dz:1},{x:83,z:90},0,150,83),true)
-assert.equal(expedition.insideStrike({x:0,z:0,dir:0,dz:1},{x:84,z:90},0,150,83),false)
-console.log('Traversed eight courts and verified seal trials, party loot, save reload and stacking.')
+profileStore.set('veilfall.toll.v1',JSON.stringify({pages:[3,2,3,0],ending:null}))
+profileStore.set('veilfall.knight.v1',JSON.stringify({known:[1],finds:[0,2]}))
+campaign=loadHero()
+assert.deepEqual(Array.from(campaign.hero.crowns),[0,2])
+assert.deepEqual(Array.from(campaign.hero.finds),[0,2])
+const savedKnight=campaign.newBattle(1,5,true).players[0]
+campaign.equip(savedKnight,campaign.hero)
+savedKnight.crowns.push(5)
+campaign.retain(savedKnight)
+assert.deepEqual(Array.from(loadHero().hero.crowns),[0,2,5])
+console.log('Verified character progression, legacy saves, reload and stacking.')
 
-// Exercise the actual 3D hierarchy, instances and teardown without a GPU.
-render.document.createElement=()=>({getContext:()=>({
-  createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){}
-})})
-for(const f of ['three.min','models','realm']){
-  vm.runInContext(readFileSync('dist/'+f+'.js','utf8'),render,{filename:f+'.js'})
-}
-vm.runInContext(`
-  for(let id=0;id<4;id++)for(let road=0;road<=2;road++){
-    const g=newBattle(1,id,!!road)
-    if(road)startRoad(g,road)
-    const scene=new THREE.Scene()
-    const dispose=buildRealm(g,scene)
-    const root=sculpture.group()
-    const models=[sculpture.knight(root,'player',0,'#a20414')]
-    if(road)for(const b of g.enemies){
-      models.push(b.kind===4?sculpture.dragon(root):sculpture.knight(root,'guard',b.kind,'#732355'))
-    }
-    else models.push(sculpture.knight(root,'boss',id,roster[id].tint))
-    const actors=sculpture.batch(root,scene,true)
-    for(const a of ['heavy','roll','hurt','rage']){
-      for(const m of models)m.pose({...fighter(0),a,t:.28},.28,.51,0)
-      actors.update()
-      for(const mesh of scene.children)if(!mesh.instanceMatrix.array.every(Number.isFinite))throw Error('Invalid pose or geometry')
-    }
-    actors.dispose()
-    dispose()
-    if(scene.children.length)throw Error('Leaked stage instances')
-  }
-`,render)
 const lines=vm.runInNewContext(readFileSync('dist/lines.js','utf8')+';voiceFiles')
-assert.equal(Object.keys(lines).length,35)
+assert.equal(Object.keys(lines).length,51)
 for(const file of Object.values(lines))assert.ok(readFileSync('dist/'+file).length>1000)
-console.log('Verified 3D transforms, teardown for all 12 scenes and 35 voice assets.')
+console.log('Verified 51 voice assets.')

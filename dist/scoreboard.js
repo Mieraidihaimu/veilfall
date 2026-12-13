@@ -44,7 +44,7 @@ function scoreboard(coop=!!game&&mode!=='solo',focusBoss=null,path=game?.path??t
   const records=roster.map((_,id)=>bossRecord(id,coop,path))
   const rows=records.map(({wins,losses,top},id)=>{
     const boss=roster[id]
-    const label='<canvas width="380" height="430" aria-hidden="true"></canvas>'+
+    const label='<canvas width="320" height="320" aria-hidden="true"></canvas>'+
       '<span>'+boss.name+'<small>'+boss.title+'</small></span>'
     const name=wins?'<button data-boss="'+id+'" aria-label="'+boss.name+' fastest wins">'+label+'</button>':label
     const best=wins?fightTime(top[0].time):'—'

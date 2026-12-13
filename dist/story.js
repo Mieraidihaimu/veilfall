@@ -50,6 +50,28 @@ const chapters=[
         'What happens if you let go?','We finish the song. Then I suppose I find out if there’s anything after the last verse.']
     ],
     relic:'A length of rope',reveal:'Beneath the Reaper’s hood you find a wedding veil. Nyx was the shadow Linn cast on the water as she pulled the two ends together.'
+  },
+  {
+    number:'V',title:'The Witness Tree',defiance:'I will keep every name.',
+    hook:'The orchard grew from the pews. Each branch bears the name of a guest.',
+    scenes:[
+      [1,'Alder comes here every spring to prune the tree. He only cuts the names of people who have been forgotten.',
+        'Why is my branch bare?','He has been saving it. Every year he asks me if you’ve come.'],
+      [0,'You’ll need a witness to get into that tower. I can put my mark next to Linn’s.',
+        'What will you sign with?','A little sap. Hold still. You’ve got some in your hair.']
+    ],
+    relic:'A branch of green ink',reveal:'The oldest leaf unrolls. You find a child’s drawing of two figures holding hands. You remember promising to walk her down the aisle.'
+  },
+  {
+    number:'VI',title:'A Day Without End',defiance:'Stay. It is still her wedding day.',
+    hook:'A golden sentinel has held the sun above Lowtown for thirty years.',
+    scenes:[
+      [2,'Solenne promised me one perfect day. I thought she meant we’d have good weather.',
+        'Can you tell her to stop?','I tried. She keeps pointing to the empty space beside me.'],
+      [1,'The tower has no stairs. Stand in her light when the sky goes white. You’ll see them.',
+        'Have you been up there?','Once. I counted twelve steps and came down an old man.']
+    ],
+    relic:'The thirteenth step',reveal:'Solenne folds her wings. A slab of sunlight settles under your foot. Mara signs the register and the belfry door swings open.'
   }
 ]
 const endings=[
@@ -57,13 +79,13 @@ const endings=[
   {choice:'Take Linn’s place',title:'The long watch',text:'You knot the rope around your wrists. Linn walks out of the church into a city thirty years older. Each Sunday she comes to the pier with bread. Each Sunday you see her for the first time.'}
 ]
 const journalKey='veilfall.toll.v1'
-const journal={pages:[0,0,0,0],ending:null}
+const journal={pages:chapters.map(()=>0),ending:null}
 let journalTemporary=false
 try{
   const saved=JSON.parse(localStorage.getItem(journalKey))
-  if(Array.isArray(saved?.pages)&&saved.pages.length===4&&saved.pages.every(n=>[0,1,2,3].includes(n))){
-    journal.pages=saved.pages
-    if(completeStory()&&[0,1].includes(saved.ending))journal.ending=saved.ending
+  if(Array.isArray(saved?.pages)&&[4,chapters.length].includes(saved.pages.length)&&saved.pages.every(n=>[0,1,2,3].includes(n))){
+    journal.pages.splice(0,saved.pages.length,...saved.pages)
+    if(saved.pages.every(n=>n===3)&&[0,1].includes(saved.ending))journal.ending=saved.ending
   }
 }catch{}
 function completeStory(){return journal.pages.every(n=>n===3)}
@@ -90,12 +112,12 @@ function chronicle(id=suggestedChapter()){
   const n=journal.pages[id],chapter=chapters[id]
   const tabs=chapters.map((ch,i)=>'<button data-chapter="'+i+'" aria-pressed="'+(i===id)+'">'+ch.number+' · '+roster[i].name+(journal.pages[i]===3?' ◆':'')+'</button>').join('')
   const entries=chapter.scenes.map((_,i)=>n>i?testimony(id,i):'').join('')
-  const reward=n===3?'<h3>'+chapter.relic+'</h3><p>'+chapter.reveal+'</p>':'<small>'+['Walk the path to meet the first witness.','Reach the second shrine to hear more.','Defeat '+roster[id].name+' on the path to recover the relic.'][n]+'</small>'
+  const reward=n===3?'<h3>'+chapter.relic+' · '+blessings[id]+'</h3><p>'+chapter.reveal+'</p>':'<small>'+['Walk the path to meet the first witness.','Reach the second shrine to hear more.','Defeat '+roster[id].name+' on the path to recover the relic.'][n]+'</small>'
   const ending=endings[journal.ending]
   const end=completeStory()?
     (ending?'<h3>'+ending.title+'</h3><p>'+ending.text+'</p>':'')+
     button(ending?'Revisit the belfry':'Enter the belfry','finale'):''
-  const status=relicCount()+' / 4 relics · '+(journalTemporary?'Storage unavailable. Progress lasts this session.':'Progress saved in this browser.')
+  const status=relicCount()+' / 6 relics · '+(journalTemporary?'Storage unavailable. Progress lasts this session.':'Progress saved in this browser.')
   show('The Thirteenth Toll','<p>'+prologue+'</p><div class="modes chapters">'+tabs+'</div><h3>'+chapter.title+'</h3><p>'+chapter.hook+'</p>'+entries+reward+'<small>'+status+'</small>'+end+
     '<button class="'+(end?'sub':'action')+'" id="walk">Walk to '+roster[id].name+'</button>'+button('Main menu','home',true))
   panel.classList.add('journal')
@@ -108,7 +130,7 @@ function chronicle(id=suggestedChapter()){
 }
 function finale(){
   if(!completeStory())return
-  const back=game?checkSummary:()=>chronicle(3)
+  const back=game?checkSummary:()=>chronicle(5)
   const intro='The toothless key slips through a lock of ice. You fit your breastplate into the bell. Linn offers you the rope. You hear Linn counting under her breath. At twelve, the flood stopped. At thirteen, the last minute began again. For thirty years she has held it open for you.'
   show('The belfry','<p>'+intro+'</p><p>Ring once to let the drowned pass on, or keep the minute turning and give Linn your life on shore.</p>'+
     endings.map((e,i)=>'<button class="action" data-end="'+i+'">'+e.choice+'</button>').join(''),back)
