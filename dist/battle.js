@@ -39,10 +39,17 @@ const skills=[
 const shrineX=1650
 const guards=[
   {name:'Hollow',hp:78,speed:158,reach:123,wind:.78,damage:12},
-  {name:'Warden',hp:150,speed:113,reach:157,wind:1.07,damage:21}
+  {name:'Warden',hp:150,speed:113,reach:157,wind:1.07,damage:21},
+  {name:'Tide Witch',hp:105,speed:87,reach:96,wind:1.25,damage:20,cast:'hex',range:546},
+  {name:'Bell Ghost',hp:95,speed:135,reach:215,wind:.94,damage:17,cast:'haunt',range:390},
+  {name:'Ash Dragon',hp:285,speed:157,reach:425,wind:1.32,damage:29,cast:'breath',range:388}
+]
+// Enemy order is also checked by the receiving client.
+const roads=[
+  [[0],[0,1]], [[2],[0,2]], [[1],[0,4]], [[3],[2,3]]
 ]
 function fighter(x){
-  return {x,skills:[],hp:100,st:100,flasks:3,dir:1,move:0,step:0,a:'',t:0,regen:0,flash:0,revive:0}
+  return {x,echo:false,skills:[],hp:100,st:100,flasks:3,dir:1,move:0,step:0,a:'',t:0,regen:0,flash:0,revive:0}
 }
 function newBattle(count,id=0,path=false){
   if(!validBoss(id))id=0
@@ -55,7 +62,8 @@ function newBattle(count,id=0,path=false){
 }
 function startRoad(g,road){
   g.road=road
-  g.enemies=(road===1?[[790,0]]:[[745,0],[1120,1]]).map(([x,kind])=>{
+  g.enemies=roads[g.boss.id][road-1].map((kind,i)=>{
+    const x=i?1200:760
     const max=Math.round(guards[kind].hp*(g.players.length===2?1.6:1))
     return {...fighter(x),kind,max,hp:max,dir:-1,awake:false}
   })
@@ -73,6 +81,7 @@ function takeSkill(g,index,id){
   const fresh=newBattle(g.players.length,g.boss.id)
   fresh.players.forEach((q,i)=>{
     q.skills=g.players[i].skills
+    q.echo=g.players[i].echo
     q.flasks=skills[q.skills[0]].flasks??3
   })
   if(next)startRoad(fresh,next)
@@ -90,21 +99,37 @@ function guardStep(g,b,dt){
   b.t+=dt;b.move=0;b.flash=Math.max(0,b.flash-dt)
   if(!b.a){
     b.dir=Math.sign(target.x-b.x)||b.dir
-    if(dist<500)b.awake=true
+    if(dist<Math.max(500,spec.range||0))b.awake=true
     if(!b.awake)return
-    if(dist<=spec.reach-25){b.a='cut';b.t=0;eventAt(g,'wind',b.x)}
-    else{b.move=b.dir;b.step+=dt*10;b.x+=b.dir*spec.speed*dt}
+    if(dist>(spec.range??spec.reach-25)){
+      b.move=b.dir;b.step+=dt*10;b.x+=b.dir*spec.speed*dt
+      return
+    }
+    b.a=spec.cast||'cut';b.t=0
+    if(b.a==='hex')b.marks=alive.map(p=>p.x)
+    if(b.a==='haunt'){
+      eventAt(g,'vanish',b.x)
+      const behind=target.x+b.dir*134
+      b.x=behind<65||behind>shrineX-65?target.x-b.dir*134:behind
+      b.dir=Math.sign(target.x-b.x)
+    }
+    eventAt(g,spec.cast||'wind',b.x)
   }else if(b.a==='hurt'){
-    if(b.t>.38)b.a=''
+    // Leave enough time to follow an interrupted haunt with a second swing.
+    if(b.t>(b.kind===3?.94:.38))b.a=''
   }else{
     if(b.t>=spec.wind&&b.t-dt<spec.wind){
-      eventAt(g,'slam',b.x+b.dir*80)
+      if(b.a==='hex'){
+        for(const x of b.marks)eventAt(g,'surge',x)
+      }else eventAt(g,'slam',b.x+b.dir*80)
       for(const p of alive){
         const d=(p.x-b.x)*b.dir
-        if(d>=-28&&d<=spec.reach)hurt(g,p,spec.damage,b.dir)
+        const hit=b.a==='hex'?b.marks.some(x=>Math.abs(x-p.x)<=spec.reach)
+          :d>=(b.a==='breath'?0:-28)&&d<=spec.reach
+        if(hit)hurt(g,p,spec.damage,b.dir)
       }
     }
-    if(b.t>spec.wind+1.08)b.a=''
+    if(b.t>spec.wind+(b.a==='breath'?1.55:1.08))b.a=''
   }
 }
 function eventAt(g,type,x,n=0){
@@ -150,7 +175,8 @@ function playerStep(g,p,input,dt){
       for(const b of foes){
         const dist=(b.x-p.x)*p.dir
         if(dist< -40||dist>(heavy?189:166))continue
-        const dmg=heavy?(offense?.heavy??87):(offense?.hit??39)
+        const dmg=(heavy?(offense?.heavy??87):(offense?.hit??39))+(p.echo?30:0)
+        if(p.echo){p.echo=false;eventAt(g,'chime',b.x)}
         if(offense?.drain&&p.hp<100&&b.hp){
           const gain=Math.min(100-p.hp,offense.drain)
           p.hp+=gain
@@ -159,7 +185,7 @@ function playerStep(g,p,input,dt){
         b.hp=Math.max(0,b.hp-dmg);b.flash=.135
         eventAt(g,'strike',b.x,dmg)
         if(g.road){
-          if(heavy||!b.kind){b.a='hurt';b.t=0;b.move=0}
+          if(!b.kind||(heavy&&b.kind!==4)){b.a='hurt';b.t=0;b.move=0}
           continue
         }
         b.poise+=heavy?32:9
@@ -179,7 +205,13 @@ function playerStep(g,p,input,dt){
 }
 function hurt(g,p,damage,dir){
   if(!p.hp||p.a==='hurt')return
-  if(p.a==='roll'&&p.t<.415){eventAt(g,'evade',p.x);return}
+  if(p.a==='roll'&&p.t<.415){
+    if(g.path&&p.t<=.15&&!p.echo){
+      p.echo=true
+      eventAt(g,'resonance',p.x)
+    }else eventAt(g,'evade',p.x)
+    return
+  }
   damage=Math.round(damage*(skills[p.skills[1]]?.incoming??1))
   p.hp=Math.max(0,p.hp-damage)
   p.a='hurt';p.t=0;p.flash=.26;p.x=clamp(p.x+dir*68,55,g.road?shrineX:1345)

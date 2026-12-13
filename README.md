@@ -1,6 +1,21 @@
-# Veilfall
+# Veilfall · The Thirteenth Toll
 
 [Play Veilfall](https://mieraidihaimu.github.io/veilfall/)
+
+Lowtown drowned thirty years ago. This morning a wet invitation arrived for your sister’s wedding. She was in the church when the water came in.
+
+Choose **Play Solo → Walk the path** or host a co-op room. The **Chronicle** keeps the testimony of Mara the ferrywoman, Cal the bellfounder and Linn the bride. Select the question beneath a portrait to hear more. Defeat each path boss to recover a relic. All four open the belfry, where you can decide how the story ends. Revisit the belfry to explore the other ending.
+
+| Chapter | Place | Encounter |
+| --- | --- | --- |
+| I · The Last Crossing | The Shattered Span | Interrupt Wardens with a heavy strike. |
+| II · The Missing Verse | The Frozen Choir | Step outside the Tide Witch’s circles. In co-op, she marks both knights. |
+| III · A Heart of Brass | The Ember Vault | Close in and roll through the Ash Dragon before she exhales. |
+| IV · Something Borrowed | The Violet Hour | Watch where the Bell Ghost appears. Interrupt it before the sweep. |
+
+An **Echo** rings when an attack connects during the first 0.15 seconds of a path roll. The next hit gets 30 bonus damage. One charge carries across shrines. A fresh run resets it.
+
+Each browser saves its own clues, relics and ending, including in co-op. A failed run keeps conversations you reached. If storage is blocked, progress lasts for that session. Boss only skips the story and Echo mechanic.
 
 Fight Veyr, Iskra, Torven and Nyx alone or in two-player co-op. Each has two phases. Select any boss or move on after a victory. Each encounter restores health, stamina and flasks. Share the game link to play with a friend. The single-file edition at `dist/Veilfall.html` also opens directly in a browser. To serve the game locally, run `python3 -m http.server 8416 --directory dist`.
 
@@ -50,7 +65,7 @@ Connect a DualSense over USB or Bluetooth, focus the game and press a button. Us
 
 ## Development
 
-The plain JS sources, styles, fonts, audio synthesis and art are in dist. No package installation is needed. Run `node test.mjs` for deterministic combat checks, shrine and skill tests, co-op hazard tests and simulated controller inputs. Run `node portable.mjs` after changing any game files to rebuild the self-contained edition. PeerJS 1.5.5, Cinzel and EB Garamond licenses are included alongside the assets and embedded in the single-file edition.
+The plain JS sources, styles, fonts, audio synthesis and art are in dist. See [art notes](ART.md) for the arena and portrait prompts. No package installation is needed. Run `node test.mjs` for deterministic combat checks, shrine and skill tests, co-op hazards, simulated controller inputs, campaign saves and rendering checks. Run `node portable.mjs` after changing any game files to rebuild the self-contained edition. PeerJS 1.5.5, Cinzel and EB Garamond licenses are included alongside the assets and embedded in the single-file edition.
 
 ## Publishing
 

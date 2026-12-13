@@ -242,3 +242,127 @@ g.players[0].st=0
 steps(g,30)
 assert.ok(Math.abs(g.players[0].st-23)<1e-6)
 console.log('Verified path combat, shrine choices, all skill trade-offs, co-op and route records.')
+
+// The new paths are playable with normal inputs in both party sizes.
+for(const count of [1,2])for(let id=0;id<4;id++){
+  const g=newBattle(count,id,true)
+  for(const row of [0,1]){
+    for(let i=0;i<1800&&!g.choosing&&!g.result;i++){
+      const foes=g.enemies.filter(b=>b.hp)
+      tick(g,g.players.map(p=>{
+        const target=foes.slice().sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0]
+        const d=target?target.x-p.x:Infinity
+        return {move:Math.sign(d),action:Math.abs(d)<180?'heavy':''}
+      }),1/60)
+    }
+    assert.ok(g.choosing,'Party '+count+', chapter '+id+', shrine '+row)
+    g.players.forEach((_,i)=>takeSkill(g,i,1+row*3))
+  }
+  assert.equal(g.road,0)
+  assert.equal(g.boss.id,id)
+}
+
+// Witches mark both living players once. Moving out avoids the eruption.
+g=newBattle(2,1,true)
+steps(g,1)
+const witch=g.enemies[0]
+assert.equal(witch.a,'hex')
+assert.deepEqual(Array.from(witch.marks),[145,260])
+g.players[0].x=500
+steps(g,76)
+assert.deepEqual(Array.from(g.players,p=>p.hp),[100,80])
+
+// The ghost changes sides before committing, and a dragon breathes only forward.
+g=newBattle(1,3,true)
+g.players[0].x=470
+steps(g,1)
+assert.equal(g.enemies[0].a,'haunt')
+assert.ok(g.enemies[0].x<470)
+steps(g,57)
+assert.equal(g.players[0].hp,83)
+g=newBattle(2,2,true)
+clearRoad(g)
+takeSkill(g,0,1);takeSkill(g,1,2)
+g.enemies[0].hp=0
+g.players[0].x=900
+steps(g,1)
+assert.equal(g.enemies[1].a,'breath')
+g.players[1].x=1300
+steps(g,80)
+assert.deepEqual(Array.from(g.players,p=>p.hp),[71,100])
+
+// A perfect roll charges one hit. Ordinary rolls and boss-only fights stay unchanged.
+g=newBattle(1,0,true)
+const knight=g.players[0]
+Object.assign(knight,{a:'roll',t:.25})
+hurt(g,knight,20,1)
+assert.equal(knight.echo,false)
+knight.t=.1
+hurt(g,knight,20,1)
+assert.ok(knight.echo)
+knight.a=''
+knight.x=630
+g.enemies[0].hp=150
+steps(g,20,'hit')
+assert.equal(g.enemies[0].hp,81)
+assert.equal(knight.echo,false)
+steps(g,10)
+steps(g,20,'hit')
+assert.equal(g.enemies[0].hp,42)
+g=newBattle(1)
+g.players[0].a='roll'
+hurt(g,g.players[0],20,1)
+assert.equal(g.players[0].echo,false)
+
+const loadStory=()=>vm.runInNewContext(readFileSync('dist/story.js','utf8')+
+  '\n;({remember,completeStory,suggestedChapter,saveJournal,journal})',
+  {localStorage:{getItem:k=>saves.get(k)??null,setItem:(k,v)=>saves.set(k,v)}})
+saves.set('veilfall.toll.v1','{"pages":[3,3,3,99]}')
+let story=loadStory()
+assert.equal(story.completeStory(),false)
+story.remember(0,3)
+story.remember(0,1)
+story.remember(3,3)
+story=loadStory()
+assert.equal(story.suggestedChapter(),1)
+story.remember(1,3)
+story.remember(2,3)
+assert.ok(story.completeStory())
+story.journal.ending=0
+story.saveJournal()
+assert.equal(loadStory().journal.ending,0)
+console.log('Verified every approach, spell and breath targeting, Echo damage and campaign persistence.')
+
+// Smoke-test rendering at shrine-to-boss transitions without a DOM dependency.
+const paintContext=new Proxy({},{
+  get:(target,key)=>target[key]??(()=>({addColorStop(){}}))
+})
+const render=vm.createContext({
+  document:{getElementById:()=>({hidden:true,getContext:()=>paintContext})},
+  innerWidth:1280,innerHeight:720,devicePixelRatio:1,Image:class{naturalWidth=1672},
+  addEventListener(){},soundEffect(){},padActive:false,localStorage
+})
+for(const script of ['battle','story','draw','creatures']){
+  vm.runInContext(readFileSync('dist/'+script+'.js','utf8'),render,{filename:script+'.js'})
+}
+vm.runInContext(`
+  for(const [width,height] of [[1280,720],[390,844]]){
+    innerWidth=width;innerHeight=height;resize()
+    for(let id=0;id<roster.length;id++){
+      const g=newBattle(1,id,true)
+      for(const row of [0,1]){
+        for(const b of g.enemies){
+          b.a=guards[b.kind].cast||'cut'
+          b.marks=[145];b.t=.3
+        }
+        paint(g,0,1)
+        g.choosing=true
+        takeSkill(g,0,1+row*3)
+      }
+      paint(g,0,2)
+      Object.assign(g.boss,{a:'rage',phase:2,t:.8})
+      paint(g,0,3)
+    }
+  }
+`,render)
+console.log('Rendered all paths, boss arrivals and phase changes at two aspect ratios.')
