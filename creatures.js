@@ -56,7 +56,7 @@ function apparition(b,t,charge){
 
 function ashDragon(b,t,charge){
   const hide='#210f18',edge='#a2583e',fire='#ffb449'
-  const walk=b.move?sin(b.step*.71):0
+  const walk=b.move?gait(b.step*.71):0
   const lift=sin(t*3)*4+charge*11
   // Tapered tail, back leg and the far wing.
   for(let j=17;j>=0;j--){
@@ -111,9 +111,10 @@ function ashDragon(b,t,charge){
 
 function drawCreature(b,t){
   const spec=guards[b.kind],age=b.t-spec.wind,casting=b.a===spec.cast
-  const charge=casting?clamp(b.t/spec.wind,0,1)*clamp(1-age*2,0,1):0
+  t=Math.floor(t*8)/8
+  const charge=casting?attackPose(b.t,spec.wind)[0]:0
   const dragon=b.kind===4,hex=b.kind===2
-  c.save();c.translate(b.x,615);c.scale(b.dir,1)
+  c.save();c.translate(snap(b.x),615);c.scale(b.dir,1)
   oval(0,0,dragon?142:67,8,'#080515aa')
   if(casting&&age<.42){
     const marks=hex?b.marks.map(x=>(x-b.x)*b.dir):[0]
@@ -124,7 +125,6 @@ function drawCreature(b,t){
         c.fillStyle=gradient(0,-118,0,0,color+'00',color+'de')
         c.fillRect(left,-118,right-left,122)
         oval((left+right)*.5,-6,(right-left)*.5,12,null,'#fff5c9')
-        path([left,-2,left+(right-left)*charge,-2],null,'#fff3b2',6)
         if(hex)for(let i=0;i<4;i++)oval(x,-12-i*26-6*sin(t*7+i),spec.reach-i*18,10,null,'#deffffbc')
       }else{
         c.save();c.globalAlpha=1-age/.42
@@ -162,7 +162,7 @@ function pinions(t,charge,scale){
   }
 }
 function griffin(b,t,q){
-  const step=b.move?sin(b.step)*19:0
+  const step=b.move?gait(b.step)*19:0
   c.translate(0,-32-10*sin(t*4)-44*q)
   path([-30,-41,-93,-19,-145,-64,-134,-37,-96,-14,-59,-16],brass,black)
   for(const i of [-1,1]){
@@ -182,7 +182,7 @@ function griffin(b,t,q){
   oval(6,-9,4,3,'#ffbf33')
 }
 function minotaur(b,t,q){
-  const walk=b.move?sin(b.step):0
+  const walk=b.move?gait(b.step):0
   c.scale(1.32,1.32)
   leg(1,walk,0);leg(-1,-walk,0)
   c.translate(0,-62);c.rotate(-q*.28+clamp((b.t-1)*7,0,1)*q*.84)

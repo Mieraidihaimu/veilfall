@@ -51,7 +51,7 @@ function character(){
     '<h3>Talents · '+p.known.length+' / 6</h3><ul>'+list+'</ul></section></div><small>Select a talent to see its effects. Gold marks what you’ve earned.</small>'+
     '<h3>Boss blessings</h3>'+spoils(p)+
     '<h3>Hidden relics · '+p.finds.length+' / 12</h3><section class="keepsakes">'+treasures+'</section>'+
-    '<small>'+(temporaryHero?'Storage unavailable. Progress lasts this session.':'Saved on this device. Boss only uses base stats.')+'</small>'+button('Back','close'))
+    '<small>'+(temporaryHero?'Storage unavailable. Progress lasts this session.':'Saved on this device. Boss only grants one temporary talent.')+'</small>'+button('Back','close'))
   panel.classList.add('sheetPanel')
 }
 const voiceTrack=new Audio()
