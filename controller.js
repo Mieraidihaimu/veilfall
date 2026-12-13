@@ -27,9 +27,18 @@ function stepFocus(dx,dy){
   const list=[...panel.querySelectorAll('button:not(.close), a, input, textarea')].filter(n=>n.getClientRects().length)
   if(!list.length)return
   let i=list.indexOf(current)
+  if(current.closest('.routes')&&dy){
+    panel.querySelector('.picked').focus()
+    return
+  }
   const grid=current.closest('#keypad,#roster')
   if(grid){
     const columns=getComputedStyle(grid).gridTemplateColumns.split(' ').length
+    if(grid.id==='roster'&&dy&&
+      ((dy<0&&[...grid.children].indexOf(current)<columns)||(dy>0&&[...grid.children].indexOf(current)>=grid.children.length-columns))){
+      panel.querySelector('.routes [aria-pressed=true]').focus()
+      return
+    }
     const delta=dx+dy*(columns===grid.children.length?1:columns)
     if(grid.id==='roster'||dx){
       const items=[...grid.children]

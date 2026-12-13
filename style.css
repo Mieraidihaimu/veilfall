@@ -111,3 +111,93 @@ dialog.picker{width:min(960px,94vw);padding:32px clamp(16px,3vw,44px) 18px;backg
 
 #music span{font-size:1.2em;line-height:1}
 #music[aria-pressed="false"] span{opacity:.55;text-decoration:line-through}
+
+.best{color:var(--gold)}
+dialog.scores{width:min(640px,94vw);padding:30px clamp(14px,4vw,40px) 24px}
+.scores .ornament{margin-bottom:20px}
+.modes{display:flex;justify-content:center;margin-bottom:17px}
+.modes button{display:flex;align-items:center;justify-content:center;gap:.55em;width:36%;padding:9px 0;font:1rem Cinzel;color:#ccc6b9;border:1px solid var(--rule)}
+.modes button+button{margin-left:-1px}
+.modes button:hover{background:#d8af6412}
+.modes [aria-pressed=true]{color:#ffe1a3;background:#c48b372c;border-color:var(--gold);position:relative}
+.standings,.rankings{font-size:1.22rem}
+.standings thead th,.rankings th{font: .88rem Cinzel;letter-spacing:.04em;padding:8px 0;color:#d9bf91;border-color:var(--rule)}
+.standings :is(td,th):not(:first-child),.rankings :is(td,th):not(:first-child){text-align:center}
+.standings tr{position:relative}
+.standings tbody th,.standings button{font:1.18rem Cinzel;color:var(--ivory);padding:0;text-align:left}
+.standings tbody th{width:44%}
+.standings canvas{position:static;vertical-align:middle;width:58px;height:58px;object-fit:cover;border:1px solid #e2c08275;margin:8px 14px 8px 0}
+.standings span{display:inline-block;vertical-align:middle}
+.standings small{margin:0;font:1rem Garamond}
+.standings button:after{content:"";position:absolute;inset:0}
+.standings tr:has(button):is(:hover,:focus-within){background:#d8af6414}
+.standings button:focus-visible{outline:none}
+.standings button:focus-visible:after{outline:1px solid var(--gold)}
+.standings td:last-child{width:25%}
+.standings tr:has(button) td:last-child:after{content:"›";position:absolute;right:1%;color:var(--gold)}
+.scores .action{max-width:270px;margin:0 auto}
+.rankings{margin-bottom:22px}
+.rankings td{padding:10px 0;color:var(--ivory)}
+.rankings tbody tr:first-child td{color:#ffda8c;background:#d8af6414}
+.rankings :is(th,td):first-child{padding-left:8px}
+@media(max-width:560px){
+  .modes button{width:43%}
+  .standings,.rankings{font-size:1rem}
+  .standings thead th,.rankings th{font-size:.73rem;letter-spacing:0}
+  .standings tbody th,.standings button{font-size:.95rem}
+  .standings tbody th{width:38%}
+  .standings td:last-child{width:28%}
+  .standings canvas{width:34px;height:42px;margin-right:6px}
+  .standings small{display:none}
+}
+@media(max-width:360px){
+  .standings canvas{width:26px;height:34px;margin-right:4px}
+  .standings tbody th,.standings button{font-size:.87rem}
+  .standings td:last-child{padding-right:8px}
+}
+@media(max-height:700px){
+  dialog.scores{padding-block:16px}
+  .scores h2,.scores .ornament,.modes{margin-bottom:10px}
+  .scores>small{margin:8px 0}
+  .standings canvas{max-height:46px;margin-block:6px}
+  .scores .action{padding-block:8px}
+}
+@media(max-height:550px) and (orientation:landscape){
+  dialog.scores{padding:10px 25px}
+  .scores h2{margin:0 0 5px;font-size:1.32rem}
+  .scores .ornament,.standings small{display:none}
+  .modes{margin:0}
+  .modes button,.scores .action{padding:4px 0}
+  .standings canvas{width:33px;height:33px;margin:3px 10px 3px 0}
+  .standings thead th{padding:4px 0}
+  .scores>small{margin:6px 0}
+}
+
+.routes{margin:0}
+.routes button{width:min(50%,225px)}
+#routeHint{margin:10px 0 18px;font-size:1.12rem;text-wrap:balance}
+dialog.shrine{width:min(540px,94vw);padding:28px clamp(15px,4vw,35px) 14px}
+.skill{display:block;width:100%;padding:12px 15px;margin:10px 0;border:1px solid var(--rule);background:linear-gradient(110deg,#be904114,transparent);font-size:1.1rem;text-align:left}
+button.skill:focus,button.skill:hover{background:#c48b3725;border-color:var(--gold)}
+.skill strong,.skill span,.skill em{display:block}
+.skill strong{font:1.24rem Cinzel;color:var(--gold);margin-bottom:3px}
+.skill span{color:#b9e8cd}
+.skill em{color:#efb09f;font-style:normal}
+.skill :is(span,em):before{display:inline-block;width:1em;content:'+'}
+.skill em:before{content:'−'}
+@media(max-width:600px),(max-height:650px){
+  .routes button{font-size:.84rem;padding:6px 0}
+  #routeHint{font-size:1rem;margin:7px 0 11px}
+  .skill{padding:9px;font-size:1rem}
+  .skill strong{font-size:1.08rem}
+  .picker .ornament,.shrine .ornament{display:none}
+  dialog.shrine{padding-block:13px 4px}
+  .shrine p,.shrine h2{margin:5px auto;font-size:1.06rem}
+}
+@media(max-height:540px) and (orientation:landscape){
+  dialog.shrine{width:94vw}
+  #skills{display:flex;gap:10px}
+  .shrine .sub{margin:0;padding:5px}
+  .boss canvas{height:27vh}
+  #routeHint{margin:4px 0 7px}
+}

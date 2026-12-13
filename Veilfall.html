@@ -118,6 +118,96 @@ dialog.picker{width:min(960px,94vw);padding:32px clamp(16px,3vw,44px) 18px;backg
 
 #music span{font-size:1.2em;line-height:1}
 #music[aria-pressed="false"] span{opacity:.55;text-decoration:line-through}
+
+.best{color:var(--gold)}
+dialog.scores{width:min(640px,94vw);padding:30px clamp(14px,4vw,40px) 24px}
+.scores .ornament{margin-bottom:20px}
+.modes{display:flex;justify-content:center;margin-bottom:17px}
+.modes button{display:flex;align-items:center;justify-content:center;gap:.55em;width:36%;padding:9px 0;font:1rem Cinzel;color:#ccc6b9;border:1px solid var(--rule)}
+.modes button+button{margin-left:-1px}
+.modes button:hover{background:#d8af6412}
+.modes [aria-pressed=true]{color:#ffe1a3;background:#c48b372c;border-color:var(--gold);position:relative}
+.standings,.rankings{font-size:1.22rem}
+.standings thead th,.rankings th{font: .88rem Cinzel;letter-spacing:.04em;padding:8px 0;color:#d9bf91;border-color:var(--rule)}
+.standings :is(td,th):not(:first-child),.rankings :is(td,th):not(:first-child){text-align:center}
+.standings tr{position:relative}
+.standings tbody th,.standings button{font:1.18rem Cinzel;color:var(--ivory);padding:0;text-align:left}
+.standings tbody th{width:44%}
+.standings canvas{position:static;vertical-align:middle;width:58px;height:58px;object-fit:cover;border:1px solid #e2c08275;margin:8px 14px 8px 0}
+.standings span{display:inline-block;vertical-align:middle}
+.standings small{margin:0;font:1rem Garamond}
+.standings button:after{content:"";position:absolute;inset:0}
+.standings tr:has(button):is(:hover,:focus-within){background:#d8af6414}
+.standings button:focus-visible{outline:none}
+.standings button:focus-visible:after{outline:1px solid var(--gold)}
+.standings td:last-child{width:25%}
+.standings tr:has(button) td:last-child:after{content:"›";position:absolute;right:1%;color:var(--gold)}
+.scores .action{max-width:270px;margin:0 auto}
+.rankings{margin-bottom:22px}
+.rankings td{padding:10px 0;color:var(--ivory)}
+.rankings tbody tr:first-child td{color:#ffda8c;background:#d8af6414}
+.rankings :is(th,td):first-child{padding-left:8px}
+@media(max-width:560px){
+  .modes button{width:43%}
+  .standings,.rankings{font-size:1rem}
+  .standings thead th,.rankings th{font-size:.73rem;letter-spacing:0}
+  .standings tbody th,.standings button{font-size:.95rem}
+  .standings tbody th{width:38%}
+  .standings td:last-child{width:28%}
+  .standings canvas{width:34px;height:42px;margin-right:6px}
+  .standings small{display:none}
+}
+@media(max-width:360px){
+  .standings canvas{width:26px;height:34px;margin-right:4px}
+  .standings tbody th,.standings button{font-size:.87rem}
+  .standings td:last-child{padding-right:8px}
+}
+@media(max-height:700px){
+  dialog.scores{padding-block:16px}
+  .scores h2,.scores .ornament,.modes{margin-bottom:10px}
+  .scores>small{margin:8px 0}
+  .standings canvas{max-height:46px;margin-block:6px}
+  .scores .action{padding-block:8px}
+}
+@media(max-height:550px) and (orientation:landscape){
+  dialog.scores{padding:10px 25px}
+  .scores h2{margin:0 0 5px;font-size:1.32rem}
+  .scores .ornament,.standings small{display:none}
+  .modes{margin:0}
+  .modes button,.scores .action{padding:4px 0}
+  .standings canvas{width:33px;height:33px;margin:3px 10px 3px 0}
+  .standings thead th{padding:4px 0}
+  .scores>small{margin:6px 0}
+}
+
+.routes{margin:0}
+.routes button{width:min(50%,225px)}
+#routeHint{margin:10px 0 18px;font-size:1.12rem;text-wrap:balance}
+dialog.shrine{width:min(540px,94vw);padding:28px clamp(15px,4vw,35px) 14px}
+.skill{display:block;width:100%;padding:12px 15px;margin:10px 0;border:1px solid var(--rule);background:linear-gradient(110deg,#be904114,transparent);font-size:1.1rem;text-align:left}
+button.skill:focus,button.skill:hover{background:#c48b3725;border-color:var(--gold)}
+.skill strong,.skill span,.skill em{display:block}
+.skill strong{font:1.24rem Cinzel;color:var(--gold);margin-bottom:3px}
+.skill span{color:#b9e8cd}
+.skill em{color:#efb09f;font-style:normal}
+.skill :is(span,em):before{display:inline-block;width:1em;content:'+'}
+.skill em:before{content:'−'}
+@media(max-width:600px),(max-height:650px){
+  .routes button{font-size:.84rem;padding:6px 0}
+  #routeHint{font-size:1rem;margin:7px 0 11px}
+  .skill{padding:9px;font-size:1rem}
+  .skill strong{font-size:1.08rem}
+  .picker .ornament,.shrine .ornament{display:none}
+  dialog.shrine{padding-block:13px 4px}
+  .shrine p,.shrine h2{margin:5px auto;font-size:1.06rem}
+}
+@media(max-height:540px) and (orientation:landscape){
+  dialog.shrine{width:94vw}
+  #skills{display:flex;gap:10px}
+  .shrine .sub{margin:0;padding:5px}
+  .boss canvas{height:27vh}
+  #routeHint{margin:4px 0 7px}
+}
 </style>
 </head>
 <body>
@@ -127,6 +217,7 @@ dialog.picker{width:min(960px,94vw);padding:32px clamp(16px,3vw,44px) 18px;backg
 <symbol id="join" viewBox="0 0 32 32"><path d="M6 27V13Q6 6 16 2q10 4 10 11v14M10 27V14q0-5 6-8 6 3 6 8v13M3 27h8m10 0h8M16 12l1.5 5 3 1-3 1.5L16 25l-1.5-5.5-3-1.5 3-1z"/></symbol>
 <symbol id="solo" viewBox="0 0 32 32"><path d="M5 13Q5 5 16 3q11 2 11 10l-1 10-8 6 1-11 8-5-10 2-1-4-1 4-10-2 8 5 1 11-8-6zM16 3v5M9 19l.4 3m13.6-3-.4 3"/></symbol>
 <symbol id="book" viewBox="0 0 32 32"><path d="M16 9Q10 5 3 6v18q7-1 13 3 6-4 13-3V6q-7-1-13 3v18M7 11l5 1m-5 3 5 1m8-4 5-1m-5 5 5-1"/></symbol>
+<symbol id="cup" viewBox="0 0 32 32"><path d="M7 4h18M8 4q0 13 8 16 8-3 8-16M8 7H3q0 8 8 9M24 7h5q0 8-8 9M14 20v4l-5 3v2h14v-2l-5-3v-4M16 7l2 4-2 4-2-4z"/></symbol>
 <symbol id="audio" viewBox="0 0 32 32"><path d="M4 13h5l7-6v18l-7-6H4zM21 11q4 5 0 10M25 7q8 9 0 18"/></symbol>
 <symbol id="mute" viewBox="0 0 32 32"><path d="M4 13h5l7-6v18l-7-6H4zM21 13l7 7m0-7-7 7"/></symbol>
 <symbol id="expand" viewBox="0 0 32 32"><path d="M5 12V5h7m8 0h7v7m0 8v7h-7m-8 0H5v-7"/></symbol>
@@ -153,6 +244,7 @@ dialog.picker{width:min(960px,94vw);padding:32px clamp(16px,3vw,44px) 18px;backg
 <button class="chosen" data-act="host"><svg><use href="#host"/></svg>Host Game</button>
 <button data-act="join"><svg><use href="#join"/></svg>Join Game</button>
 <button data-act="solo"><svg><use href="#solo"/></svg>Play Solo</button>
+<button data-act="scoreboard"><svg><use href="#cup"/></svg>Scoreboard</button>
 <button data-act="help"><svg><use href="#book"/></svg>How to Play</button>
 </nav>
 </main>
@@ -208,34 +300,106 @@ const attacks={
   crush:{reach:204,wind:1.17,recovery:1.64,damage:38},
   dash:{reach:176,wind:.85,recovery:1.28,damage:30}
 }
+// Each shrine offers one row. Players keep their two choices until the run ends.
+const skills=[
+  {name:'Frenzy',gain:'Strikes deal 56 damage instead of 39',cost:'Heavy damage falls from 87 to 65',hit:56,heavy:65},
+  {name:'Sunder',gain:'Heavy damage rises from 87 to 120',cost:'Heavy attacks cost 40 stamina instead of 34',heavy:120,heavyCost:40},
+  {name:'Blood Pact',gain:'Recover 5 HP per enemy hit',cost:'Carry 2 flasks instead of 3',drain:5,flasks:2},
+  {name:'Fleetfoot',gain:'Rolls cost 12 stamina instead of 23',cost:'Flasks heal 32 HP instead of 48',rollCost:12,heal:32},
+  {name:'Ironhide',gain:'Take 25% less damage',cost:'Recover 24 stamina per second instead of 31',incoming:.75,regen:24},
+  {name:'Overdrive',gain:'Recover 46 stamina per second instead of 31',cost:'Take 20% more damage',regen:46,incoming:1.2}
+]
+const shrineX=1650
+const guards=[
+  {name:'Hollow',hp:78,speed:158,reach:123,wind:.78,damage:12},
+  {name:'Warden',hp:150,speed:113,reach:157,wind:1.07,damage:21}
+]
 function fighter(x){
-  return {x,hp:100,st:100,flasks:3,dir:1,move:0,step:0,a:'',t:0,regen:0,flash:0,revive:0}
+  return {x,skills:[],hp:100,st:100,flasks:3,dir:1,move:0,step:0,a:'',t:0,regen:0,flash:0,revive:0}
 }
-function newBattle(count,id=0){
+function newBattle(count,id=0,path=false){
   if(!validBoss(id))id=0
   const max=Math.round(roster[id].hp*(count===2?1480/900:1))
-  return {time:0,reviveCooldown:0,waves:[],players:count===1?[fighter(345)]:[fighter(280),fighter(410)],
+  const g={path,road:0,choosing:false,enemies:[],bossStart:0,time:0,reviveCooldown:0,waves:[],players:count===1?[fighter(345)]:[fighter(280),fighter(410)],
     boss:{...fighter(1040),id,marks:[],dir:-1,hp:max,max,index:0,phase:1,cool:1.2,poise:0},
     result:'',events:[],serial:0}
+  if(path)startRoad(g,1)
+  return g
+}
+function startRoad(g,road){
+  g.road=road
+  g.enemies=(road===1?[[790,0]]:[[745,0],[1120,1]]).map(([x,kind])=>{
+    const max=Math.round(guards[kind].hp*(g.players.length===2?1.6:1))
+    return {...fighter(x),kind,max,hp:max,dir:-1,awake:false}
+  })
+  g.players.forEach((p,i)=>p.x=145+i*115)
+}
+function validSkill(id,row){
+  return Number.isInteger(id)&&id>=row*3&&id<row*3+3
+}
+function takeSkill(g,index,id){
+  const p=g.players[index]
+  if(!g.choosing||!p||p.skills.length!==g.road-1||!validSkill(id,g.road-1))return
+  p.skills.push(id)
+  if(g.players.some(q=>q.skills.length<g.road))return
+  const next=g.road===1?2:0
+  const fresh=newBattle(g.players.length,g.boss.id)
+  fresh.players.forEach((q,i)=>{
+    q.skills=g.players[i].skills
+    q.flasks=skills[q.skills[0]].flasks??3
+  })
+  if(next)startRoad(fresh,next)
+  Object.assign(g,fresh,{path:true,time:g.time,bossStart:g.time,serial:g.serial})
+  for(const p of g.players)eventAt(g,'heal',p.x)
+}
+function closest(from,list){
+  return list.reduce((a,p)=>Math.abs(p.x-from.x)<Math.abs(a.x-from.x)?p:a)
+}
+function guardStep(g,b,dt){
+  if(!b.hp)return
+  const alive=g.players.filter(p=>p.hp)
+  if(!alive.length)return
+  const target=closest(b,alive),dist=Math.abs(target.x-b.x),spec=guards[b.kind]
+  b.t+=dt;b.move=0;b.flash=Math.max(0,b.flash-dt)
+  if(!b.a){
+    b.dir=Math.sign(target.x-b.x)||b.dir
+    if(dist<500)b.awake=true
+    if(!b.awake)return
+    if(dist<=spec.reach-25){b.a='cut';b.t=0;eventAt(g,'wind',b.x)}
+    else{b.move=b.dir;b.step+=dt*10;b.x+=b.dir*spec.speed*dt}
+  }else if(b.a==='hurt'){
+    if(b.t>.38)b.a=''
+  }else{
+    if(b.t>=spec.wind&&b.t-dt<spec.wind){
+      eventAt(g,'slam',b.x+b.dir*80)
+      for(const p of alive){
+        const d=(p.x-b.x)*b.dir
+        if(d>=-28&&d<=spec.reach)hurt(g,p,spec.damage,b.dir)
+      }
+    }
+    if(b.t>spec.wind+1.08)b.a=''
+  }
 }
 function eventAt(g,type,x,n=0){
   g.events.push({id:++g.serial,type,x,n})
   if(g.events.length>10)g.events.shift()
 }
 function playerStep(g,p,input,dt){
-  const b=g.boss
+  const foes=g.road?g.enemies.filter(b=>b.hp):[g.boss]
+  const offense=skills[p.skills[0]],defense=skills[p.skills[1]]
   p.flash=Math.max(0,p.flash-dt)
   p.move=0
   if(!p.hp)return
   p.t+=dt
   p.regen-=dt
-  if(p.regen<=0)p.st=Math.min(100,p.st+31*dt)
+  if(p.regen<=0)p.st=Math.min(100,p.st+(defense?.regen??31)*dt)
   if(p.t>=actionTimes[p.a])p.a=''
   if(!p.a){
-    p.dir=Math.sign(b.x-p.x)||p.dir
+    p.dir=foes.length?Math.sign(closest(p,foes).x-p.x)||p.dir:input.move||p.dir
     const a=input.action
-    if(a && costs[a]<=p.st && (a!=='heal'||(p.flasks&&p.hp<100))){
-      p.a=a;p.t=0;p.st-=costs[a];p.regen=actionTimes[a]+.12
+    const cost=(a==='heavy'?offense?.heavyCost:a==='roll'?defense?.rollCost:null)??costs[a]
+    if(a && cost<=p.st && (a!=='heal'||(p.flasks&&p.hp<100))){
+      p.a=a;p.t=0;p.st-=cost;p.regen=actionTimes[a]+.12
       if(a==='roll')p.dir=input.move||-p.dir
       if(a==='heal')p.flasks--
       if(a==='roll')eventAt(g,'roll',p.x)
@@ -249,18 +413,28 @@ function playerStep(g,p,input,dt){
     p.x+=p.dir*dt*665*Math.sin(Math.PI*p.t/.53)
   }else if(p.a==='heal'){
     if(p.t>=.76&&p.t-dt<.76){
-      p.hp=Math.min(100,p.hp+48);eventAt(g,'heal',p.x)
+      p.hp=Math.min(100,p.hp+(defense?.heal??48));eventAt(g,'heal',p.x)
     }
   }else if(p.a==='hit'||p.a==='heavy'){
     const heavy=p.a==='heavy',impact=heavy?.51:.205
     if(p.t<impact&&p.t>impact-.12)p.x+=dt*p.dir*215
     if(p.t>=impact&&p.t-dt<impact){
-      const dist=(b.x-p.x)*p.dir
       eventAt(g,'swing',p.x)
-      if(dist>=-40&&dist<=(heavy?189:166)){
-        const dmg=heavy?87:39
+      for(const b of foes){
+        const dist=(b.x-p.x)*p.dir
+        if(dist< -40||dist>(heavy?189:166))continue
+        const dmg=heavy?(offense?.heavy??87):(offense?.hit??39)
+        if(offense?.drain&&p.hp<100&&b.hp){
+          const gain=Math.min(100-p.hp,offense.drain)
+          p.hp+=gain
+          eventAt(g,'drain',p.x,gain)
+        }
         b.hp=Math.max(0,b.hp-dmg);b.flash=.135
         eventAt(g,'strike',b.x,dmg)
+        if(g.road){
+          if(heavy||!b.kind){b.a='hurt';b.t=0;b.move=0}
+          continue
+        }
         b.poise+=heavy?32:9
         if(b.poise>=100&&b.a!=='rage'){
           b.poise=0;b.a='stun';b.t=0;b.move=0
@@ -269,17 +443,19 @@ function playerStep(g,p,input,dt){
       }
     }
   }
-  p.x=clamp(p.x,55,1345)
-  if(p.a!=='roll'&&Math.abs(b.x-p.x)<57){
+  const b=foes.length&&closest(p,foes)
+  if(b&&p.a!=='roll'&&Math.abs(b.x-p.x)<57){
     const side=Math.sign(p.x-b.x)||-p.dir
-    p.x=clamp(b.x+side*57,55,1345)
+    p.x=b.x+side*57
   }
+  p.x=clamp(p.x,55,g.road?shrineX:1345)
 }
 function hurt(g,p,damage,dir){
   if(!p.hp||p.a==='hurt')return
   if(p.a==='roll'&&p.t<.415){eventAt(g,'evade',p.x);return}
+  damage=Math.round(damage*(skills[p.skills[1]]?.incoming??1))
   p.hp=Math.max(0,p.hp-damage)
-  p.a='hurt';p.t=0;p.flash=.26;p.x=clamp(p.x+dir*68,55,1345)
+  p.a='hurt';p.t=0;p.flash=.26;p.x=clamp(p.x+dir*68,55,g.road?shrineX:1345)
   eventAt(g,'wound',p.x,damage)
 }
 function waveStep(g,dt){
@@ -298,7 +474,7 @@ function waveStep(g,dt){
 }
 function bossStep(g,dt){
   const b=g.boss,alive=g.players.filter(p=>p.hp)
-  const target=alive.reduce((a,p)=>Math.abs(p.x-b.x)<Math.abs(a.x-b.x)?p:a)
+  const target=closest(b,alive)
   const distance=Math.abs(target.x-b.x)
   b.move=0;b.t+=dt;b.cool-=dt;b.flash=Math.max(0,b.flash-dt)
   if(b.hp<=b.max*.5&&b.phase===1){
@@ -312,7 +488,7 @@ function bossStep(g,dt){
     b.dir=Math.sign(target.x-b.x)||b.dir
     const profile=roster[b.id],pattern=profile.pattern
     let next=pattern[b.index%pattern.length]
-    if(distance>355&&g.time>5&&!attacks[next].range)next=b.id===1?'frost':b.id===3?'blink':'dash'
+    if(distance>355&&g.time-g.bossStart>5&&!attacks[next].range)next=b.id===1?'frost':b.id===3?'blink':'dash'
     if(b.cool<=0&&distance<=(attacks[next].range??(next==='dash'?560:attacks[next].reach-55))){
       b.a=next;b.t=0;b.index++
       b.wind=attacks[next].wind*(b.phase===2?.8:1)
@@ -357,12 +533,17 @@ function bossStep(g,dt){
   if(t>atk.recovery*(b.phase===2?.77:1)){b.a='';b.cool=.13}
 }
 function tick(g,inputs,dt){
-  if(g.result)return
+  if(g.result||g.choosing)return
   g.time+=dt
   g.players.forEach((p,i)=>playerStep(g,p,inputs[i],dt))
-  if(!g.boss.hp){g.result='win';return}
-  if(g.time>1)bossStep(g,dt)
-  waveStep(g,dt)
+  if(g.road){
+    for(const b of g.enemies)guardStep(g,b,dt)
+    if(!g.enemies.some(b=>b.hp)&&g.players.some(p=>p.hp&&p.x>=shrineX-60))g.choosing=true
+  }else{
+    if(!g.boss.hp){g.result='win';return}
+    if(g.time-g.bossStart>1)bossStep(g,dt)
+    waveStep(g,dt)
+  }
   if(!g.players.some(p=>p.hp)){g.result='loss';return}
   g.reviveCooldown=Math.max(0,g.reviveCooldown-dt)
   for(const p of g.players){
@@ -373,6 +554,91 @@ function tick(g,inputs,dt){
       if(p.revive>=1.5){p.hp=45;p.a='';p.revive=0;g.reviveCooldown=6;eventAt(g,'heal',p.x)}
     }else p.revive=0
   }
+}
+
+</script>
+<script>// Keep a separate, bounded history for each boss, party size and route.
+const sessionRecords=new Map()
+function fightTime(seconds){
+  const ticks=Math.round(seconds*100)
+  const pad=n=>String(n).padStart(2,'0')
+  return Math.floor(ticks/6000)+':'+pad(Math.floor(ticks/100)%60)+'.'+pad(ticks%100)
+}
+function recordKey(id,coop,path=false){
+  return 'veilfall.scores.v1.'+(path?'path.':'')+(coop?'coop.':'solo.')+roster[id].name
+}
+function bossRecord(id,coop,path=false){
+  const key=recordKey(id,coop,path)
+  if(sessionRecords.has(key))return sessionRecords.get(key)
+  try{
+    const data=JSON.parse(localStorage.getItem(key))
+    const count=n=>Number.isSafeInteger(n)&&n>=0
+    if(data&&count(data.wins)&&count(data.losses)&&Array.isArray(data.top)&&
+      data.top.length===Math.min(5,data.wins)&&data.top.every(run=>
+        Number.isFinite(run.time)&&run.time>0&&count(run.hp)&&count(run.flasks)))return data
+  }catch{}
+  return {wins:0,losses:0,top:[]}
+}
+function recordFight(g){
+  const id=g.boss.id,coop=g.players.length===2,path=g.path
+  if(!validBoss(id)||!Number.isFinite(g.time)||g.time<=0||!['win','loss'].includes(g.result))return false
+  const record=bossRecord(id,coop,path)
+  let best=false
+  if(g.result==='win'){
+    const total=field=>g.players.reduce((sum,p)=>sum+p[field],0)
+    const run={time:g.time,hp:total('hp'),flasks:total('flasks')}
+    best=!record.wins||run.time<record.top[0].time
+    record.wins++
+    record.top.push(run)
+    record.top.sort((a,b)=>a.time-b.time)
+    if(record.top.length>5)record.top.pop()
+  }else record.losses++
+  const key=recordKey(id,coop,path)
+  try{localStorage.setItem(key,JSON.stringify(record));sessionRecords.delete(key)}
+  catch{sessionRecords.set(key,record)}
+  return best
+}
+
+function scoreboard(coop=!!game&&mode!=='solo',focusBoss=null,path=game?.path??true){
+  const records=roster.map((_,id)=>bossRecord(id,coop,path))
+  const rows=records.map(({wins,losses,top},id)=>{
+    const boss=roster[id]
+    const label='<canvas width="380" height="430" aria-hidden="true"></canvas>'+
+      '<span>'+boss.name+'<small>'+boss.title+'</small></span>'
+    const name=wins?'<button data-boss="'+id+'" aria-label="'+boss.name+' fastest wins">'+label+'</button>':label
+    const best=wins?fightTime(top[0].time):'—'
+    return '<tr><th scope="row">'+name+'</th><td>'+wins+'</td><td>'+losses+'</td><td>'+best+'</td></tr>'
+  }).join('')
+  const modes='<div class="modes"><button aria-pressed="'+!coop+'"><svg><use href="#solo"/></svg>Solo</button>'+
+    '<button aria-pressed="'+coop+'"><svg><use href="#host"/></svg>Co-op</button></div>'
+  const routes='<div class="modes"><button aria-pressed="'+path+'">Path</button><button aria-pressed="'+!path+'">Boss only</button></div>'
+  const hint=records.some(r=>r.wins)?'Select a defeated boss to see your five fastest wins.':'Defeat a boss to set your first time.'
+  const local=sessionRecords.size?'Storage unavailable. New results may only last this session.':'Saved in this browser.'
+  show('Scoreboard',modes+routes+'<table class="standings"><thead><tr><th>Boss</th><th>Wins</th><th>Losses</th><th>Best time</th></tr></thead><tbody>'+
+    rows+'</tbody></table><small>'+hint+' '+local+'</small>'+button('Back','close'),game?checkSummary:home)
+  panel.classList.add('scores')
+  panel.querySelectorAll('canvas').forEach((node,id)=>portraitFor(node,id))
+  panel.querySelectorAll('.modes button').forEach((node,i)=>{
+    node.onclick=()=>{
+      const party=i<2?!!i:coop,route=i>=2?i===2:path
+      scoreboard(party,null,route)
+      panel.querySelectorAll('.modes button')[i].focus()
+    }
+  })
+  panel.querySelectorAll('[data-boss]').forEach(node=>{
+    const id=Number(node.dataset.boss)
+    node.onclick=()=>fastestWins(id,coop,records[id].top,path)
+  })
+  const active=panel.querySelector('[data-boss="'+focusBoss+'"]')||panel.querySelector('[aria-pressed=true]')
+  active.focus()
+}
+function fastestWins(id,coop,top,path){
+  const rows=top.map((run,i)=>'<tr><td>'+(i+1)+'</td><td>'+fightTime(run.time)+'</td><td>'+
+    run.hp+'</td><td>'+run.flasks+'</td></tr>').join('')
+  show(roster[id].name,'<p>'+(coop?'Co-op':'Solo')+(path?' · Path':' · Boss only')+' · Fastest wins</p>'+
+    '<table class="rankings"><thead><tr><th>Rank</th><th>Time</th><th>HP left</th><th>Flasks left</th></tr></thead><tbody>'+
+    rows+'</tbody></table>'+(coop?'<small>HP and flasks include both players.</small>':'')+
+    button('Back to scoreboard','close'),()=>scoreboard(coop,id,path))
 }
 
 </script>
@@ -442,11 +708,13 @@ function leg(side,step,low){
   path([foot-7,y-12,foot+5,y-12,foot+16,y-5,foot+16,y,foot-7,y],metal(foot,10),black,2)
 }
 function knight(p,index,t){
-  const lord=index<0,id=lord?p.id:0,scale=lord?[1.85,1.63,2.02,1.8][id]:1.12,roll=p.a==='roll',dead=!p.hp
-  const fury=lord&&p.phase===2,lit=lord?roster[id].light:index?'#78faff':'#ffe4a6'
-  const cloth=lord?[['#080810','#311a30','#100a15'],['#072844','#55ccef','#122946'],['#2e0b08','#c04010','#2a120e'],['#120819','#73258f','#0c0913']][id]:index?['#041623','#198ba9','#09253d']:['#28070c','#ad1c24','#410812']
+  const guard=index===-2,warden=guard&&p.kind===1
+  const lord=index===-1,id=lord?p.id:0,scale=guard?(warden?1.02:.85):lord?[1.85,1.63,2.02,1.8][id]:1.12,roll=p.a==='roll',dead=!p.hp
+  const fury=lord&&p.phase===2,lit=guard?'#ff9966':lord?roster[id].light:index?'#78faff':'#ffe4a6'
+  const cloth=guard?['#0b0c10',warden?'#946733':'#42354b','#17131f']:lord?[['#080810','#311a30','#100a15'],['#072844','#55ccef','#122946'],['#2e0b08','#c04010','#2a120e'],['#120819','#73258f','#0c0913']][id]:index?['#041623','#198ba9','#09253d']:['#28070c','#ad1c24','#410812']
   let swing=0,charge=0,impact=0
-  if(lord&&attacks[p.a])impact=p.wind
+  if(guard&&p.a==='cut')impact=guards[p.kind].wind
+  else if(lord&&attacks[p.a])impact=p.wind
   else if(p.a==='hit'||p.a==='heavy')impact=p.a==='hit'?.205:.51
   if(impact){
     charge=clamp(p.t/(impact*.68),0,1)*(1-clamp((p.t-impact-.12)/.32,0,1))
@@ -521,7 +789,12 @@ function knight(p,index,t){
   path([2,-1,15,-4],null,lit,2)
   path([0,3,14,0,11,11,6,15],metal(5,8),black)
   for(let i=4;i<12;i+=3)path([i,4,i-1,9],null,black)
-  if(id===1){
+  if(guard){
+    path([-23,12,-16,-14,-5,-23,11,-17,19,-4,9,18,-7,12],gradient(-18,-15,13,3,...cloth),black,2)
+    path([-4,2,7,-11,18,-4,10,14,0,9],black,brass)
+    path([2,-3,15,-4,8,1],lit);glow(8,-2,15,'#ff5929ad')
+    if(warden)path([-19,-3,-19,-24,-8,-14,7,-31,3,-13,14,-18,14,-9],metal(-2,15),brass)
+  }else if(id===1){
     for(let j=-2;j<=2;j++)path([j*6-6,-7,j*10,-38+Math.abs(j)*6,j*6+4,-6,0,4],gradient(0,-34,0,2,'#ecffff','#2798b7','#0b2141'),lit)
     path([-13,-10,16,-9,14,11,4,19,-12,4],'#092334',lit)
     path([-6,-6,15,-4,7,0],lit);glow(7,0,18,'#61faff8c')
@@ -597,7 +870,7 @@ function knight(p,index,t){
   path([14,-2,6,-17,14,-14,20,0,14,14,6,17],brass,black)
   }
   oval(0,0,7,6,metal(0,7),black)
-  if(lord&&impact&&p.t<impact){
+  if((lord||guard)&&impact&&p.t<impact){
     c.shadowBlur=13;c.shadowColor=lit
     path([16,-r,99,0,16,r],null,lit,2)
     glow(94,0,12+30*p.t/impact,lit+'dd')
@@ -618,7 +891,9 @@ function effectsAt(g,t){
       shake=heal?0:hurt?11:slam?7:4
       for(let i=0;i<32;i++)effects.push({x:e.x,y,start:t,vx:Math.random()*490-245,vy:-Math.random()*380,color:hurt?'#f44':heal?'#83ffca':'#ffcf72'})
     }
-    if(e.n||e.type==='evade'||e.type==='break')effects.push({x:e.x,y:hurt?450:307,start:t,label:e.n|| (e.type==='evade'?'Evaded':'Stagger'),color:hurt?'#ff9781':'#fff3c9'})
+    if(e.type==='drain'){
+      effects.push({x:e.x,y:456,start:t,label:'+'+e.n,color:'#94ffbe'})
+    }else if(e.n||e.type==='evade'||e.type==='break')effects.push({x:e.x,y:hurt?450:g.road?375:307,start:t,label:e.n|| (e.type==='evade'?'Evaded':'Stagger'),color:hurt?'#ff9781':'#fff3c9'})
   }
   effects=effects.filter(e=>t-e.start<.7)
   for(const e of effects){
@@ -638,6 +913,64 @@ function bar(x,y,w,h,value,color){
   c.fillStyle=gradient(0,y,0,y+h,color,'#11080a');c.fillRect(x,y,w*value,h)
   c.fillStyle=color;c.fillRect(x,y,w*value,2)
 }
+function drawRoad(g,t){
+  const lit=!g.enemies.some(b=>b.hp),gold=lit?'#ffe5a1':'#938774'
+  // Fixed landmarks make progress along the bridge visible.
+  for(let x=30;x<shrineX;x+=460){
+    const h=85+36*cos(x+g.road)
+    if(g.road===2){
+      const edge=roster[g.boss.id].light
+      path([x-2,615,x-2,337,x+2,337,x+2,615],metal(x,3),brass)
+      path([x,316,x+6,334,x,347,x-6,334],brass,black)
+      const tip=x-103+7*sin(t*3+x)
+      path([x,344,tip-12,365,tip+18,386,tip,421,x,397],gradient(x,344,tip,403,'#110f19',roster[g.boss.id].tint,'#17131b'),black)
+      path([x,349,tip+6,366,tip+27,386,tip+11,412,x,392],null,brass)
+      path([x-38,355,x-30,370,x-38,390,x-46,373],null,edge,2)
+    }
+    path([x-22,615,x-15,615-h,x+2,591-h,x+15,615-h,x+22,615],metal(x,20),black)
+    path([x-12,630-h,x,638-h,x+12,630-h],null,brass,2)
+    path([x-29,615,x-25,594,x+25,594,x+29,615],metal(x,32),black)
+    glow(x,605-h,26,'#ffb85688')
+  }
+  c.save();c.translate(shrineX,615)
+  if(lit){
+    c.fillStyle=gradient(0,-380,0,0,'#ffe69900','#ffc86b66')
+    c.fillRect(-40,-380,80,380)
+    glow(0,-109,160,'#ffb429ae')
+    for(let i=0;i<19;i++)oval(50*sin(i*7+t),-((i*33+70*t)%211),1.5,3,gold)
+  }
+  for(const sign of [-1,1]){
+    c.save();c.scale(sign,1)
+    path([20,-9,26,-100,59,-169,47,-94,58,-13],metal(40,25),black,2)
+    path([28,-23,36,-97,59,-169],null,gold,2)
+    c.restore()
+  }
+  for(let j=0;j<3;j++){
+    const x=74-j*10,y=-j*13
+    path([-x,y,-x+4,y-13,x-4,y-13,x,y],metal(0,x),gold)
+  }
+  const y=-129+sin(t*2.5)*6
+  oval(0,y,39,39,null,gold)
+  path([0,y-58,21,y,0,y+58,-21,y],gradient(-21,0,21,0,gold,lit?'#fffceb':'#403a3b',gold),black)
+  path([0,y-40,9,y,0,y+40,-9,y],lit?'#e6841d':black)
+  if(lit)glow(0,y,57,'#ffea96df')
+  textAt(lit?'Shrine':'Sealed',0,-210,25,gold)
+  c.restore()
+  for(const b of g.enemies){
+    if(!b.hp)continue
+    const spec=guards[b.kind]
+    if(b.a==='cut'&&b.t<spec.wind){
+      const start=b.x-28*b.dir,w=(spec.reach+28)*b.dir
+      c.fillStyle=gradient(0,545,0,615,'#ff330000','#e52d0bdd')
+      c.fillRect(start,545,w,74)
+      path([start,613,start+w*b.t/spec.wind,613],null,'#fff1b7',5)
+    }
+    knight(b,-2,t)
+    const y=b.kind?406:444
+    textAt(spec.name,b.x,y-11,21)
+    bar(b.x-51,y,102,7,b.hp/b.max,'#ff623c')
+  }
+}
 function hud(g,me){
   const b=g.boss,touch=!document.getElementById('touch').hidden&&getComputedStyle(document.getElementById('touch')).display!=='none'
   let pad=W*.036,small=W<700||H<530
@@ -652,11 +985,21 @@ function hud(g,me){
   const yBoss=touch?(W<H?H*.32:H*.24):H*.90,bw=touch?Math.min(W*(W<H?.81:.51),510):Math.min(W*.65,940)
   const center=touch&&W>600&&W>H?W*.62:W/2
   const profile=roster[b.id]
-  textAt(profile.name+', '+profile.title,center,yBoss-13,small?17:26,b.phase===2?'#ffc190':'#ffeac1')
-  bar(center-bw*.5,yBoss,bw,small?8:14,b.hp/b.max,'#f14b32')
+  const active=g.players[me].skills.map(id=>skills[id].name).join('  ·  ')
+  if(active)textAt(active,pad,y+(small?52:75)*g.players.length-5,small?12:17,'#ffd491','left')
+  if(g.road){
+    const alive=g.enemies.filter(b=>b.hp)
+    const hint=alive.length===0?'Walk right to the shrine  ›':alive.length===1?'Defeat the '+guards[alive[0].kind].name:'Defeat both guards'
+    textAt('Path to '+profile.name+'   ·   '+g.road+' / 2',center,yBoss-19,small?14:20,'#f6d392')
+    textAt(hint,center,yBoss+7,small?18:26)
+  }else{
+    textAt(profile.name+', '+profile.title,center,yBoss-13,small?17:26,b.phase===2?'#ffc190':'#ffeac1')
+    bar(center-bw*.5,yBoss,bw,small?8:14,b.hp/b.max,'#f14b32')
+  }
   if(!touch)textAt(padActive?'Stick    Move       R1    Strike       R2    Heavy       Circle    Roll       Square    Heal       Options    Menu':'A / D    Move          J    Strike          K    Heavy          Space    Roll          F    Heal          Esc    Menu',W/2,H*.976,Math.min(18,W/54),'#ddd7c9','center','Garamond')
-  if(g.time<2.3||b.a==='rage'){
-    c.globalAlpha=b.a==='rage'?1:clamp(2.3-g.time,0,1)
+  const elapsed=g.time-g.bossStart
+  if(!g.road&&(elapsed<2.3||b.a==='rage')){
+    c.globalAlpha=b.a==='rage'?1:clamp(2.3-elapsed,0,1)
     textAt(b.a==='rage'?profile.rage:profile.arena,W/2,H*.445,Math.min(W*.06,45),'#ffefd3')
     c.globalAlpha=1
   }
@@ -667,7 +1010,13 @@ function paint(g,me,t){
   let b=g.boss
   c.save()
   const portrait=W<H
-  if(portrait){
+  if(g.road){
+    const positions=g.players.map(p=>p.x)
+    const left=Math.min(...positions),right=Math.max(...positions)
+    viewWidth=Math.max(portrait?830:1340,right-left+380)
+    const ahead=Math.min(viewWidth*.21,(viewWidth-(right-left))/2-125)
+    focusX=clamp((left+right)/2+ahead,viewWidth/2-80,Math.max(viewWidth/2-80,shrineX+170-viewWidth/2))
+  }else if(portrait){
     const positions=g.players.map(p=>p.x).concat(b.x)
     const left=Math.min(...positions),right=Math.max(...positions)
     const span=Math.max(640,right-left+330)
@@ -678,11 +1027,20 @@ function paint(g,me,t){
   shake*=.81
   c.translate(W/2+shake*(Math.random()-.5),floor+shake*(Math.random()-.5))
   // Parallax follows the action in portrait. The bridge stays at the same height.
-  const bgW=Math.max(W+20,(floor+5)/.78*1.778)
-  const pan=clamp((700-focusX)*.16,(W-bgW)/2,(bgW-W)/2)
+  const bgW=Math.max(W+(g.road?240:20),(floor+5)/.78*1.778)
+  const pan=clamp(((g.road?900:700)-focusX)*.16,(W-bgW)/2,(bgW-W)/2)
   if(arena.naturalWidth)c.drawImage(arena,-bgW/2+pan,-floor-5,bgW,(floor+5)/.78)
   c.scale(scale,scale);c.translate(-focusX,-615)
-  if(b.phase===2||b.id){c.fillStyle=roster[b.id].tint+(b.phase===2?'70':'45');c.fillRect(-400,-2000,2300,3000)}
+  if(b.phase===2||b.id||g.road===2){c.fillStyle=roster[b.id].tint+(b.phase===2?'70':g.road===1?'23':g.road===2?'38':'45');c.fillRect(-2000,-2000,6000,3000)}
+  if(g.road)drawRoad(g,t)
+  else drawBoss(g,t)
+  drawParty(g,me,t)
+  effectsAt(g,t);c.restore()
+  c.fillStyle=gradient(0,0,0,H,'#000a','#0000','#0000','#0000','#000d')
+  c.fillRect(0,0,W,H);drifting(t);hud(g,me)
+}
+function drawBoss(g,t){
+  const b=g.boss
   drawHazards(g,t)
   if(attacks[b.a]&&b.t<b.wind){
     let progress=b.t/b.wind,reach=attacks[b.a].reach
@@ -696,16 +1054,15 @@ function paint(g,me,t){
     textAt(b.a.toUpperCase(),b.x,249,23,'#ffdc9a')
   }
   knight(b,-1,t)
+}
+function drawParty(g,me,t){
   g.players.forEach((p,i)=>{
     knight(p,i,t)
     if(g.players.length>1){
       if(p.hp)textAt(i===me?'YOU':'ALLY',p.x,433,17,i?'#a6faff':'#ffcf9d')
-      else{bar(p.x-55,525,110,9,p.revive/1.5,'#8debbc');textAt(g.reviveCooldown>0?'Revive in '+Math.ceil(g.reviveCooldown)+'s':'Stand near to revive',clamp(p.x,120,1280),511,20)}
+      else{bar(p.x-55,525,110,9,p.revive/1.5,'#8debbc');textAt(g.reviveCooldown>0?'Revive in '+Math.ceil(g.reviveCooldown)+'s':'Stand near to revive',clamp(p.x,120,g.road?shrineX:1280),511,20)}
     }
   })
-  effectsAt(g,t);c.restore()
-  c.fillStyle=gradient(0,0,0,H,'#000a','#0000','#0000','#0000','#000d')
-  c.fillRect(0,0,W,H);drifting(t);hud(g,me)
 }
 function drawHazards(g,t){
   const b=g.boss
@@ -794,7 +1151,7 @@ function sessionFor(host){
   }
   s.receive=data=>{
     if(session!==s||!s.send||!data)return
-    if(!host&&data.type==='start'&&validBoss(data.id))begin('guest',data.round,data.id)
+    if(!host&&data.type==='start'&&validBoss(data.id))begin('guest',data.round,data.id,data.path===true)
     else if(game)receive(data)
   }
   return s
@@ -821,7 +1178,7 @@ function room(host,code=randomCode()){
   const error='Room service unavailable. Try a manual connection to exchange invitations directly.'
   s.timeout(12000,error)
   try{
-    const peer=s.peer=new Peer('veilfall-v2-'+(host?code:'guest-'+randomCode()),{config:rtcConfig,secure:true})
+    const peer=s.peer=new Peer('veilfall-v3-'+(host?code:'guest-'+randomCode()),{config:rtcConfig,secure:true})
     const attach=link=>{
       if(session!==s||s.link){link.close();return}
       s.link=link
@@ -837,7 +1194,7 @@ function room(host,code=randomCode()){
       clearTimeout(s.timer)
       if(host){
         show('Host Game','<p>Ask one friend to choose Join Game and enter this code.</p><div id="roomCode" class="code">'+code+'</div>'+button('Copy code','copy')+'<small id="status">Waiting for a player… &nbsp; 1 / 2</small>'+manual)
-      }else attach(peer.connect('veilfall-v2-'+code,{reliable:true,serialization:'json'}))
+      }else attach(peer.connect('veilfall-v3-'+code,{reliable:true,serialization:'json'}))
     })
     peer.on('connection',link=>host?attach(link):link.close())
     peer.on('error',e=>{
@@ -927,9 +1284,18 @@ function stepFocus(dx,dy){
   const list=[...panel.querySelectorAll('button:not(.close), a, input, textarea')].filter(n=>n.getClientRects().length)
   if(!list.length)return
   let i=list.indexOf(current)
+  if(current.closest('.routes')&&dy){
+    panel.querySelector('.picked').focus()
+    return
+  }
   const grid=current.closest('#keypad,#roster')
   if(grid){
     const columns=getComputedStyle(grid).gridTemplateColumns.split(' ').length
+    if(grid.id==='roster'&&dy&&
+      ((dy<0&&[...grid.children].indexOf(current)<columns)||(dy>0&&[...grid.children].indexOf(current)>=grid.children.length-columns))){
+      panel.querySelector('.routes [aria-pressed=true]').focus()
+      return
+    }
     const delta=dx+dy*(columns===grid.children.length?1:columns)
     if(grid.id==='roster'||dx){
       const items=[...grid.children]
@@ -1156,7 +1522,7 @@ menu.forEach((b,i)=>{
 })
 const button=(label,act,sub=false)=>'<button class="'+(sub?'sub':'action')+'" data-act="'+act+'">'+label+'</button>'
 function show(title,body,back=home){
-  panel.classList.remove('picker')
+  panel.classList.remove('picker','scores','shrine')
   closing=back
   panel.innerHTML=(back?'<button class="close" aria-label="Close" data-act="close"><svg><use href="#close"/></svg></button>':'')+'<h2 id="heading">'+title+'</h2><div class="ornament"><i></i></div>'+body
   if(!panel.open)panel.showModal()
@@ -1166,14 +1532,24 @@ function show(title,body,back=home){
   focus?.focus({preventScroll:true})
 }
 panel.oncancel=e=>{e.preventDefault();closing?.()}
-let encounter=0
+let encounter=0,withPath=true
 function hostLobby(){
   show('Ally joined','<p>Two knights stand at the gate. You wear crimson. Your ally wears blue.</p>'+button('Choose boss','start'))
 }
 function pickBoss(next){
   const cards=roster.map((boss,i)=>'<button class="boss" data-id="'+i+'"><canvas width="380" height="430" aria-hidden="true"></canvas><strong>'+boss.name+'</strong><span>'+boss.title+'</span></button>').join('')
-  show('Choose your foe','<div id="roster">'+cards+'</div><p id="tip" aria-live="polite"></p><small class="padHint">D-pad to choose · Cross to fight · Circle to return</small>',game?checkSummary:next==='host'?hostLobby:home)
+  const routes='<div class="modes routes"><button>Walk the path</button><button>Boss only</button></div><small id="routeHint"></small>'
+  show('Choose your foe',routes+'<div id="roster">'+cards+'</div><p id="tip" aria-live="polite"></p><small class="padHint">Up to change route · Cross to fight · Circle to return</small>',game?checkSummary:next==='host'?hostLobby:home)
   panel.classList.add('picker')
+  const routesList=panel.querySelectorAll('.routes button')
+  let selectedPath=withPath
+  function setRoute(path){
+    selectedPath=path
+    routesList.forEach((b,i)=>b.setAttribute('aria-pressed',path===(i===0)))
+    el('routeHint').textContent=path?'Defeat three guards and choose two skills before the boss fight.':'Face the boss directly without shrine skills.'
+  }
+  routesList.forEach((b,i)=>b.onclick=()=>{setRoute(i===0);panel.querySelector('.picked').focus()})
+  setRoute(withPath)
   const choices=[...panel.querySelectorAll('.boss')]
   choices.forEach((node,i)=>{
     portraitFor(node.querySelector('canvas'),i)
@@ -1181,12 +1557,12 @@ function pickBoss(next){
       el('tip').textContent=roster[i].tip
       choices.forEach(b=>b.classList.toggle('picked',node===b))
     }
-    node.onclick=()=>{audioOn();begin(next,0,i)}
+    node.onclick=()=>{audioOn();begin(next,0,i,selectedPath)}
   })
   choices[encounter].focus()
 }
 function help(){
-  show('How to Play','<p>Choose any of four bosses. For co-op, share your room code and let the host choose the fight.</p><table><thead><tr><th>Action</th><th>Keyboard</th><th>DualSense</th></tr></thead><tbody><tr><td>Move</td><td>A / D</td><td>Stick / D-pad</td></tr><tr><td>Strike</td><td>J</td><td>R1</td></tr><tr><td>Heavy</td><td>K</td><td>R2</td></tr><tr><td>Roll</td><td>Space</td><td>Circle</td></tr><tr><td>Heal</td><td>F</td><td>Square</td></tr><tr><td>Menu</td><td>Esc</td><td>Options</td></tr></tbody></table><p>Connect a PS5 controller and press a button. Use Cross to select and Circle to go back.</p><p>You face the boss automatically. Roll as the gold line fills, then strike during recovery.</p><p>Stand beside a fallen ally for 1.5 seconds to revive them. Revives recharge in 6 seconds.</p>'+button('Back','close'),game?pauseMenu:home)
+  show('How to Play','<p>Walk the path or face a boss directly. On the path, defeat the guards and walk right to each lit shrine. Choose one skill at each shrine and refill your health, stamina and flasks. Skills last for this run.</p><table><thead><tr><th>Action</th><th>Keyboard</th><th>DualSense</th></tr></thead><tbody><tr><td>Move</td><td>A / D</td><td>Stick / D-pad</td></tr><tr><td>Strike</td><td>J</td><td>R1</td></tr><tr><td>Heavy</td><td>K</td><td>R2</td></tr><tr><td>Roll</td><td>Space</td><td>Circle</td></tr><tr><td>Heal</td><td>F</td><td>Square</td></tr><tr><td>Menu</td><td>Esc</td><td>Options</td></tr></tbody></table><p>Connect a PS5 controller and press a button. Use Cross to select and Circle to go back.</p><p>You face the nearest enemy automatically. Roll as the gold line fills, then strike during recovery.</p><p>In co-op the host chooses the route. Each knight picks their own skills. Stand beside a fallen ally for 1.5 seconds to revive them. Revives recharge in 6 seconds.</p>'+button('Back','close'),game?pauseMenu:home)
 }
 function home(){
   disconnect();game=null;mode='';paused=ended=false;resetInput()
@@ -1207,7 +1583,7 @@ async function copyCode(){
   }
 }
 const commands={
-  close:()=>closing?.(),host:()=>room(true),join:joinDialog,help,solo:()=>pickBoss('solo'),
+  close:()=>closing?.(),host:()=>room(true),join:joinDialog,help,scoreboard,solo:()=>pickBoss('solo'),
   manualHost:()=>manual(true),manualJoin,answer:()=>manual(false),finish:finishManual,copy:copyCode,
   start:()=>pickBoss('host'),resume,home,retry:()=>begin(mode,0,encounter),
   next:()=>begin(mode,0,encounter+1),pick:()=>pickBoss(mode)
@@ -1230,9 +1606,14 @@ el('full').onclick=async()=>{
   }catch{notify('Fullscreen is unavailable in this browser.')}
 }
 el('pauseBtn').onclick=()=>{if(game&&!ended)pauseMenu()}
+function skillDetails(id){
+  const skill=skills[id]
+  return '<strong>'+skill.name+'</strong><span>'+skill.gain+'</span><em>'+skill.cost+'</em>'
+}
 function pauseMenu(){
   resetInput();paused=mode==='solo'
-  show(paused?'Paused':'Game menu',(paused?'':'<p>The fight continues while this menu is open.</p>')+button('Resume','resume')+button('How to play','help',true)+button('Leave battle','home',true),resume)
+  const active=game.players[mode==='guest'?1:0].skills.map(id=>'<p class="skill">'+skillDetails(id)+'</p>').join('')
+  show(paused?'Paused':'Game menu',(paused?'':'<p>The fight continues while this menu is open.</p>')+active+button('Resume','resume')+button('How to play','help',true)+button('Leave battle','home',true),resume)
 }
 function resume(){panel.close();paused=false;document.activeElement.blur()}
 function connectionLost(){
@@ -1256,13 +1637,14 @@ function down(k){
 }
 function up(k){held.delete(k);sendControls()}
 addEventListener('keydown',e=>{
-  if(panel.open&&el('roster')&&e.code.startsWith('Arrow')){
+  if(panel.open&&(el('roster')||panel.matches('.scores,.shrine'))&&e.code.startsWith('Arrow')){
     e.preventDefault();stepFocus(e.code==='ArrowLeft'?-1:e.code==='ArrowRight'?1:0,e.code==='ArrowUp'?-1:e.code==='ArrowDown'?1:0);return
   }
   if(panel.open||e.altKey||e.ctrlKey||e.metaKey)return
   if(!game){
     if(['ArrowDown','ArrowUp','KeyW','KeyS'].includes(e.code)){
-      e.preventDefault();choose((selection+(['ArrowUp','KeyW'].includes(e.code)?3:1))%4);menu[selection].focus()
+      const step=['ArrowUp','KeyW'].includes(e.code)?-1:1
+      e.preventDefault();choose((selection+step+menu.length)%menu.length);menu[selection].focus()
     }else if(e.code==='Enter'&&!e.repeat&&!document.activeElement.closest('#tools')){
       e.preventDefault();menu[selection].click()
     }
@@ -1278,12 +1660,14 @@ addEventListener('pointerdown',e=>{
   else if(e.pointerType==='mouse'&&!e.target.closest('button,dialog')&&e.button!==1)down(e.button===2?'heavy':'hit')
 })
 el('touch').addEventListener('lostpointercapture',e=>up(e.target.dataset.key))
-function begin(next,nextRound=0,id=0){
+function begin(next,nextRound=0,id=0,path=withPath){
+  withPath=path
+  pendingSkill=null
   encounter=id
   score.start(id)
-  mode=next;game=newBattle(mode==='solo'?1:2,id)
+  mode=next;game=newBattle(mode==='solo'?1:2,id,path)
   if(mode==='guest')round=nextRound
-  if(mode==='host'){round++;session.send({type:'start',round,id})}
+  if(mode==='host'){round++;session.send({type:'start',round,id,path})}
   remote={move:0,action:''};sendTime=serial=0
   resetInput();resetEffects();paused=ended=false
   panel.close();document.activeElement.blur()
@@ -1292,23 +1676,78 @@ function begin(next,nextRound=0,id=0){
   tone(92,55,2,.21);tone(138,110,2.5,.09)
 }
 function receive(data){
-  if(mode==='host'&&data.type==='input'&&data.round===round){
+  if(mode==='host'&&data.type==='skill'&&data.round===round&&game.choosing){
+    takeSkill(game,1,data.id)
+    syncShrine()
+    return
+  }
+  if(mode==='host'&&data.type==='input'&&data.round===round&&!game.choosing){
     remoteTime=performance.now()
     remote.move=[-1,0,1].includes(data.move)?data.move:0
     if(['hit','heavy','roll','heal'].includes(data.action)){
       remote.action=data.action;remote.expiry=remoteTime+160
     }
   }
-  if(mode==='guest'&&data.type==='state'&&data.round===round&&data.seq>serial){
+  if(mode==='guest'&&!ended&&data.type==='state'&&data.round===round&&data.seq>serial){
     const g=data.game
     if(!g||!Array.isArray(g.players)||g.players.length!==2||g.boss?.id!==encounter||!Array.isArray(g.boss.marks)||!Array.isArray(g.waves)||!Array.isArray(g.events)||g.events.length>10)return
+    if(!Number.isFinite(g.time)||g.time<0||!['','win','loss'].includes(g.result))return
+    if(g.path!==game.path||![0,1,2].includes(g.road)||!Array.isArray(g.enemies)||g.enemies.length!==g.road||
+      g.enemies.some(b=>![0,1].includes(b?.kind))||typeof g.choosing!=='boolean'||(g.choosing&&!g.road))return
+    const earned=g.road?g.road-1:g.path?2:0
+    if(g.players.some(p=>!Array.isArray(p?.skills)||p.skills.length<earned||p.skills.length>earned+Number(g.choosing)||
+      !p.skills.every(validSkill)||!Number.isInteger(p.hp)||p.hp<0||p.hp>100||
+      !Number.isInteger(p.flasks)||p.flasks<0||p.flasks>3))return
     serial=data.seq;round=data.round;game=g
     checkResult()
   }
 }
+// The host freezes the simulation until both choices have arrived.
+let pendingSkill=null
+function syncShrine(){
+  if(!game.choosing){
+    if(panel.open&&panel.classList.contains('shrine')){
+      pendingSkill=null
+      resume()
+      resetInput()
+      remote={move:0,action:''}
+      resetEffects()
+    }
+    return
+  }
+  const player=game.players[mode==='guest'?1:0]
+  if(player.skills.length===game.road)pendingSkill=null
+  if(panel.open&&panel.classList.contains('shrine'))return
+  resetInput()
+  const first=game.road===1
+  const choices=skills.map((_,id)=>id).filter(id=>validSkill(id,game.road-1)).map(id=>
+    '<button class="skill" data-skill="'+id+'">'+skillDetails(id)+'</button>').join('')
+  const hint=first?'Choose an attack skill for this run.':'Keep '+skills[player.skills[0]].name+' and add a survival skill for '+roster[encounter].name+'.'
+  show(first?'Shrine of Blades':'Shrine of Ash', '<p>'+hint+' Your supplies and health will refill.</p>'+
+    '<div id="skills">'+choices+'</div>'+button('Leave run','home',true),null)
+  panel.classList.add('shrine')
+  const buttons=panel.querySelectorAll('[data-skill]')
+  buttons.forEach(b=>b.onclick=()=>{
+    const id=Number(b.dataset.skill)
+    if(mode==='guest'){
+      pendingSkill=id
+      session.send({type:'skill',round,id})
+    }else takeSkill(game,0,id)
+    if(game.choosing){
+      el('skills').innerHTML='<p>'+skills[id].name+' chosen. Waiting for your ally…</p>'
+      document.activeElement.blur()
+    }
+    syncShrine()
+  })
+  buttons[0].focus()
+  tone(330,660,1.2,.08)
+}
+let personalBest=false
 function checkResult(){
+  syncShrine()
   if(ended||!game.result)return
   ended=true
+  personalBest=recordFight(game)
   score.stop()
   const win=game.result==='win'
   tone(win?196:124,win?392:31,2,.18)
@@ -1316,17 +1755,25 @@ function checkResult(){
 }
 function checkSummary(){
   const win=game.result==='win',next=roster[encounter+1]
-  const summary=roster[encounter].name+(win?' has fallen.':' endures.')
+  const summary=game.road?'You fell on the path to '+roster[encounter].name+'.':roster[encounter].name+(win?' has fallen.':' endures.')
   const actions=mode==='guest'?'<p>Waiting for the host to choose a fight…</p>':
     (win&&next?button('Face '+next.name,'next'):'')+button(win?'Fight again':'Retry','retry',!!(win&&next))+button('Choose boss','pick',true)
-  show(win?'Veil broken':'You fell','<p>'+summary+'<br>'+Math.floor(game.time/60)+'m '+Math.floor(game.time%60)+'s fought</p>'+actions+button('Main menu','home',true),null)
+  const time=(game.path?'Path · ':'Boss only · ')+fightTime(game.time)+(personalBest?' · <strong class="best">New best!</strong>':'')
+  show(win?'Veil broken':'You fell','<p>'+summary+'<br>'+time+'</p>'+actions+
+    button('Scoreboard','scoreboard',true)+button('Main menu','home',true),null)
 }
 let last=performance.now(),acc=0
 function advance(now){
   const dt=Math.min(.12,(now-last)/1000)
   last=now
   if(!game||paused||ended)return
-  if(mode==='guest'){if(now-sendTime>180)sendControls();return}
+  if(mode==='guest'){
+    if(now-sendTime>180){
+      if(pendingSkill!==null)session.send({type:'skill',round,id:pendingSkill})
+      sendControls()
+    }
+    return
+  }
   if(now>expires)action=''
   if(now-remoteTime>600)remote.move=0
   if(now>remote.expiry)remote.action=''
