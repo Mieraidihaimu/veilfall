@@ -83,9 +83,10 @@ function suggestedChapter(){
 function testimony(id,index){
   const [who,line,question,answer]=chapters[id].scenes[index]
   return '<article class="witness"><div class="portrait face'+who+'"></div><div><h3>'+witnesses[who]+'</h3><p>“'+line+'”</p>'+
-    '<details><summary>'+question+'</summary><p>“'+answer+'”</p></details></div></article>'
+    '<details data-reply="reply'+id+index+'"><summary>'+question+'</summary><p>“'+answer+'”</p></details></div></article>'
 }
 function chronicle(id=suggestedChapter()){
+  const entering=!panel.open
   const n=journal.pages[id],chapter=chapters[id]
   const tabs=chapters.map((ch,i)=>'<button data-chapter="'+i+'" aria-pressed="'+(i===id)+'">'+ch.number+' · '+roster[i].name+(journal.pages[i]===3?' ◆':'')+'</button>').join('')
   const entries=chapter.scenes.map((_,i)=>n>i?testimony(id,i):'').join('')
@@ -98,6 +99,7 @@ function chronicle(id=suggestedChapter()){
   show('The Thirteenth Toll','<p>'+prologue+'</p><div class="modes chapters">'+tabs+'</div><h3>'+chapter.title+'</h3><p>'+chapter.hook+'</p>'+entries+reward+'<small>'+status+'</small>'+end+
     '<button class="'+(end?'sub':'action')+'" id="walk">Walk to '+roster[id].name+'</button>'+button('Main menu','home',true))
   panel.classList.add('journal')
+  if(entering)speak('intro')
   for(const b of panel.querySelectorAll('[data-chapter]'))b.onclick=()=>{
     chronicle(+b.dataset.chapter)
     panel.querySelector('[aria-pressed=true]').focus()
@@ -117,6 +119,7 @@ function finale(){
     const e=endings[journal.ending]
     soundEffect(journal.ending?'haunt':'resonance')
     show(e.title,'<p>'+e.text+'</p><small>'+ (journalTemporary?'Remembered for this session.':'Recorded in your Chronicle.')+'</small>'+button('Return','close'),back)
+    speak('end'+journal.ending)
     panel.classList.add('journal','belfry',journal.ending?'watch':'release')
   }
 }

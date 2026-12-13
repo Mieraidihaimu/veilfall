@@ -36,11 +36,13 @@ class BattleMusic {
     }
     fight.time = game.time
     const phase = game.boss.phase
+    const duck = voiceTrack.paused ? 1 : .23
     if (fight.sources) {
-      if (phase !== fight.phase) {
+      if (phase !== fight.phase || duck !== fight.duck) {
+        fight.duck = duck
         const now = context.currentTime
-        fight.base.gain.setTargetAtTime(phase === 2 ? .48 : .56, now, .23)
-        fight.wrath.gain.setTargetAtTime(phase === 2 ? .43 : 0, now, .23)
+        fight.base.gain.setTargetAtTime(duck * (phase === 2 ? .48 : .56), now, .23)
+        fight.wrath.gain.setTargetAtTime(phase === 2 ? duck * .43 : 0, now, .23)
         fight.phase = phase
       }
       return
