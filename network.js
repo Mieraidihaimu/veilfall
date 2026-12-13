@@ -31,15 +31,15 @@ function sessionFor(host){
       send({type:'ready'})
     }else{
       show('Connected','<p>You wear blue. Waiting for the host to choose a boss…</p>')
-      send({type:'profile',known:hero.known,finds:hero.finds})
+      send({type:'profile',known:hero.known,finds:hero.finds,crowns:hero.crowns})
     }
   }
   s.receive=data=>{
     if(session!==s||!s.send||!data)return
-    if(!host&&data.type==='ready'){s.send({type:'profile',known:hero.known,finds:hero.finds});return}
+    if(!host&&data.type==='ready'){s.send({type:'profile',known:hero.known,finds:hero.finds,crowns:hero.crowns});return}
     if(host&&data.type==='profile'&&!game&&!s.build&&validBuild(data)){
       clearTimeout(s.timer)
-      s.build={known:data.known,finds:data.finds}
+      s.build={known:data.known,finds:data.finds,crowns:data.crowns}
       hostLobby()
       return
     }
@@ -70,7 +70,7 @@ function room(host,code=randomCode()){
   const error='Room service unavailable. Try a manual connection to exchange invitations directly.'
   s.timeout(12000,error)
   try{
-    const peer=s.peer=new Peer('veilfall-v4-'+(host?code:'guest-'+randomCode()),{config:rtcConfig,secure:true})
+    const peer=s.peer=new Peer('veilfall-v5-'+(host?code:'guest-'+randomCode()),{config:rtcConfig,secure:true})
     const attach=link=>{
       if(session!==s||s.link){link.close();return}
       s.link=link
@@ -86,7 +86,7 @@ function room(host,code=randomCode()){
       clearTimeout(s.timer)
       if(host){
         show('Host Game','<p>Ask one friend to choose Join Game and enter this code.</p><div id="roomCode" class="code">'+code+'</div>'+button('Copy code','copy')+'<small id="status">Waiting for a player… &nbsp; 1 / 2</small>'+manual)
-      }else attach(peer.connect('veilfall-v4-'+code,{reliable:true,serialization:'json'}))
+      }else attach(peer.connect('veilfall-v5-'+code,{reliable:true,serialization:'json'}))
     })
     peer.on('connection',link=>host?attach(link):link.close())
     peer.on('error',e=>{

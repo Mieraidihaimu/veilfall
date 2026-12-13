@@ -14,10 +14,18 @@ const roster=[
     tip:'Get clear of the hammer and roll through the waves of fire. A second wave follows at half health.'},
   {name:'Nyx',title:'The Veil Reaper',arena:'The Violet Hour',rage:'Echo of Dusk',hp:970,speed:198,
     tint:'#5e2184',light:'#de9dff',pattern:['blink','cleave','dash','blink','reap'],
-    tip:'Turn with the Reaper after each vanish. Save stamina for a second cut in the final phase.'}
+    tip:'Turn with the Reaper after each vanish. Save stamina for a second cut in the final phase.'},
+  {name:'Alder',title:'The Briar Lord',arena:'Orchard of Vows',rage:'The Wild Hunt',hp:1320,speed:153,
+    tint:'#145736',light:'#aafd89',pattern:['roots','dash','cleave','roots','crush'],
+    tip:'Escape the thorns. In the hunt, the ground on either side of you blooms too.'},
+  {name:'Solenne',title:'The Last Seraph',arena:'Crown of Dawn',rage:'Noon Eternal',hp:1580,speed:183,
+    tint:'#ac421c',light:'#ffe99d',pattern:['dawn','blink','reap','quake','dawn','dash'],
+    tip:'Shelter inside the halo during Dawn. Roll through the fire that follows in phase two.'}
 ]
 function validBoss(id){return Number.isInteger(id)&&id>=0&&id<roster.length}
 const attacks={
+  roots:{reach:82,wind:1.08,recovery:1.26,damage:29,range:1400},
+  dawn:{reach:202,wind:1.54,recovery:1.28,damage:38,range:1400},
   frost:{reach:90,wind:1.1,recovery:1.19,damage:32,range:1400},
   quake:{reach:140,wind:1.25,recovery:1.7,damage:34,range:1400},
   blink:{reach:225,wind:.94,recovery:1.15,damage:29,range:1400},
@@ -36,93 +44,117 @@ const skills=[
   {name:'Ironhide',gain:'Damage taken −25% of base',cost:'Stamina recovery −7/s'},
   {name:'Overdrive',gain:'Stamina recovery +15/s',cost:'Damage taken +20% of base'}
 ]
-const shrineX=1650
 const guards=[
   {name:'Hollow',hp:78,speed:158,reach:123,wind:.78,damage:12},
   {name:'Warden',hp:150,speed:113,reach:157,wind:1.07,damage:21},
   {name:'Tide Witch',hp:105,speed:87,reach:96,wind:1.25,damage:20,cast:'hex',range:546},
   {name:'Bell Ghost',hp:95,speed:135,reach:215,wind:.94,damage:17,cast:'haunt',range:390},
-  {name:'Ash Dragon',hp:285,speed:157,reach:425,wind:1.32,damage:29,cast:'breath',range:388}
+  {name:'Ash Dragon',hp:285,speed:157,reach:425,wind:1.32,damage:29,cast:'breath',range:388},
+  {name:'Griffin',hp:133,speed:229,reach:334,wind:.84,damage:18,cast:'dive',range:328},
+  {name:'Minotaur',hp:240,speed:128,reach:194,wind:1.12,damage:27,cast:'gore',range:168},
+  {name:'Basilisk',hp:173,speed:109,reach:460,wind:1.14,damage:21,cast:'gaze',range:432}
 ]
-// Enemy order is also checked by the receiving client.
+// Each pair gives the guard type and its starting position on the bridge.
 const roads=[
-  [[0],[0,1]], [[2],[0,2]], [[1],[0,4]], [[3],[2,3]]
+  [[[0,760],[0,1510],[1,2350]], [[0,760],[1,1440],[5,2300],[0,2720]]],
+  [[[2,760],[0,1640],[5,2440],[2,3090]], [[0,760],[2,1430],[1,2210],[2,2760]]],
+  [[[1,760],[6,1650],[0,2560],[4,3380]], [[0,760],[4,1200],[6,2280],[1,3170],[0,3570]]],
+  [[[3,760],[2,1630],[3,2280],[5,3210]], [[2,760],[3,1360],[5,2130],[3,2800],[3,3490]]],
+  [[[7,760],[5,1520],[6,2320],[7,3230],[0,3640]], [[6,760],[7,1690],[5,2510],[7,3110],[6,3950]]],
+  [[[5,760],[3,1460],[4,2320],[6,3220],[2,3820],[5,4480]], [[6,760],[7,1530],[3,2390],[4,3170],[5,4100],[6,4750]]]
 ]
+const blessings=[
+  'Strike +5','Stamina recovery +6/s','Heavy +18','Damage taken −10%',
+  'One extra flask','Strike +12 · Heavy +24 · Echo +30'
+]
+function award(g){
+  for(const p of g.players)if(!p.crowns.includes(g.boss.id))p.crowns.push(g.boss.id)
+}
 function talents(p){return [...new Set([...p.known,...p.skills])]}
 function attributes(p){
-  const has=id=>p.known.includes(id)||p.skills.includes(id),found=id=>p.finds.includes(id)
+  const has=id=>p.known.includes(id)||p.skills.includes(id),found=id=>p.finds.includes(id),won=id=>p.crowns.includes(id)
   return {
-    hit:39+17*has(0)+4*found(0),heavy:87-22*has(0)+33*has(1)+8*found(4),
+    hit:39+17*has(0)+4*found(0)+5*won(0)+12*won(5),heavy:87-22*has(0)+33*has(1)+8*found(4)+18*won(2)+24*won(5),
     heavyCost:34+6*has(1)-4*found(5),rollCost:23-11*has(3)-3*found(6),
-    flasks:3-has(2),heal:48-16*has(3)+6*found(3),drain:5*has(2),
-    regen:31-7*has(4)+15*has(5)+3*found(2),
-    incoming:(100-25*has(4)+20*has(5)-4*found(1))/100,echo:30+15*found(7)
+    flasks:3-has(2)+Number(won(4)),heal:48-16*has(3)+6*found(3)+8*found(9),drain:5*has(2)+2*found(11),
+    regen:31-7*has(4)+15*has(5)+3*found(2)+6*won(1)+4*found(8),
+    incoming:(100-25*has(4)+20*has(5)-4*found(1)-10*won(3)-5*found(10))/100,echo:30+15*found(7)+30*won(5)
   }
 }
-function gap(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
-function face(p,target){
-  const d=gap(p,target)
-  if(d){p.dir=(target.x-p.x)/d;p.dz=(target.z-p.z)/d}
+function gap(a,b){return Math.abs(a.x-b.x)}
+function face(p,target){p.dir=Math.sign(target.x-p.x)||p.dir}
+function forward(p,length){p.x+=length*p.dir}
+function insideStrike(b,p,start,end){
+  const along=(p.x-b.x)*b.dir
+  return along>=start&&along<=end
 }
-function forward(p,length){p.x+=length*p.dir;p.z+=length*p.dz}
-function insideStrike(b,p,start,end,width){
-  const x=p.x-b.x,z=p.z-b.z
-  const along=x*b.dir+z*b.dz
-  return along>=start&&along<=end&&Math.abs(z*b.dir-x*b.dz)<=width
-}
-function layout(id,road){
-  const index=id*2+road-1,x=[520,1100,710,890,880,560,1120,720][index]
-  const side=[-1,1,1,-1,-1,1,1,-1][index]
-  return {index,x,side,seals:[{x:x-305,z:side*850},{x:x+305,z:side*850}],altar:{x,z:side*1000}}
-}
-function bounds(g,p,oldZ){
-  if(!g.road){
-    p.x=clamp(p.x,55,1345);p.z=clamp(p.z,-390,390);return
+function bounds(g,p){
+  if(p.a==='roll'&&(p.x<0||p.x>g.end)){
+    p.hp=0;p.a='fall';p.t=0
+    eventAt(g,'fall',p.x)
   }
-  const {x,side}=g.site
-  p.x=clamp(p.x,55,shrineX)
-  let depth=clamp(p.z*side,-215,1070)
-  // Slide against the causeway, the narrow crossing and the far court.
-  const previous=oldZ*side
-  if(depth>215&&depth<640&&Math.abs(p.x-x)>125){
-    if(previous<=215)depth=215
-    else if(previous>=640)depth=640
-    else p.x=clamp(p.x,x-125,x+125)
-  }
-  if(depth>=640)p.x=clamp(p.x,x-410,x+410)
-  p.z=depth*side
+  p.x=clamp(p.x,0,g.end)
 }
-function explore(g,dt){
-  const trial=g.boss.id
-  if(trial===3&&g.lit>0&&g.lit<3&&g.time>g.deadline)g.lit=0
-  const {seals,altar,index}=g.site
-  const near=point=>g.players.some(p=>p.hp&&gap(p,point)<80)
-  seals.forEach((point,i)=>{
-    if(g.lit&(1<<i))return
-    const visitors=g.players.filter(p=>p.hp&&gap(p,point)<85)
-    const still=visitors.some(p=>!p.move&&!p.a)
-    g.hold[i]=still?g.hold[i]+dt:0
-    if(trial===1&&g.hold[i]<1)return
-    if(trial===2&&!visitors.some(p=>p.a==='heavy'&&p.t>=.51&&p.t-dt<.51))return
-    if(visitors.length){
-      if(!g.lit)g.deadline=g.time+4
-      g.lit|=1<<i
-      eventAt(g,'resonance',point.x)
+// A road ends with three bells. The player can walk past without solving them.
+// A–C use a strike, a–c use a heavy. Clues use the symbols on the bells.
+const trials=[
+  ['Sun before Moon. Star last.','ABC'],['Star first. Sun last.','CBA'],
+  ['Moon between two Stars.','CBC'],['Sun twice, then its opposite.','AAB'],
+  ['Heavy on Moon, then strike both ends from left.','bAC'],['Heavy on all three. Star first, Sun last.','cba'],
+  ['Moon, both ends from right, then Moon.','BCAB',10],['Mirror Sun, Star, Moon back to Sun.','ACBCA',13],
+  ['Strike the ends from left. Heavy on the heart.','ACb'],['Heavy on each end from right. Strike between them.','cBa'],
+  ['Each light twice, from right to left.','CCBBAA'],['Sun, Moon, Star, Moon, Sun. Heavy on the way back.','ABCba']
+]
+const bells=['Sun','Moon','Star']
+// The inverted city's second procession runs back toward the left edge.
+function reversed(g){return g.boss.id===3&&g.road===2}
+function fromGate(g,x){return reversed(g)?g.end-x:x}
+function bellX(g,i){return (reversed(g)?490:g.end-1130)+i*320}
+function ringBell(g,p,heavy){
+  if(g.enemies.some(b=>b.hp)||g.solved)return
+  const i=Math.round((p.x-bellX(g,0))/320)
+  if(i<0||i>2||Math.abs(p.x-bellX(g,i))>102)return
+  const code=trials[g.trial][1],note='ABC'[i]
+  if(code[g.notes]!== (heavy?note.toLowerCase():note)){
+    g.notes=0;g.missed=g.time+1;eventAt(g,'miss',p.x);return
+  }
+  if(!g.notes&&trials[g.trial][2])g.deadline=g.time+trials[g.trial][2]
+  g.missed=0;g.notes++
+  eventAt(g,'bell'+i,p.x)
+  if(g.notes===code.length){
+    g.solved=true
+    for(const q of g.players)if(!q.finds.includes(g.trial))q.finds.push(g.trial)
+    eventAt(g,'discovery',p.x)
+  }
+}
+function roadHazards(g,dt){
+  const id=g.boss.id
+  if(!g.enemies.some(b=>b.hp)){g.traps=[];return}
+  for(const trap of g.traps){
+    trap.t+=dt
+    if(trap.t>=trap.wind&&trap.t-dt<trap.wind){
+      eventAt(g,'slam',trap.x)
+      for(const p of g.players)if(gap(p,trap)<trap.r)hurt(g,p,trap.damage,Math.sign(p.x-trap.x))
     }
-  })
-  if(g.lit===3&&near(altar)){
-    g.lit=7
-    for(const p of g.players)if(!p.finds.includes(index))p.finds.push(index)
-    eventAt(g,'discovery',altar.x)
   }
+  g.traps=g.traps.filter(trap=>trap.t<trap.wind+.36)
+  if(g.time<g.nextTrap)return
+  const active=g.players.filter(p=>p.hp&&g.enemies.some(b=>b.hp&&gap(p,b)<565))
+  if(!active.length)return
+  const mark=(x,r,wind,damage)=>g.traps.push({x,r,wind,damage,t:0})
+  g.nextTrap=g.time+4.6
+  if(id===1)for(const p of active)mark(p.x,84,1.45,12)
+  if(id===2)for(const b of g.enemies)if(b.hp&&active.some(p=>gap(p,b)<560))mark(b.x,175,1.6,16)
+  if(id===4)for(const p of active)if(!p.move)mark(p.x,115,1.35,15)
+  if(id===5)for(const p of active)for(let j=-1;j<=1;j++)mark(p.x+j*310,74,1.25+j*.22,16)
 }
 function fighter(x){
-  return {x,z:0,dz:0,known:[],finds:[],echo:false,skills:[],hp:100,st:100,flasks:3,dir:1,move:0,step:0,a:'',t:0,regen:0,flash:0,revive:0}
+  return {x,crowns:[],known:[],finds:[],echo:false,skills:[],hp:100,st:100,flasks:3,dir:1,move:0,step:0,a:'',t:0,regen:0,flash:0,revive:0}
 }
 function newBattle(count,id=0,path=false){
   if(!validBoss(id))id=0
   const max=Math.round(roster[id].hp*(count===2?1480/900:1))
-  const g={path,road:0,choosing:false,enemies:[],bossStart:0,time:0,reviveCooldown:0,waves:[],players:count===1?[fighter(345)]:[fighter(280),fighter(410)],
+  const g={path,end:1400,road:0,choosing:false,enemies:[],bossStart:0,time:0,reviveCooldown:0,waves:[],players:count===1?[fighter(345)]:[fighter(280),fighter(410)],
     boss:{...fighter(1040),id,marks:[],dir:-1,hp:max,max,index:0,phase:1,cool:1.2,poise:0},
     result:'',events:[],serial:0}
   if(path)startRoad(g,1)
@@ -130,13 +162,16 @@ function newBattle(count,id=0,path=false){
 }
 function startRoad(g,road){
   g.road=road
-  g.site=layout(g.boss.id,road);g.lit=0;g.hold=[0,0];g.deadline=0
-  g.enemies=roads[g.boss.id][road-1].map((kind,i)=>{
-    const x=i?1200:760
+  g.trial=g.boss.id*2+road-1
+  g.notes=0;g.missed=0;g.deadline=0;g.solved=g.players.every(p=>p.finds.includes(g.trial))
+  g.traps=[];g.nextTrap=g.time+3.8
+  const line=roads[g.boss.id][road-1]
+  g.end=line.at(-1)[1]+1650
+  g.enemies=line.map(([kind,x])=>{
     const max=Math.round(guards[kind].hp*(g.players.length===2?1.6:1))
-    return {...fighter(x),kind,max,hp:max,dir:-1,awake:false}
+    return {...fighter(fromGate(g,x)),kind,max,hp:max,dir:reversed(g)?1:-1,awake:false}
   })
-  g.players.forEach((p,i)=>p.x=145+i*115)
+  g.players.forEach((p,i)=>{p.x=fromGate(g,145+i*115);p.dir=reversed(g)?-1:1})
 }
 function validSkill(id,row){
   return Number.isInteger(id)&&id>=row*3&&id<row*3+3
@@ -146,17 +181,19 @@ function takeSkill(g,index,id){
   if(!g.choosing||!p||p.skills.length!==g.road-1||!validSkill(id,g.road-1))return
   p.skills.push(id)
   if(g.players.some(q=>q.skills.length<g.road))return
-  const next=g.road===1?2:0
+  restartAt(g,g.road===1?2:0)
+}
+function restartAt(g,road=g.road){
   const fresh=newBattle(g.players.length,g.boss.id)
   fresh.players.forEach((q,i)=>{
-    q.known=g.players[i].known
-    q.finds=g.players[i].finds
-    q.skills=g.players[i].skills
-    q.echo=g.players[i].echo
+    const p=g.players[i]
+    for(const key of ['known','finds','skills','crowns'])q[key]=p[key].slice()
+    q.echo=p.echo
     q.flasks=attributes(q).flasks
   })
-  if(next)startRoad(fresh,next)
-  Object.assign(g,fresh,{path:true,time:g.time,bossStart:g.time,serial:g.serial})
+  fresh.time=g.time
+  if(road)startRoad(fresh,road)
+  Object.assign(g,fresh,{path:true,bossStart:g.time,serial:g.serial})
   for(const p of g.players)eventAt(g,'heal',p.x)
 }
 function closest(from,list){
@@ -170,24 +207,19 @@ function guardStep(g,b,dt){
   b.t+=dt;b.move=0;b.flash=Math.max(0,b.flash-dt)
   if(!b.a){
     face(b,target)
-    if(Math.abs(target.z)>235){
-      // Guards cannot cross the ward on the side bridge.
-      b.z=clamp(b.z,-210,210)
-      return
-    }
     if(dist<Math.max(500,spec.range||0))b.awake=true
     if(!b.awake)return
     if(dist>(spec.range??spec.reach-25)){
-      b.move=b.dir;b.step+=dt*10;forward(b,spec.speed*dt);b.z=clamp(b.z,-210,210)
+      b.move=b.dir;b.step+=dt*10;forward(b,spec.speed*dt)
       return
     }
     b.a=spec.cast||'cut';b.t=0
-    if(b.a==='hex'){b.marks=alive.map(p=>p.x);b.depths=alive.map(p=>p.z)}
+    if(b.a==='hex'){b.marks=alive.map(p=>p.x)}
     if(b.a==='haunt'){
       eventAt(g,'vanish',b.x)
       const behind=target.x+b.dir*134
-      b.x=behind<65||behind>shrineX-65?target.x-b.dir*134:behind
-      b.z=clamp(target.z,-210,210);face(b,target)
+      b.x=behind<65||behind>g.end-65?target.x-b.dir*134:behind
+      face(b,target)
     }
     eventAt(g,spec.cast||'wind',b.x)
   }else if(b.a==='hurt'){
@@ -199,10 +231,14 @@ function guardStep(g,b,dt){
         for(const x of b.marks)eventAt(g,'surge',x)
       }else eventAt(g,'slam',b.x+b.dir*80)
       for(const p of alive){
-        const hit=b.a==='hex'?b.marks.some((x,i)=>Math.hypot(x-p.x,b.depths[i]-p.z)<=spec.reach)
-          :insideStrike(b,p,b.a==='breath'?0:-28,spec.reach,b.kind===4?125:83)
-        if(hit)hurt(g,p,spec.damage,b.dir)
+        const hit=b.a==='hex'?b.marks.some(x=>Math.abs(x-p.x)<=spec.reach)
+          :insideStrike(b,p,b.a==='breath'?0:-28,spec.reach)
+        if(hit){
+          hurt(g,p,spec.damage,b.dir)
+          if(b.a==='gaze'&&p.a==='hurt')p.st=Math.max(0,p.st-25)
+        }
       }
+      if(b.a==='dive')b.x=clamp(b.x+b.dir*274,70,g.end-70)
     }
     if(b.t>spec.wind+(b.a==='breath'?1.55:1.08))b.a=''
   }
@@ -214,8 +250,7 @@ function eventAt(g,type,x,n=0){
 function playerStep(g,p,input,dt){
   const foes=g.road?g.enemies.filter(b=>b.hp):[g.boss]
   const stats=attributes(p)
-  const dx=input.move,dz=input.depth||0,len=Math.hypot(dx,dz)||1
-  const oldZ=p.z
+  const dx=input.move
   p.flash=Math.max(0,p.flash-dt)
   p.move=0
   if(!p.hp)return
@@ -226,18 +261,18 @@ function playerStep(g,p,input,dt){
   if(!p.a){
     const target=foes.length&&closest(p,foes)
     if(target&&(!g.road||gap(p,target)<355||input.action))face(p,target)
-    else if(dx||dz){p.dir=dx/len;p.dz=dz/len}
+    else if(dx)p.dir=dx
     const a=input.action
     const cost=(a==='heavy'?stats.heavyCost:a==='roll'?stats.rollCost:null)??costs[a]
     if(a && cost<=p.st && (a!=='heal'||(p.flasks&&p.hp<100))){
       p.a=a;p.t=0;p.st-=cost;p.regen=actionTimes[a]+.12
-      if(a==='roll'){p.dir=dx||dz?dx/len:-p.dir;p.dz=dx||dz?dz/len:-p.dz}
+      if(a==='roll'){p.dir=dx||-p.dir}
       if(a==='heal')p.flasks--
       if(a==='roll')eventAt(g,'roll',p.x)
     }else{
-      p.move=dx||dz
+      p.move=dx
       p.step+=p.move?dt*10:0
-      p.x+=dt*276*dx/len;p.z+=dt*276*dz/len
+      p.x+=dt*276*dx
     }
   }
   if(p.a==='roll'){
@@ -248,11 +283,12 @@ function playerStep(g,p,input,dt){
     }
   }else if(p.a==='hit'||p.a==='heavy'){
     const heavy=p.a==='heavy',impact=heavy?.51:.205
-    if(p.t<impact&&p.t>impact-.12)forward(p,dt*215)
+    if(foes.length&&p.t<impact&&p.t>impact-.12)forward(p,dt*215)
     if(p.t>=impact&&p.t-dt<impact){
       eventAt(g,'swing',p.x)
+      if(g.road)ringBell(g,p,heavy)
       for(const b of foes){
-        if(!insideStrike(p,b,-40,heavy?189:166,heavy?102:73))continue
+        if(!insideStrike(p,b,-40,heavy?189:166))continue
         const dmg=(heavy?stats.heavy:stats.hit)+(p.echo?stats.echo:0)
         if(p.echo){p.echo=false;eventAt(g,'chime',b.x)}
         if(stats.drain&&p.hp<100&&b.hp){
@@ -263,7 +299,7 @@ function playerStep(g,p,input,dt){
         b.hp=Math.max(0,b.hp-dmg);b.flash=.135
         eventAt(g,'strike',b.x,dmg)
         if(g.road){
-          if(!b.kind||(heavy&&b.kind!==4)){b.a='hurt';b.t=0;b.move=0}
+          if(!b.kind||(heavy&&![4,6].includes(b.kind))){b.a='hurt';b.t=0;b.move=0}
           continue
         }
         b.poise+=heavy?32:9
@@ -278,9 +314,8 @@ function playerStep(g,p,input,dt){
   if(b&&p.a!=='roll'&&gap(b,p)<57){
     const d=gap(b,p)
     p.x=b.x+57*(d?(p.x-b.x)/d:-p.dir)
-    p.z=b.z+57*(d?(p.z-b.z)/d:-p.dz)
   }
-  bounds(g,p,oldZ)
+  bounds(g,p)
 }
 function hurt(g,p,damage,dir){
   if(!p.hp||p.a==='hurt')return
@@ -293,7 +328,7 @@ function hurt(g,p,damage,dir){
   }
   damage=Math.round(damage*attributes(p).incoming)
   p.hp=Math.max(0,p.hp-damage)
-  p.a='hurt';p.t=0;p.flash=.26;p.x+=dir*68;bounds(g,p,p.z)
+  p.a='hurt';p.t=0;p.flash=.26;p.x+=dir*68;bounds(g,p)
   eventAt(g,'wound',p.x,damage)
 }
 function waveStep(g,dt){
@@ -331,15 +366,19 @@ function bossStep(g,dt){
       b.a=next;b.t=0;b.index++
       b.wind=attacks[next].wind*(b.phase===2?.8:1)
       b.travel=next==='dash'?Math.min(430,Math.max(0,distance-76)):0
+      if(next==='roots'){
+        const spread=b.phase===2?[0,-220,220]:[0]
+        b.marks=alive.flatMap(p=>spread.map(dx=>p.x+dx))
+      }
       if(next==='frost'){
-        const marks=alive.flatMap(p=>(b.phase===1?[0]:[0,-305,305]).map(dx=>({x:p.x+dx,z:p.z}))).filter(m=>m.x>0&&m.x<1400)
-        b.marks=marks.map(m=>m.x);b.depths=marks.map(m=>m.z)
+        const marks=alive.flatMap(p=>(b.phase===1?[0]:[0,-305,305]).map(dx=>p.x+dx)).filter(x=>x>0&&x<1400)
+        b.marks=marks
       }
       if(next==='blink'){
         eventAt(g,'vanish',b.x)
         let dest=target.x+b.dir*147
         if(dest<110||dest>1290)dest=target.x-b.dir*147
-        b.x=dest;b.z=target.z;face(b,target)
+        b.x=dest;face(b,target)
       }
       eventAt(g,'wind',b.x)
     }else if(distance>133){
@@ -348,19 +387,23 @@ function bossStep(g,dt){
     return
   }
   const atk=attacks[b.a],t=b.t-b.wind
-  if(b.a==='dash'&&t>=-.25&&t<0){forward(b,b.travel*dt*4);b.x=clamp(b.x,110,1290);b.z=clamp(b.z,-390,390)}
+  if(b.a==='dash'&&t>=-.25&&t<0){forward(b,b.travel*dt*4);b.x=clamp(b.x,110,1290)}
   if(t>=0&&t-dt<0){
     if(b.a==='frost'){
       for(const x of b.marks)eventAt(g,'ice',x)
     }else eventAt(g,'slam',b.x+b.dir*110)
+    if(b.a==='dawn'&&b.phase===2){
+      for(const dir of [-1,1])g.waves.push({x:b.x,dir,delay:.38,hits:[]})
+    }
     if(b.a==='quake'){
       for(let j=0;j<b.phase;j++)for(const dir of [-1,1]){
         g.waves.push({x:b.x,dir,delay:j*.85,hits:[]})
       }
     }
     for(const p of alive){
-      const hit=b.a==='frost'?b.marks.some((x,i)=>Math.hypot(x-p.x,b.depths[i]-p.z)<=atk.reach)
-        :b.a==='quake'?gap(b,p)<=atk.reach:insideStrike(b,p,b.a==='crush'?-112:-40,atk.reach,125)
+      const hit=b.a==='dawn'?gap(b,p)>atk.reach:
+        ['frost','roots'].includes(b.a)?b.marks.some(x=>Math.abs(x-p.x)<=atk.reach)
+        :b.a==='quake'?gap(b,p)<=atk.reach:insideStrike(b,p,b.a==='crush'?-112:-40,atk.reach)
       if(hit)hurt(g,p,atk.damage,Math.sign(p.x-b.x))
     }
   }
@@ -375,18 +418,21 @@ function tick(g,inputs,dt){
   g.time+=dt
   g.players.forEach((p,i)=>playerStep(g,p,inputs[i],dt))
   if(g.road){
-    explore(g,dt)
+    if(!g.solved&&g.notes&&g.deadline&&g.time>g.deadline){
+      g.notes=0;g.missed=g.time+1;eventAt(g,'miss',bellX(g,1))
+    }
+    roadHazards(g,dt)
     for(const b of g.enemies)guardStep(g,b,dt)
-    if(!g.enemies.some(b=>b.hp)&&g.players.some(p=>p.hp&&p.x>=shrineX-60&&Math.abs(p.z)<105))g.choosing=true
+    if(!g.enemies.some(b=>b.hp)&&g.players.some(p=>p.hp&&fromGate(g,p.x)>=g.end-140&&p.a!=='roll'))g.choosing=true
   }else{
-    if(!g.boss.hp){g.result='win';return}
-    if(g.time-g.bossStart>1)bossStep(g,dt)
+    if(!g.boss.hp){g.result='win';if(g.path)award(g);return}
+    if(g.time-g.bossStart>1&&g.players.some(p=>p.hp))bossStep(g,dt)
     waveStep(g,dt)
   }
   if(!g.players.some(p=>p.hp)){g.result='loss';return}
   g.reviveCooldown=Math.max(0,g.reviveCooldown-dt)
   for(const p of g.players){
-    if(p.hp||g.reviveCooldown>0)continue
+    if(p.hp||p.a==='fall'||g.reviveCooldown>0)continue
     const ally=g.players.find(other=>other.hp)
     if(gap(ally,p)<108&&!ally.a){
       p.revive+=dt
