@@ -96,7 +96,7 @@ async function verify(browser){
   }
   // Review the whole roster at the reference resolution.
   await page.setViewportSize({width:1248,height:702})
-  for(let id=0;id<6;id++){
+  for(let id=0;id<9;id++){
     await page.evaluate(id=>{
       begin('solo',0,id,false)
       takeSkill(game,0,4)

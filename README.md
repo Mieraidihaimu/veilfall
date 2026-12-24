@@ -4,7 +4,21 @@
 
 Lowtown drowned thirty years ago. This morning a wet invitation arrived for your sister’s wedding. She was in the church when the water came in.
 
-Choose **Play Solo → Walk the path** or host a co-op room. Six two-phase bosses guard the road to your sister’s wedding. Recover all six story relics to enter the belfry and choose an ending. You can revisit the belfry from **Chronicle**, which also keeps the testimony of Mara the ferrywoman, Cal the bellfounder and Linn the bride.
+Choose **Play Solo → Walk the path** or host a co-op room. Nine two-phase bosses guard the road to your sister’s wedding. Recover the first six story relics to enter the belfry and choose an ending. Three more chapters follow, and all nine relics plus one hero’s complete story open a third ending. You can revisit the belfry from **Chronicle**, which also keeps the testimony of Mara the ferrywoman, Cal the bellfounder and Linn the bride.
+
+## Heroes
+
+Pick a hero on the boss screen or under **Character**. Talents, relics and blessings are shared by all five. In co-op each player brings their own, and the guest picks before the first fight.
+
+| Hero | Weapon | Differences from the Bell Knight |
+| --- | --- | --- |
+| Bell Knight | Longsword | The base numbers used throughout this page |
+| Barbarian | Great axe | Heavy ×1.28, strike ×1.05, heavy cost +5, slower. Damage ×1.3 below 40 HP |
+| Mace-bearer | Flanged mace | 15% of base less damage taken, heavy ×1.1, strike ×0.95, roll cost +5, slower. Boss poise breaks 60% faster |
+| Witch | Thorn staff | +62 reach, heavy ×1.05, strike ×0.9, 15% of base more damage taken. Each enemy hit restores 7 stamina |
+| Ranger | Ash spear | Roll cost −6, faster, +26 reach, strike ×0.92, heavy ×0.86. Echo window 0.24 seconds |
+
+Each hero has a three-page story. Pages open after 1, 3 and 6 different path bosses fall to that hero. Saves from before this update credit their victories to the Bell Knight.
 
 ## Walk the path
 
@@ -22,6 +36,9 @@ Each chapter has two roads, two shrines and a duel. Clear each patrol, then foll
 | IV · Something Borrowed | The Violet Hour. The second road leads left. Interrupt ghosts and watch for Nyx’s second cut. | Nyx reduces damage by 10% of base. |
 | V · The Witness Tree | Orchard of Vows. Avoid the basilisk’s draining gaze and keep moving to escape the roots. | Alder grants one more flask. |
 | VI · A Day Without End | Crown of Dawn. Dodge the chain of eruptions. Stand inside Solenne’s halo, then dodge her second-phase fire. | Solenne grants +12 strike, +24 heavy and +30 Echo damage. |
+| VII · The Guest List | The Sunken Cloister. Roll into the tide on your side as it closes from both edges. | Maelis adds 10 HP to each flask. |
+| VIII · What the Anchor Holds | The Chain Foundry. Roll as the anchor lands or it drags you in. | Grusk reduces damage by 8% of base. |
+| IX · The Fourteenth Toll | The Fourteenth Hour. Hold your blade during a riposte, then punish the counter. | Evren grants +10 strike and +20 heavy damage. |
 
 An **Echo** charges when you dodge a hit in the first 0.15 seconds of a roll. Your next hit gets 30 bonus damage before upgrades. One charge carries across shrines. Each distinct blessing applies once and works on later runs through any chapter.
 
@@ -39,6 +56,9 @@ After the last guard falls, approach Sun, Moon or Star. Look for the glow, arrow
 | IV | Roll cost −3 | Echo damage +15 |
 | V | Stamina recovery +4/s | Flask healing +8 |
 | VI | Damage taken −5% of base | Heal 2 HP per enemy hit |
+| VII | Strike +5 | Roll cost −2 |
+| VIII | Heavy cost −4 | Stamina recovery +3/s |
+| IX | Echo damage +20 | Heal 2 HP per enemy hit |
 
 **Character** shows your knight’s attributes, talents, blessings and hidden relics. Select a talent for its effects or a recovered relic to hear its story. The pause menu shows your current build.
 
@@ -69,7 +89,7 @@ Records are saved in the current browser. The hosted and standalone editions kee
 
 ## Voices and battle music
 
-The game includes 51 synthetic voice clips rendered offline with Kokoro using ten voices. Listen to the introduction from Chronicle, open follow-up questions at shrines and discover voiced memories at the bells. Bosses speak at half health. Dialogue lowers the score automatically. Toggle speech independently under **How to Play → Dialogue**. All lines have accompanying text. The game makes no calls to a voice service. See [the voice rendering script](music/voices.mjs) for casting and processing.
+The game includes 51 synthetic voice clips rendered offline with Kokoro using ten voices. Listen to the introduction from Chronicle, open follow-up questions at shrines and discover voiced memories at the bells. Bosses speak at half health. Dialogue lowers the score automatically. Toggle speech independently under **How to Play → Dialogue**. All lines have accompanying text. Chapters VII to IX and the third ending are text only. The game makes no calls to a voice service. See [the voice rendering script](music/voices.mjs) for casting and processing.
 
 Two original orchestral themes play during combat and build in the second phase. The music note button toggles the score while keeping combat sounds audible. See the [score notes](music/README.md) for the composition and rendering tools.
 

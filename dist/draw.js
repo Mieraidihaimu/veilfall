@@ -1,10 +1,12 @@
-const arenas=['arena.jpg','choir.jpg','vault.jpg','hour.jpg','realms.jpg','realms.jpg'].map(src=>{
+const arenas=['arena.jpg','choir.jpg','vault.jpg','hour.jpg','realms.jpg','realms.jpg','choir.jpg','vault.jpg','hour.jpg'].map(src=>{
   const img=new Image()
   img.src=src
   return img
 })
 // Height of the walkable ledge in each painting.
-const ledges=[.78,.81,.787,.797,.807,.807]
+const ledges=[.78,.81,.787,.797,.807,.807,.81,.787,.797]
+// The second act revisits three places in another light, seen from the far bank.
+const duskTints={6:'#0d6b62',7:'#8a3a12',8:'#b0508c'}
 const PI=Math.PI,sin=Math.sin,cos=Math.cos
 function path(points,fill,edge,width=1){
   c.beginPath();c.moveTo(points[0],points[1])
@@ -98,18 +100,21 @@ function snap(x){return Math.round(x/unit)*unit}
 function knight(p,index,t,stats){
   t=Math.floor(t*8)/8
   const guard=index===-2,warden=guard&&p.kind===1
-  const lord=index===-1,id=lord?p.id:0,scale=guard?(warden?1.02:.85):lord?[1.85,1.63,2.02,1.8,1.87,1.84][id]:1.12,roll=p.a==='roll',dead=!p.hp
+  const lord=index===-1,id=lord?p.id:0,scale=guard?(warden?1.02:.85):lord?[1.85,1.63,2.02,1.8,1.87,1.84,1.72,1.95,1.8][id]:1.12,roll=p.a==='roll',dead=!p.hp
   const fury=lord&&p.phase===2,lit=guard?'#ff9966':lord?roster[id].light:index?'#78faff':'#ffe4a6'
-  const cloth=guard?['#0b0c10',warden?'#946733':'#42354b','#17131f']:lord?[['#080810','#311a30','#100a15'],['#072844','#55ccef','#122946'],['#2e0b08','#c04010','#2a120e'],['#120819','#73258f','#0c0913'],['#061b13','#38803b','#152920'],['#533328','#fff5d2','#b58945']][id]:index?['#041623','#198ba9','#09253d']:['#28070c','#ad1c24','#410812']
+  const role=guard||lord?0:p.hero||0
+  const cloth=guardCloth[guard&&p.kind]||(id>5?bossCloth[id-6]:null)||(guard?['#0b0c10',warden?'#946733':'#42354b','#17131f']:lord?[['#080810','#311a30','#100a15'],['#072844','#55ccef','#122946'],['#2e0b08','#c04010','#2a120e'],['#120819','#73258f','#0c0913'],['#061b13','#38803b','#152920'],['#533328','#fff5d2','#b58945']][id]:index?['#041623','#198ba9','#09253d']:heroCloth[role])
   let impact=0
-  if(guard&&p.a==='cut')impact=stats.wind
+  if(guard&&['cut','lunge','volley'].includes(p.a))impact=stats.wind
   else if(lord&&attacks[p.a])impact=p.wind
   else if(p.a==='hit'||p.a==='heavy')impact=p.a==='hit'?.205:.51
   const [charge,swing,compress,lean]=attackPose(p.t,impact)
   c.save();c.translate(snap(p.x),615);c.scale(scale*p.dir,scale)
   oval(0,1,54,6,'#02050bad')
   if(id===1||id===5)c.translate(0,-10+sin(t*3)*5)
-  if(id===2)c.scale(1.22,1)
+  if(id===2||id===7)c.scale(1.22,1)
+  if(role===1||role===2)c.scale(1.1,1)
+  if(role>2)c.scale(.94,1)
   if(id===3)c.scale(.94,1)
   if(p.a==='blink'&&p.t<.22)c.globalAlpha=.28+p.t*3
   if(dead){c.translate(-12,-19);c.rotate(-1.46);c.globalAlpha=.65}
@@ -182,7 +187,10 @@ function knight(p,index,t,stats){
   path([2,-1,15,-4],null,lit,2)
   path([0,3,14,0,11,11,6,15],metal(5,8),black)
   for(let i=4;i<12;i+=3)path([i,4,i-1,9],null,black)
-  if(guard){
+  if(guard&&p.kind>9)guardHead(p.kind,lit,cloth)
+  else if(id>5)lateHead(id,lit)
+  else if(role)heroHead(role,cloth,lit)
+  else if(guard){
     path([-23,12,-16,-14,-5,-23,11,-17,19,-4,9,18,-7,12],gradient(-18,-15,13,3,...cloth),black,2)
     path([-4,2,7,-11,18,-4,10,14,0,9],black,brass)
     path([2,-3,15,-4,8,1],lit);glow(8,-2,15,'#ff5929ad')
@@ -264,7 +272,10 @@ function knight(p,index,t,stats){
   }
   c.rotate(angle)
   const r=lord?8:6
-  if(id){
+  if(guard&&p.kind>9)guardWeapon(p.kind,charge)
+  else if(id>5)lateWeapon(id,lit)
+  else if(role)heroWeapon(role,lit)
+  else if(id){
     path([-34,-3,88,-3,88,3,-34,3],gradient(0,-3,0,3,brass,black,brass),black)
     if(id===1){
       path([50,0,85,-18,72,0,85,18],metal(68,15),lit)
@@ -387,14 +398,14 @@ function drawRoad(g,t,me){
   for(const b of g.enemies){
     if(!b.hp||Math.abs(focusX-b.x)>viewWidth/2+500)continue
     const spec=guardStats(g,b.kind)
-    if(b.a==='cut'&&b.t<spec.wind){
+    if(['cut','lunge','volley'].includes(b.a)&&b.t<spec.wind){
       const start=b.x-28*b.dir,w=(spec.reach+28)*b.dir
       c.fillStyle=gradient(0,545,0,615,'#ff330000','#e52d0bdd')
       c.fillRect(start,545,w,74)
     }
-    if(b.kind<2)knight(b,-2,t,spec)
+    if(b.kind<2||b.kind>9)knight(b,-2,t,spec)
     else drawCreature(b,t)
-    const y=[454,421,355,391,290,273,312,365][b.kind]
+    const y=[454,421,355,391,290,273,312,365,360,420,430,440][b.kind]
     const warning=b.a&&b.a!=='hurt'&&b.t<spec.wind
     const half=Math.max(84,(measure(spec.name)+9)*unit/2)
     if(Math.abs(focusX-b.x)>viewWidth/2-half)continue
@@ -482,7 +493,7 @@ function paint(g,me,t){
 }
 function dangerSpan(b){
   const reach=attacks[b.a].reach
-  return [b.x-b.dir*(b.a==='crush'?112:b.a==='quake'?reach:40),
+  return [b.x-b.dir*(b.a==='crush'?112:['quake','tide'].includes(b.a)?reach:40),
     b.x+b.dir*(reach+b.travel*clamp((b.wind-b.t)/.25,0,1))]
 }
 // Draw over both knights' feet so even a stationary player can see the timer.
@@ -491,9 +502,12 @@ function drawCountdowns(g){
     for(const trap of g.traps)if(trap.t<trap.wind)warningLine(trap.x-trap.r,trap.x+trap.r,trap.t/trap.wind)
     for(const enemy of g.enemies){
       const spec=guardStats(g,enemy.kind)
-      if(!enemy.hp||enemy.a!==(spec.cast||'cut')||enemy.t>=spec.wind)continue
-      const progress=enemy.t/spec.wind
-      if(enemy.a==='hex'){
+      if(!enemy.hp||enemy.a!==(spec.cast||'cut'))continue
+      const again=enemy.a==='volley'&&enemy.t>=spec.wind
+      if(enemy.t>=spec.wind+(again?secondArrow:0))continue
+      const progress=again?(enemy.t-spec.wind)/secondArrow:enemy.t/spec.wind
+      if(enemy.a==='burst')warningLine(enemy.x-spec.reach,enemy.x+spec.reach,progress)
+      else if(enemy.a==='hex'||enemy.a==='drop'){
         for(const x of enemy.marks)warningLine(x-spec.reach,x+spec.reach,progress)
       }else warningLine(enemy.x-(enemy.a==='breath'?0:28)*enemy.dir,enemy.x+spec.reach*enemy.dir,progress)
     }
@@ -547,7 +561,7 @@ function drawBoss(g,t){
   }
   knight(b,-1,t)
   if(attacks[b.a]&&b.t<b.wind){
-    const label=b.a==='dawn'?'Dawn · Shelter inside':b.a.toUpperCase()
+    const label=b.a==='dawn'?'Dawn · Shelter inside':b.a==='riposte'?'Riposte · Hold your blade':b.a.toUpperCase()
     const half=(measure(label)+12)*unit/2,x=clamp(b.x,half,1400-half)
     c.fillStyle='#0a0b14e0';c.fillRect(x-half,165,half*2,56)
     textAt(label,x,207,23,'#ffdc9a')
@@ -626,10 +640,11 @@ function drawHazards(g,t){
   }
   for(const w of g.waves){
     if(w.delay>0)continue
-    glow(w.x,568,95,'#ff4a0aca')
+    const cold=b.id===6
+    glow(w.x,568,95,cold?'#4595b6ca':'#ff4a0aca')
     for(let i=0;i<6;i++){
       const x=w.x-i*w.dir*8,h=98-i*10+14*sin(t*22+i)
-      path([x-15,615,x-w.dir*8,590,x-w.dir*22,615-h,x+16,615],gradient(x,615,x,615-h,'#fff4a0','#ff7b16','#df2c0d80'))
+      path([x-15,615,x-w.dir*8,590,x-w.dir*22,615-h,x+16,615],gradient(x,615,x,615-h,...(cold?['#ebffff','#70cbe0','#30688a80']:['#fff4a0','#ff7b16','#df2c0d80'])))
     }
   }
 }
@@ -637,18 +652,21 @@ const faces=new Image()
 faces.src='faces.jpg'
 function portraitFor(canvas,id){
   const draw=()=>{
-    const s=faces.naturalWidth/4,n=id+1
+    const n=bossFace(id)
+    if(n>15){const d=canvas.getContext('2d');d.imageSmoothingEnabled=false;d.drawImage(plate(n),0,0,canvas.width,canvas.height);return}
+    const s=faces.naturalWidth/4
     canvas.getContext('2d').drawImage(faces,n%4*s+2,Math.floor(n/4)*s+2,s-4,s-4,0,0,canvas.width,canvas.height)
   }
   if(faces.naturalWidth)draw()
   else faces.addEventListener('load',draw,{once:true})
 }
 function medallion(n,x,y,r){
-  const s=faces.naturalWidth/4
+  const s=faces.naturalWidth/4,close=n>15?plate(n):null
   oval(x,y,r+3, r+3,'#0b1014',brass)
-  if(!s)return
+  if(!s&&!close)return
   c.save();c.beginPath();c.arc(x,y,r,0,PI*2);c.clip()
-  c.drawImage(faces,n%4*s+2,Math.floor(n/4)*s+2,s-4,s-4,x-r,y-r,r*2,r*2)
+  if(close)c.drawImage(close,x-r,y-r,r*2,r*2)
+  else c.drawImage(faces,n%4*s+2,Math.floor(n/4)*s+2,s-4,s-4,x-r,y-r,r*2,r*2)
   c.restore()
   oval(x,y,r,r,null,'#f4d497')
 }
@@ -712,7 +730,9 @@ function drawBells(g,t,me){
 const advice=[
   'Strike to stagger the Hollow','Heavy hits interrupt the Warden','Leave the witch’s circle',
   'Turn when the ghost vanishes','Roll past the dragon’s jaws','Roll into the dive, then turn',
-  'Dodge the horns before striking','Avoid its gaze to keep stamina'
+  'Dodge the horns before striking','Avoid its gaze to keep stamina',
+  'Leave the spot it marks above you','Back away before the lantern bursts',
+  'Roll past the pike, then strike','Two arrows. Roll once for each'
 ]
 function meter(x,y,w,h,value,base,shine){
   c.fillStyle='#070911';c.fillRect(x-1,y-1,w+2,h+2)
@@ -733,14 +753,14 @@ function drawStatus(g,me,touch,floor){
   g.players.forEach((q,i)=>{
     const top=6+i*33
     band(6,top,140,31)
-    medallion(i?7:0,21,top+15,11)
-    const label=q.a==='fall'?'Fallen':g.players.length===1?'Knight':i===me?'You':'Ally'
+    medallion(heroFace(q.hero||0,!!i),21,top+15,11)
+    const label=q.a==='fall'?'Fallen':g.players.length===1?heroes[q.hero||0].tag:i===me?'You':'Ally'
     textAt(label,38,top+10,7,ivory,'left')
     textAt(q.hp+' HP',141,top+10,7,paper,'right')
     meter(38,top+13,103,4,q.hp/100,'#b42d32','#ff6946')
     meter(38,top+21,55,3,q.st/100,'#34775a','#8bda91')
     textAt(q.a==='heal'&&q.t<.76?'Drinking':'Flask ×'+q.flasks,142,top+27,7,gold,'right')
-    if(q.echo)textAt('◆',86,top+10,7,gold)
+    if(q.echo)textAt('◆',98,top+10,7,gold)
   })
   const nearEdge=p.hp&&Math.min(p.x,g.end-p.x)<225
   const mid=Math.round(W/2)
@@ -780,13 +800,13 @@ function drawStatus(g,me,touch,floor){
     if(foe&&!touch&&W>=400){
       const ax=mid-40
       band(ax,6,101,27)
-      medallion(foe.kind+8,ax+14,19,10)
+      medallion(guardFace(foe.kind),ax+14,19,10)
       textAt(guards[foe.kind].name,ax+30,17,7,ivory,'left')
       meter(ax+30,21,65,4,foe.hp/foe.max,'#b42d32','#ff6946')
     }
   }else{
     const profile=roster[b.id],bw=Math.min(244,span-84),left=x-Math.floor(bw/2)
-    medallion(1+b.id,left-18,y+10,11)
+    medallion(bossFace(b.id),left-18,y+10,11)
     const phase=b.phase===2?' ◆ II':' ◆ I',label=profile.name+' · '+profile.title+phase
     line(measure(label)>bw+12?profile.name+phase:label,6,b.phase===2?'#ff9f71':ivory)
     meter(left,y+10,bw,5,b.hp/b.max,'#b42d32','#ff6946')
