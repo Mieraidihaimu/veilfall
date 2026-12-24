@@ -222,8 +222,6 @@ dialog.journal,dialog.shrine{width:min(670px,94vw);padding:24px clamp(14px,3vw,3
 .witness h3{font-size:1rem}
 .shrine .skill{padding:9px 12px;margin:7px 0}
 .shrine .sub{padding:5px}
-dialog.belfry{background:linear-gradient(#0609138c,#08131bf2 60%),url(hour.jpg) center/cover;padding-block:60px}
-.belfry p{font-size:1.3rem;text-shadow:0 1px 4px black;margin-bottom:26px}
 @media(max-aspect-ratio:4/5){
   #home{top:55%}.subtitle{font-size:2.9vw}
 }
@@ -242,12 +240,8 @@ dialog.belfry{background:linear-gradient(#0609138c,#08131bf2 60%),url(hour.jpg) 
   dialog.journal h2{font-size:1.25rem;padding:0 16px}
 }
 
-dialog.belfry:is(.watch,.release){width:min(840px,93vw);padding:clamp(75px,30vh,320px) 6vw 32px;background-size:cover;background-position:center top}
-dialog.belfry.watch{background-image:linear-gradient(transparent,#130e25e8 56%,#060815),url(hour.jpg)}
-dialog.belfry.release{background-image:linear-gradient(transparent,#27120ce8 56%,#120906),url(vault.jpg)}
-.belfry:is(.watch,.release) h2{text-shadow:0 2px 6px #000}
 @media(prefers-reduced-motion:no-preference){
-  .belfry:is(.watch,.release)>:not(.close){animation:reveal 1.2s ease-out}
+  .epilogue>:not(.close){animation:reveal 1.2s ease-out}
   @keyframes reveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 }
 @media(max-width:560px){
@@ -374,3 +368,61 @@ dialog button:disabled{opacity:.55;cursor:default}
   .boss span{font-size:.88rem;padding:0 4px}
 }
 .avatar.second{background-image:url(faces2.jpg)}
+
+.face2,.face3,.face4,.avatar.engineer{background-image:url(lowtown.jpg);background-size:300% auto}
+.face2{background-position:left center}
+.face3{background-position:center}
+.face4,.avatar.engineer{background-position:right center}
+blockquote{color:#ffe2a5;font:italic 1.28rem/1.35 Garamond;margin:18px 0}
+dialog.departure,dialog.epilogue{padding-top:clamp(120px,25vh,230px);isolation:isolate}
+.departure:before,.epilogue:before{
+  content:'';position:absolute;inset:0 0 auto;height:clamp(175px,36vh,315px);z-index:-1;
+  background:url(title.jpg) 80% 55%/cover;mask-image:linear-gradient(black 45%,transparent)
+}
+.departure .close,.epilogue .close{background:#040d18ab}
+.memory{cursor:pointer;color:#ffdf99;border-bottom:1px solid var(--rule);padding-bottom:8px}
+.gates,.chapters{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gates button,.chapters button{width:100%;padding:10px 3px}
+#reflection{height:clamp(95px,21vh,230px);border:1px solid var(--rule);box-shadow:inset 0 0 32px #07111a}
+.sky:before,#reflection.sky{background:url(realms.jpg) center top/100% auto no-repeat}
+.lowtown:before,#reflection.lowtown{background:url(title.jpg) 76% 70%/135% auto}
+.orchard:before,#reflection.orchard{background:url(orchard.jpg) center 5%/100% auto no-repeat}
+@media(max-width:560px){
+  .gates button,.chapters button{font-size:.77rem}
+  .heroes{gap:3px}
+  .heroes b{font-size:clamp(.49rem,2.1vw,.67rem)}
+  .heroes button{padding-inline:0}
+  dialog.epilogue,dialog.departure{padding-top:min(32vw,19vh)}
+  .epilogue:before,.departure:before{height:min(43vw,26vh)}
+}
+@media(max-height:540px){
+  dialog.departure,dialog.epilogue{padding-top:25px}
+  .departure:before,.epilogue:before{opacity:.22}
+}
+
+dialog:not(.picker) .heroes button{flex-direction:column;padding-block:8px;gap:7px}
+@media(min-width:561px){
+  dialog:not(.picker) .heroes b{font-size:.78rem}
+}
+@media(min-width:701px) and (max-width:930px){
+  .picker .heroes button{flex-direction:column}
+}
+#panel .heroes .avatar{flex-shrink:0}
+.departure .heroInfo{font-size:1.05rem}
+#home .crest{width:min(33%,22vh)}
+@media(max-height:720px) and (orientation:landscape){
+  #home{top:47%}
+  #home .crest{width:17vh}
+}
+@media(max-height:590px) and (orientation:landscape){
+  #home{top:50%}
+  #home .crest{display:none}
+}
+
+#reflection{display:flex;align-items:end;justify-content:space-evenly;position:relative;isolation:isolate}
+#reflection:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent,#02101bee)}
+#reflection span{font:clamp(.68rem,2vw,.94rem) Cinzel;flex:1;padding-bottom:9px;text-shadow:0 2px 3px #000}
+#reflection i{display:block;margin:0 auto 6px;width:clamp(34px,7vh,56px);aspect-ratio:1;border-radius:50%;
+  border:3px double #d2bc92;background:linear-gradient(#2f5571,#bce2df);box-shadow:0 3px 6px #0009,inset 0 3px 8px #050810}
+#reflection .flooded{color:#ffe2a5}
+#reflection .flooded i{background:url(orchard.jpg) 43% 5%/360% auto;box-shadow:0 0 18px #ffcd56;border-color:#fff2bb}

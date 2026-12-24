@@ -73,22 +73,20 @@ function lateHead(id,lit){
     path([2,-4,14,-4],null,lit,3);glow(8,-4,17,lit+'99')
     path([10,2,9,12],null,'#ebffff',2)
   }else if(id===7){
-    // A diver's riveted bell helm with one round window.
+    // A diver's riveted helm with one round window.
     path([-20,15,-22,-6,-12,-23,6,-26,20,-14,22,8,14,18],gradient(-20,0,20,0,'#312128','#81533c','#dca557','#573731'),black,2)
     for(let i=0;i<7;i++)oval(-17+i*6,13+i%2*2,1.7,1.7,'#f8d383',black)
     oval(7,-4,11,11,'#101321',brass);oval(7,-4,7,7,lit,black)
     path([7,-13,7,5],null,black,2);path([-1,-4,15,-4],null,black,2);glow(7,-4,20,lit+'88')
     path([-16,-20,-24,-36,-15,-35,-8,-24],'#573731',black)
   }else{
-    // Five half-masks set around a single empty face.
-    const inks=['#b42d32','#c57b72','#dca557','#9863ad','#53a975']
-    for(let i=0;i<5;i++){
-      c.save();c.rotate(-1.35+i*.62)
-      path([-7,-12,-8,-31,0,-41,8,-31,7,-12],gradient(-8,0,8,0,inks[i],'#fffbee',inks[i]),black,1.5)
-      path([-4,-26,-1,-24],null,black,2);path([2,-24,5,-26],null,black,2);c.restore()
-    }
-    path([-12,-8,0,-17,13,-9,14,6,3,18,-9,9],'#130f24',lit,1.8)
-    oval(3,0,4,4,lit);glow(3,0,24,lit+'aa')
+    // The Crown engineer wears a brass sight over his right eye.
+    path([-18,11,-22,-17,-10,-29,9,-27,18,-16,16,-6,22,1,15,3,11,16,-4,22],gradient(-18,0,20,0,'#573731','#b47c56','#f3c6a1'),black,2)
+    path([-20,4,-25,-19,-12,-32,11,-31,17,-22,1,-20,-9,-10,-10,7,0,11,12,7,17,13,9,30,-2,23,-13,26],metal(0,19),black,2)
+    path([-17,-9,10,-10],null,brass,5)
+    oval(10,-9,8,8,brass,black)
+    oval(10,-9,5,5,lit,black)
+    glow(10,-9,15,lit+'99')
   }
 }
 function lateWeapon(id,lit){

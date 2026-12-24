@@ -15,7 +15,7 @@ const roster=[
   {name:'Nyx',title:'The Veil Reaper',arena:'The Violet Hour',rage:'Echo of Dusk',hp:970,speed:198,
     tint:'#5e2184',light:'#de9dff',pattern:['blink','cleave','dash','blink','reap'],
     tip:'Turn with the Reaper after each vanish. Save stamina for a second cut in the final phase.'},
-  {name:'Alder',title:'The Briar Lord',arena:'Orchard of Vows',rage:'The Wild Hunt',hp:1320,speed:153,
+  {name:'Alder',title:'The Briar Lord',arena:'The Witness Tree',rage:'The Wild Hunt',hp:1320,speed:153,
     tint:'#145736',light:'#aafd89',pattern:['roots','dash','cleave','roots','crush'],
     tip:'Escape the thorns. In the hunt, the ground on either side of you blooms too.'},
   {name:'Solenne',title:'The Last Seraph',arena:'Crown of Dawn',rage:'Noon Eternal',hp:1580,speed:183,
@@ -27,7 +27,7 @@ const roster=[
   {name:'Grusk',title:'The Anchor Saint',arena:'The Chain Foundry',rage:'Every Link Remembers',hp:1720,speed:120,
     tint:'#7a3b16',light:'#ffb35c',pattern:['hook','crush','quake','hook','cleave'],
     tip:'Roll as the anchor lands or it drags you in. Keep stamina for the blow that follows.'},
-  {name:'Evren',title:'The Unrung Bell',arena:'The Fourteenth Hour',rage:'All Five at Once',hp:1880,speed:188,
+  {name:'Evren',title:'Crown Engineer',arena:'The Headgate',rage:'Last Reserve',hp:1880,speed:188,
     tint:'#4c2a6e',light:'#ffd9f2',pattern:['riposte','blink','cleave','riposte','dawn','dash'],
     tip:'Hold your blade while Evren waits in riposte. Strike once the counter has passed.'}
 ]
@@ -60,7 +60,7 @@ const guards=[
   {name:'Hollow',hp:78,speed:158,reach:123,wind:.78,damage:12},
   {name:'Warden',hp:150,speed:113,reach:157,wind:1.07,damage:21},
   {name:'Tide Witch',hp:105,speed:87,reach:96,wind:1.25,damage:20,cast:'hex',range:546},
-  {name:'Bell Ghost',hp:95,speed:135,reach:215,wind:.94,damage:17,cast:'haunt',range:390},
+  {name:'Veil Ghost',hp:95,speed:135,reach:215,wind:.94,damage:17,cast:'haunt',range:390},
   {name:'Ash Dragon',hp:285,speed:157,reach:425,wind:1.32,damage:29,cast:'breath',range:388},
   {name:'Griffin',hp:133,speed:229,reach:334,wind:.84,damage:18,cast:'dive',range:328},
   {name:'Minotaur',hp:240,speed:128,reach:194,wind:1.12,damage:27,cast:'gore',range:168},
@@ -70,14 +70,14 @@ const guards=[
   {name:'Pikeman',hp:165,speed:124,reach:304,wind:.98,damage:20,cast:'lunge',range:276},
   {name:'Crypt Archer',hp:112,speed:104,reach:610,wind:1.16,damage:14,cast:'volley',range:570}
 ]
-// Multipliers and offsets from the Bell Knight's base numbers.
+// Multipliers and offsets from the Knight's base numbers.
 const heroes=[
-  {name:'Bell Knight',tag:'Knight',weapon:'Longsword',passive:'Steady. No strengths traded away.'},
-  {name:'Barbarian',tag:'Barbarian',weapon:'Great axe',passive:'Below 40 HP, all damage rises by 30%.',
+  {name:'Knight',tag:'Knight',weapon:'Longsword',passive:'Steady. No strengths traded away.'},
+  {name:'Highlander',tag:'Highlander',weapon:'Great axe',passive:'Below 40 HP, all damage rises by 30%.',
     hit:1.05,heavy:1.28,heavyCost:5,speed:.94},
-  {name:'Mace-bearer',tag:'Mace',weapon:'Flanged mace',passive:'Breaks a boss’s poise 60% faster.',
+  {name:'Gaoler',tag:'Gaoler',weapon:'Flanged mace',passive:'Breaks a boss’s poise 60% faster.',
     hit:.95,heavy:1.1,incoming:-15,rollCost:5,speed:.95,poise:1.6},
-  {name:'Witch',tag:'Witch',weapon:'Thorn staff',passive:'Long reach. Each enemy hit restores 7 stamina.',
+  {name:'Hedge Witch',tag:'Witch',weapon:'Thorn staff',passive:'Long reach. Each enemy hit restores 7 stamina.',
     hit:.9,heavy:1.05,incoming:15,reach:62,focus:7},
   {name:'Ranger',tag:'Ranger',weapon:'Ash spear',passive:'Fast. The Echo window lasts 0.24 seconds.',
     hit:.92,heavy:.86,rollCost:-6,speed:1.13,reach:26,echoWindow:.24}
@@ -119,7 +119,7 @@ function attributes(p){
     reach:h.reach||0,speed:276*(h.speed||1),poise:h.poise||1,focus:h.focus||0,echoWindow:h.echoWindow||.15
   }
 }
-// The Barbarian's passive depends on health, so it stays out of the sheet.
+// The Highlander's passive depends on health, so it stays out of the sheet.
 function fury(p){return p.hero===1&&p.hp<40?1.3:1}
 function gap(a,b){return Math.abs(a.x-b.x)}
 function face(p,target){p.dir=Math.sign(target.x-p.x)||p.dir}
@@ -135,44 +135,22 @@ function bounds(g,p){
   }
   p.x=clamp(p.x,0,g.end)
 }
-// A road ends with three bells. The player can walk past without solving them.
-// A–C use a strike, a–c use a heavy. Clues use the symbols on the bells.
-const trials=[
-  ['Sun before Moon. Star last.','ABC'],['Star first. Sun last.','CBA'],
-  ['Moon between two Stars.','CBC'],['Sun twice, then its opposite.','AAB'],
-  ['Heavy on Moon, then strike both ends from left.','bAC'],['Heavy on all three. Star first, Sun last.','cba'],
-  ['Moon, both ends from right, then Moon.','BCAB',10],['Mirror Sun, Star, Moon back to Sun.','ACBCA',13],
-  ['Strike the ends from left. Heavy on the heart.','ACb'],['Heavy on each end from right. Strike between them.','cBa'],
-  ['Each light twice, from right to left.','CCBBAA'],['Sun, Moon, Star, Moon, Sun. Heavy on the way back.','ABCba'],
-  ['Moon twice. Then both ends from left.','BBAC'],['Heavy on Star. Strike Moon, then Sun.','cBA'],
-  ['Walk Sun to Star, then back to Sun.','ABCBA'],['Heavy on both ends from left. Strike Moon last.','acB'],
-  ['Star, Sun, Star, Sun. Moon for the bride.','CACAB',16],['Sun to Star. Star again, then back to Sun. Heavy on Moon.','AbCCbA']
-]
-const bells=['Sun','Moon','Star'],bellRadius=146
-// The inverted city's second procession runs back toward the left edge.
+// A flooded road reflects fruit in exactly one pool. Anyone can stop there
+// long enough to see the memory, or continue straight to the shrine.
+const poolRadius=132
+const reflectionTime=.85
 function reversed(g){return g.boss.id===3&&g.road===2}
 function fromGate(g,x){return reversed(g)?g.end-x:x}
-function bellX(g,i){return (reversed(g)?490:g.end-1130)+i*320}
-function nearbyBell(g,p){
-  const i=Math.round((p.x-bellX(g,0))/320)
-  return p.hp&&i>=0&&i<3&&Math.abs(p.x-bellX(g,i))<=bellRadius?i:-1
-}
-function ringBell(g,p,heavy){
-  if(g.enemies.some(b=>b.hp)||g.solved)return
-  const i=nearbyBell(g,p)
-  if(i<0)return
-  const code=trials[g.trial][1],note='ABC'[i]
-  if(code[g.notes]!== (heavy?note.toLowerCase():note)){
-    g.notes=0;g.missed=g.time+1;eventAt(g,'miss',p.x);return
-  }
-  if(!g.notes&&trials[g.trial][2])g.deadline=g.time+trials[g.trial][2]
-  g.missed=0;g.notes++
-  eventAt(g,'bell'+i,p.x)
-  if(g.notes===code.length){
-    g.solved=true
-    for(const q of g.players)if(!q.finds.includes(g.trial))q.finds.push(g.trial)
-    eventAt(g,'discovery',p.x)
-  }
+function poolX(g,i){return fromGate(g,g.end-1140+i*320)}
+function inPool(g,p,i){return p.hp>0&&Math.abs(p.x-poolX(g,i))<=poolRadius}
+function readReflection(g,dt){
+  if(g.solved||g.enemies.some(b=>b.hp))return
+  const still=g.players.some(p=>inPool(g,p,g.fruit)&&!p.move&&!p.a)
+  g.stillTime=still?g.stillTime+dt:0
+  if(g.stillTime<reflectionTime)return
+  g.solved=true
+  for(const p of g.players)if(!p.finds.includes(g.trial))p.finds.push(g.trial)
+  eventAt(g,'discovery',poolX(g,g.fruit))
 }
 function roadHazards(g,dt){
   const id=g.boss.id
@@ -213,7 +191,9 @@ function newBattle(count,id=0,path=false){
 function startRoad(g,road){
   g.road=road
   g.trial=g.boss.id*2+road-1
-  g.notes=0;g.missed=0;g.deadline=0;g.solved=g.players.every(p=>p.finds.includes(g.trial))
+  g.fruit=[1,0,2,1,0,2,2,0,1,2,1,0,1,2,0,0,2,1][g.trial]
+  g.stillTime=0
+  g.solved=g.players.every(p=>p.finds.includes(g.trial))
   g.traps=[];g.nextTrap=g.time+3.8
   const line=roads[g.boss.id][road-1]
   g.end=line.at(-1)[1]+1650
@@ -356,7 +336,6 @@ function playerStep(g,p,input,dt){
     if(foes.length&&p.t<impact&&p.t>impact-.12)forward(p,dt*215)
     if(p.t>=impact&&p.t-dt<impact){
       eventAt(g,'swing',p.x)
-      if(g.road)ringBell(g,p,heavy)
       for(const b of foes){
         if(!insideStrike(p,b,-40,(heavy?189:166)+stats.reach))continue
         const parried=b.a==='riposte'&&b.t<b.wind
@@ -501,9 +480,7 @@ function tick(g,inputs,dt){
   g.time+=dt
   g.players.forEach((p,i)=>playerStep(g,p,inputs[i],dt))
   if(g.road){
-    if(!g.solved&&g.notes&&g.deadline&&g.time>g.deadline){
-      g.notes=0;g.missed=g.time+1;eventAt(g,'miss',bellX(g,1))
-    }
+    readReflection(g,dt)
     roadHazards(g,dt)
     for(const b of g.enemies)guardStep(g,b,dt)
     if(!g.enemies.some(b=>b.hp)&&g.players.some(p=>p.hp&&fromGate(g,p.x)>=g.end-140&&p.a!=='roll'))g.choosing=true

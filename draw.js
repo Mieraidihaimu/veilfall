@@ -1,12 +1,12 @@
-const arenas=['arena.jpg','choir.jpg','vault.jpg','hour.jpg','realms.jpg','realms.jpg','choir.jpg','vault.jpg','hour.jpg'].map(src=>{
+const arenas=['arena.jpg','choir.jpg','gates.jpg','hour.jpg','orchard.jpg','realms.jpg','orchard.jpg','realms.jpg','gates.jpg'].map(src=>{
   const img=new Image()
   img.src=src
   return img
 })
 // Height of the walkable ledge in each painting.
 const ledges=[.78,.81,.787,.797,.807,.807,.81,.787,.797]
-// The second act revisits three places in another light, seen from the far bank.
-const duskTints={6:'#0d6b62',7:'#8a3a12',8:'#b0508c'}
+// The second panorama of each atlas is used on the return journey.
+const lowerPlate=[6,7,8]
 const PI=Math.PI,sin=Math.sin,cos=Math.cos
 function path(points,fill,edge,width=1){
   c.beginPath();c.moveTo(points[0],points[1])
@@ -347,21 +347,26 @@ function bar(x,y,w,h,value,color){
   c.fillStyle=gradient(0,y,0,y+h,color,'#11080a');c.fillRect(x,y,w*value,h)
   c.fillStyle=color;c.fillRect(x,y,w*value,2)
 }
+const banners={
+  'The Crown':['#8a2030','#ffdc77'],
+  'River Houses':['#146274','#a1eff5'],
+  'Orchard Wardens':['#145736','#de9dff']
+}
 function drawRoad(g,t,me){
+  const [cloth,edge]=banners[chapters[g.boss.id].faction]
   const shrineX=fromGate(g,g.end-105)
   for(const trap of g.traps)eruption(trap.x,trap.r,trap.t,trap.wind,roster[g.boss.id].light)
   const lit=!g.enemies.some(b=>b.hp),gold=lit?'#ffe5a1':'#938774'
   // Fixed landmarks make progress along the bridge visible.
   for(let x=30;x<g.end;x+=460){
-    if(lit&&Math.abs(x-bellX(g,1))<480)continue
+    if(lit&&Math.abs(x-poolX(g,1))<480)continue
     if(Math.abs(x-shrineX)<130||Math.abs(x-focusX)>viewWidth*.6)continue
     const h=85+36*cos(x+g.road)
     if(g.road===2){
-      const edge=roster[g.boss.id].light
       path([x-2,615,x-2,337,x+2,337,x+2,615],metal(x,3),brass)
       path([x,316,x+6,334,x,347,x-6,334],brass,black)
       const tip=x-103+7*sin(t*3+x)
-      path([x,344,tip-12,365,tip+18,386,tip,421,x,397],gradient(x,344,tip,403,'#110f19',roster[g.boss.id].tint,'#17131b'),black)
+      path([x,344,tip-12,365,tip+18,386,tip,421,x,397],gradient(x,344,tip,403,'#110f19',cloth,'#17131b'),black)
       path([x,349,tip+6,366,tip+27,386,tip+11,412,x,392],null,brass)
       path([x-38,355,x-30,370,x-38,390,x-46,373],null,edge,2)
     }
@@ -370,7 +375,7 @@ function drawRoad(g,t,me){
     path([x-29,615,x-25,594,x+25,594,x+29,615],metal(x,32),black)
     glow(x,605-h,26,'#ffb85688')
   }
-  if(lit)drawBells(g,t,me)
+  if(lit)drawPools(g,t,me)
   c.save();c.translate(shrineX,615)
   if(lit){
     c.fillStyle=gradient(0,-380,0,0,'#ffe69900','#ffc86b66')
@@ -432,7 +437,15 @@ function paving(g){
 function paint(g,me,t){
   display.clearRect(0,0,canvas.width,canvas.height)
   if(!g){
-    c=display;c.save();c.scale(zoom,zoom);drifting(t);c.restore();return
+    c=display
+    c.save()
+    c.scale(zoom,zoom)
+    for(const [x,y,z] of sparks){
+      c.globalAlpha=z*.58*(.6+.4*sin(t*1.7+x*27))
+      oval((x+.015*sin(y*52+t*.45))*W,((y+1-t*.012*z%1)%1)*H,.7,.7,'#ffecae')
+    }
+    c.restore()
+    return
   }
   const b=g.boss,portrait=W<H
   const touch=!padActive&&getComputedStyle(document.getElementById('touch')).display!=='none'
@@ -648,17 +661,23 @@ function drawHazards(g,t){
     }
   }
 }
-const faces=new Image(),faces2=new Image()
+const faces=new Image(),faces2=new Image(),lowtownFaces=new Image()
+lowtownFaces.src='lowtown.jpg'
 faces.src='faces.jpg';faces2.src='faces2.jpg'
 // Portraits 0-15 are on the first sheet and 16-31 on the second.
+function portraitSheet(n){
+  return n===bossFace(8)?lowtownFaces:n>15?faces2:faces
+}
 function drawFace(ctx,n,x,y,size){
-  const sheet=n>15?faces2:faces,s=sheet.naturalWidth/4,cell=n%16
+  const sheet=portraitSheet(n)
+  const s=sheet.naturalWidth/(sheet===lowtownFaces?3:4)
+  const cell=sheet===lowtownFaces?2:n%16
   if(s)ctx.drawImage(sheet,cell%4*s+2,Math.floor(cell/4)*s+2,s-4,s-4,x,y,size,size)
   return !!s
 }
 function portraitFor(canvas,id){
   const n=bossFace(id),draw=()=>drawFace(canvas.getContext('2d'),n,0,0,canvas.width)
-  if(!draw())(n>15?faces2:faces).addEventListener('load',draw,{once:true})
+  if(!draw())portraitSheet(n).addEventListener('load',draw,{once:true})
 }
 function medallion(n,x,y,r){
   oval(x,y,r+3, r+3,'#0b1014',brass)
@@ -698,31 +717,37 @@ function eruption(x,r,t,wind,light){
   }
   c.restore()
 }
-function drawBells(g,t,me){
-  bells.forEach((name,i)=>{
-    const x=bellX(g,i)
-    const ready=!g.solved&&nearbyBell(g,g.players[me])===i
-    const last=trials[g.trial][1][g.notes-1]?.toUpperCase()==='ABC'[i]
-    const color=g.solved||last?'#8fffd8':ready?'#fff1a3':'#dbb574'
-    c.save();c.translate(x,615)
-    path([-53,0,-47,-225,0,-265,47,-225,53,0,42,0,35,-217,0,-246,-35,-217,-42,0],'#2a3449',brass,3)
-    oval(0,-2,bellRadius,9,ready?'#ffe09e99':'#090a1699',color)
-    if(ready){
-      glow(0,-190,146,'#ffe09edd')
-      path([-bellRadius,-3,bellRadius,-3],null,'#fff1c2',8)
-      path([-19,-355,0,-338,19,-355],null,'#fff1c2',7)
+function drawPools(g,t,me){
+  for(let i=0;i<3;i++){
+    const fruit=i===g.fruit,near=inPool(g,g.players[me],i)
+    const edge=fruit?(g.solved?'#8fffd8':'#ffdc77'):'#a1eff5'
+    c.save()
+    c.translate(poolX(g,i),614)
+    oval(0,0,poolRadius,13,'#07182c',edge)
+    for(let j=0;j<4;j++){
+      const x=sin(t*1.6+j*7)*68,y=4*j-7
+      path([x-25,y,x+25,y],null,'#4595b6',3)
     }
-    c.fillStyle=ready?'#573731':'#101321'
-    c.fillRect(-88,-322,176,52)
-    textAt(ready?'['+name+']':name,0,-283,26,color)
-    c.translate(0,-231);c.rotate(sin(t*3+i)*(ready?.11:.025))
-    glow(0,38,ready?115:62,color+'a8')
-    oval(0,63,7,9,color,black)
-    path([0,-21,0,11],null,brass,5)
-    path([-37,57,-24,41,-20,12,0,3,20,12,24,41,37,57],gradient(-36,0,36,0,black,brass,color,'#613823',brass),black,2)
-    path([-35,53,35,53],null,color,3)
+    // A branch grows down into the reflection, with gold fruit on one road marker.
+    path([-100,-2,-67,-37,7,-60,48,-109,90,-122,52,-93,14,-44,-60,-24], '#312128',edge,3)
+    for(const [x,y] of [[-57,-32],[3,-49],[54,-100]]){
+      path([x,y,x-9,y-25,x-33,y-29,x-21,y-9], '#34775a','#8bda91',3)
+      if(fruit&&!g.solved){
+        const bob=y+6*sin(t*2+x)
+        glow(x+8,bob,57,'#ffb42999')
+        path([x,y-9,x+8,bob+9],null,brass,4)
+        oval(x+8,bob+14,9,12,'#ffe09e')
+        oval(x+8,bob+23,14,11,'#f8b43b','#fff1c2')
+      }
+    }
+    if(near&&!g.solved){
+      c.fillStyle='#101321'
+      c.fillRect(-104,-252,208,48)
+      textAt(fruit?'Be still':'Empty',0,-216,25,edge)
+    }
+    if(fruit&&g.stillTime&&!g.solved)bar(-96,-187,192,12,g.stillTime/reflectionTime,edge)
     c.restore()
-  })
+  }
 }
 const advice=[
   'Strike to stagger the Hollow','Heavy hits interrupt the Warden','Leave the witch’s circle',
@@ -783,17 +808,15 @@ function drawStatus(g,me,touch,floor){
     if(foe||g.solved||padActive)line(measure(controls)<W-10?controls:compact,36,'#d6e8ea')
   }else band(x-span/2,y-6,span,33)
   if(g.road){
-    const chapter=chapters[b.id],trial=trials[g.trial]
-    const puzzle=!foe&&!g.solved
-    const timer=trial[2]?(g.notes?Math.max(0,g.deadline-g.time).toFixed(1):trial[2])+'s':'Bell puzzle'
-    const title=puzzle?timer+'  ·  '+g.notes+' / '+trial[1].length+'  ·  '+vaults[g.trial][2]:
-      chapter.number+' · '+chapter.title+'   /   Road '+g.road+(reversed(g)?'  ←':'  →')+(foe?'   /   '+alive.length+' left':'')
-    let hint=foe?advice[foe.kind]:g.solved?'Relic claimed   ·   '+(reversed(g)?'‹  Shrine to the left':'Shrine to the right  ›'):trial[0]
+    const chapter=chapters[b.id]
+    const direction=reversed(g)?'Left':'Right'
+    const brief='Road '+g.road+(reversed(g)?' ←':' →')
+    const title=chapter.number+' · '+chapter.title+'   /   '+brief+(foe?'   /   '+alive.length+' left':'')
+    let hint=foe?advice[foe.kind]:g.solved?vaults[g.trial][1]+' · Shrine to the '+direction:'Stand still by gold pears · '+direction+' to skip'
     if(foe&&fromGate(g,foe.x)<fromGate(g,p.x)-250)hint=reversed(g)?'Guard behind you  ›':'‹  Guard behind you'
-    if(puzzle&&g.time<g.missed)hint='Bells reset   ·   Start again'
-    const brief=puzzle?timer+' · '+g.notes+' / '+trial[1].length:'Road '+g.road+(reversed(g)?' ←':' →')
-    line(measure(title)>span-4?brief:title,6,gold);line(hint,19,paper)
-    if(puzzle&&!padActive&&!touch)line('Strike under a bell · Walk '+(reversed(g)?'left':'right')+' to skip',36)
+    line(measure(title)>span-4?brief:title,6,gold)
+    line(hint,19,paper)
+    if(!foe&&!g.solved&&!padActive&&!touch)line('Optional · '+vaults[g.trial][2],36)
     if(foe&&!touch&&W>=400){
       const ax=mid-40
       band(ax,6,101,27)

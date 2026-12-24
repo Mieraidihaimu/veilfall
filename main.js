@@ -27,11 +27,7 @@ function tone(f,to,len,volume,wave='sine'){
   osc.connect(gain).connect(ac.destination);osc.start();osc.stop(start+len)
 }
 function soundEffect(type){
-  if(type.startsWith('bell')){
-    const f=[330,415,494][Number(type.at(-1))]
-    tone(f,f,1.4,.17);tone(2*f,f*2,1.1,.065);return
-  }
-  if(type==='fall'||type==='miss'){tone(186,37,.86,.13,'triangle');return}
+  if(type==='fall'){tone(186,37,.86,.13,'triangle');return}
   if(type==='resonance'||type==='chime'){
     const f=type==='resonance'?196:294
     for(const ratio of [1,2.01,2.43,3.02,4.17])tone(f*ratio,f*ratio*.998,3.6/Math.sqrt(ratio),.115/ratio)
@@ -62,7 +58,7 @@ menu.forEach((b,i)=>{
 const button=(label,act,sub=false)=>'<button class="'+(sub?'sub':'action')+'" data-act="'+act+'">'+label+'</button>'
 function show(title,body,back=home){
   stopLine()
-  panel.classList.remove('sheetPanel','picker','scores','shrine','journal','belfry','watch','release','duel')
+  panel.classList.remove('sheetPanel','picker','scores','shrine','journal','headgate','epilogue','sky','lowtown','orchard','departure','duel')
   closing=back
   panel.innerHTML=(back?'<button class="close" aria-label="Close" data-act="close"><svg><use href="#close"/></svg></button>':'')+'<h2 id="heading">'+title+'</h2><div class="ornament"><i></i></div>'+body
   if(!panel.open)panel.showModal()
@@ -74,12 +70,24 @@ function show(title,body,back=home){
 panel.oncancel=e=>{e.preventDefault();closing?.()}
 let encounter=suggestedChapter(),withPath=true
 function hostLobby(){
-  show('Ally joined','<p>Two heroes stand at the gate. Your ally wears blue.</p>'+button('Choose boss','start'))
+  show('Ally joined','<p>Two heroes stand at the gate. Your ally wears blue.</p>'+button('Choose your path','start'))
+}
+function departure(next){
+  const id=suggestedChapter(),chapter=chapters[id]
+  const current=journal.pages.some(n=>n>0)&&!completeStory()
+  const story=current?'<small>'+chapter.faction+' · '+roster[id].arena+'</small><p>'+chapter.hook+'</p>':introduction()
+  show(current?chapter.number+' · '+chapter.title:'The ferry steps',story+heroPicker()+
+    '<button class="action" id="depart">'+(current?'Continue':'Begin')+' · '+chapter.title+'</button>'+
+    '<button class="sub" id="browse">Choose chapter or duel</button>',next==='host'?hostLobby:home)
+  panel.classList.add('journal','departure')
+  wireHeroes()
+  el('depart').onclick=()=>begin(next,0,id,true)
+  el('browse').onclick=()=>pickBoss(next)
 }
 function pickBoss(next){
   const cards=roster.map((boss,i)=>'<button class="boss" data-id="'+i+'"><canvas width="320" height="320" aria-hidden="true"></canvas><i>'+chapters[i].number+(hero.crowns.includes(i)?' ◆':'')+'</i><strong>'+boss.name+'</strong><span>'+boss.title+'</span></button>').join('')
   const routes='<div class="modes routes"><button>Walk the path</button><button>Boss only</button></div><small id="routeHint"></small>'
-  show('The Thirteenth Toll',heroPicker()+routes+'<div id="roster">'+cards+'</div><p id="tip" aria-live="polite"></p><small class="padHint">Up to change route · Cross to fight · Circle to return</small>',game?checkSummary:next==='host'?hostLobby:home)
+  show('The Flood Roads',heroPicker()+routes+'<div id="roster">'+cards+'</div><p id="tip" aria-live="polite"></p><small class="padHint">Up to change route · Cross to fight · Circle to return</small>',game?checkSummary:next==='host'?hostLobby:home)
   panel.classList.add('picker')
   wireHeroes()
   const routesList=panel.querySelectorAll('.routes button')
@@ -87,7 +95,7 @@ function pickBoss(next){
   function setRoute(path){
     selectedPath=path
     routesList.forEach((b,i)=>b.setAttribute('aria-pressed',path===(i===0)))
-    el('routeHint').textContent=path?'Your sister drowned thirty years ago. Today her wedding invitation arrived.':'Choose one temporary talent. No campaign bonuses or Echo strikes.'
+    el('routeHint').textContent=path?'Find Linn and the other survivors. Each road leads to a witness and a shrine.':'Choose one temporary talent. No campaign bonuses or Echo strikes.'
     updateTip()
   }
   routesList.forEach((b,i)=>b.onclick=()=>{setRoute(i===0);panel.querySelector('.picked').focus()})
@@ -95,7 +103,7 @@ function pickBoss(next){
   let highlighted=game?encounter:suggestedChapter()
   function updateTip(){
     const chapter=chapters[highlighted]
-    el('tip').innerHTML=selectedPath?'<strong>'+chapter.number+' · '+chapter.title+'</strong> '+chapter.hook+'<small>'+ (journal.pages[highlighted]===3?'Relic recovered · ':'')+relicCount()+' / '+chapters.length+' relics · '+roster[highlighted].name+' grants '+blessings[highlighted]+'</small>':roster[highlighted].tip
+    el('tip').innerHTML=selectedPath?'<strong>'+chapter.number+' · '+chapter.title+' · '+chapter.faction+'</strong> '+chapter.hook+'<small>'+ (journal.pages[highlighted]===3?'Relic recovered · ':'')+relicCount()+' / '+chapters.length+' relics · '+roster[highlighted].name+' grants '+blessings[highlighted]+'</small>':roster[highlighted].tip
   }
   setRoute(withPath)
   choices.forEach((node,i)=>{
@@ -113,7 +121,7 @@ function help(){
     '<small>'+guard.hp+' HP solo · '+guard.damage+' base damage · '+guard.wind+'s windup</small>'+
     advice[i]+'</div></div>').join('')
   const guide='<details class="guide"><summary>Field guide · '+guards.length+' enemies</summary>'+enemies+'</details>'
-  show('How to Play','<button class="action" data-act="dialogue" id="dialogue">Dialogue · '+(voicesOn?'On':'Off')+'</button>'+guide+'<p>Boss only gives you one temporary talent for the duel and its retries. The first road gives you more warning and guards deal less damage. On the path, defeat the guards and follow the arrow to each lit shrine. Nyx reverses the second road. Shrines refill supplies and save your place for retries in this run. A roll over either red edge kills you. Walking is safe.</p><p>After the guards fall, strike when the bell lights up and shows its name in brackets. Follow the clue, using Heavy only when specified. Wrong notes reset the puzzle. Walk past to skip it.</p><p>Talents, puzzle rewards and path boss blessings stay with you. Roll just before impact to charge a bonus Echo hit. The first six path relics unlock the belfry in Chronicle. Three more chapters follow. Pick a hero on the boss screen or under Character. Each hero has a story that opens after 1, 3 and 6 different path bosses.</p><table><thead><tr><th>Action</th><th>Keyboard</th><th>DualSense</th></tr></thead><tbody><tr><td>Move</td><td>A D / ← →</td><td>Stick / D-pad</td></tr><tr><td>Strike</td><td>J</td><td>R1</td></tr><tr><td>Heavy</td><td>K</td><td>R2</td></tr><tr><td>Roll</td><td>Space</td><td>Circle</td></tr><tr><td>Heal</td><td>F</td><td>Square</td></tr><tr><td>Menu</td><td>Esc</td><td>Options</td></tr></tbody></table><p>Connect a PS5 controller and press a button. Use Cross to select and Circle to go back.</p><p>You face the nearest enemy automatically. Roll as the gold line fills, then strike during recovery. Without movement input, you roll backwards.</p><p>In co-op the host chooses the route. Each knight picks their own skills. Stand beside a fallen ally for 1.5 seconds to revive them. Revives recharge in 6 seconds. An ally lost over an edge returns at the next shrine or retry.</p>'+button('Back','close'),game?pauseMenu:home)
+  show('How to Play','<button class="action" data-act="dialogue" id="dialogue">Dialogue · '+(voicesOn?'On':'Off')+'</button>'+guide+'<p>Boss only gives you one temporary talent for the duel and its retries. The first road gives you more warning and guards deal less damage. On the path, defeat the guards and follow the arrow to each lit shrine. Nyx reverses the second road. Shrines refill supplies and save your place for retries in this run. A roll over either red edge kills you. Walking is safe.</p><p>Clear the road, then stand still in the pool with golden pears. The reflection reveals a memory and a permanent bonus for both heroes. Walk past to skip it.</p><p>Talents, memories and path boss blessings stay with you. Roll just before impact to charge a bonus Echo hit. Win all nine path duels to decide the fate of Lowtown at the Headgate in Chronicle. Pick a hero on the boss screen or under Character. Each hero has a story that opens after 1, 3 and 6 different path bosses.</p><table><thead><tr><th>Action</th><th>Keyboard</th><th>DualSense</th></tr></thead><tbody><tr><td>Move</td><td>A D / ← →</td><td>Stick / D-pad</td></tr><tr><td>Strike</td><td>J</td><td>R1</td></tr><tr><td>Heavy</td><td>K</td><td>R2</td></tr><tr><td>Roll</td><td>Space</td><td>Circle</td></tr><tr><td>Heal</td><td>F</td><td>Square</td></tr><tr><td>Menu</td><td>Esc</td><td>Options</td></tr></tbody></table><p>Connect a PS5 controller and press a button. Use Cross to select and Circle to go back.</p><p>You face the nearest enemy automatically. Roll as the gold line fills, then strike during recovery. Without movement input, you roll backwards.</p><p>In co-op the host chooses the route. Each hero picks their own skills. Stand beside a fallen ally for 1.5 seconds to revive them. Revives recharge in 6 seconds. An ally lost over an edge returns at the next shrine or retry.</p>'+button('Back','close'),game?pauseMenu:home)
 }
 function home(){
   curtain=0;stopLine();disconnect();game=null;mode='';paused=ended=false;resetInput()
@@ -134,9 +142,9 @@ async function copyCode(){
   }
 }
 const commands={
-  character,dialogue,chronicle,finale,close:()=>closing?.(),host:()=>room(true),join:joinDialog,help,scoreboard,solo:()=>pickBoss('solo'),
+  character,dialogue,chronicle,finale,close:()=>closing?.(),host:()=>room(true),join:joinDialog,help,scoreboard,solo:()=>departure('solo'),
   manualHost:()=>manual(true),manualJoin,answer:()=>manual(false),finish:finishManual,copy:copyCode,
-  start:()=>pickBoss('host'),resume,home,retry:()=>begin(mode,0,encounter,game.path,game.result==='loss'),
+  start:()=>departure('host'),resume,home,retry:()=>begin(mode,0,encounter,game.path,game.result==='loss'),
   next:()=>begin(mode,0,nextChapter()),pick:()=>pickBoss(mode)
 }
 document.addEventListener('click',e=>{
@@ -319,13 +327,14 @@ function syncShrine(){
     '<button class="skill" data-skill="'+id+'">'+skillDetails(id)+(player.known.includes(id)?'<small>Learned · keep existing bonuses</small>':'')+'</button>').join('')
   const learned=player.known.filter(id=>allowedTalent(game,id,game.road-1)).length
   const hint=learned===3?'All three talents are active. Choose any to continue.':first?'Learn a permanent attack talent.':'Learn a permanent survival talent.'
-  const intro=game.path?testimony(encounter,game.road-1)+'<p>'+hint+' Health and supplies refill. Retry from here if you fall.</p>':
+  const memory=game.path&&game.solved?vaults[game.trial]:null
+  const find=memory?'<details class="memory"><summary>'+memory[1]+' · '+memory[2]+'</summary><p>'+memory[3]+'</p></details>':''
+  const intro=game.path?'<h3>'+chapters[encounter].faction+' · '+roster[encounter].arena+'</h3>'+testimony(encounter,game.road-1)+find+'<p>'+hint+' Health and supplies refill. Retry from here if you fall.</p>':
     '<p>Choose one talent for this duel and its retries. Your path build stays unchanged.</p>'
   show(!game.path?'Duel with '+roster[encounter].name:first?'Shrine of Blades':'Shrine of Ash',intro+
     '<div id="skills">'+choices+'</div>'+button('Leave run','home',true),null)
   panel.classList.add('shrine')
   if(!game.path)panel.classList.add('duel')
-  else speak('meet'+encounter+(game.road-1))
   const buttons=panel.querySelectorAll('[data-skill]')
   buttons.forEach(b=>b.onclick=()=>{
     const id=Number(b.dataset.skill)
@@ -358,25 +367,25 @@ function checkResult(){
   curtain=performance.now()+(win?1350:680)
 }
 function nextChapter(){
-  return game.path&&!everyRelic()?suggestedChapter():encounter+1
+  return game.path&&!completeStory()?suggestedChapter():encounter+1
 }
 function checkSummary(){
   const win=game.result==='win',next=roster[nextChapter()]
   const chapter=chapters[encounter]
   const relic=win&&game.path?'<h3>'+chapter.relic+' · '+relicCount()+' / '+chapters.length+'</h3><p class="blessing">Permanent blessing · '+blessings[encounter]+'</p><p>'+chapter.reveal+'</p>'+
     (newPage?'<h3>'+heroes[game.players[mode==='guest'?1:0].hero].name+' · '+oaths[game.players[mode==='guest'?1:0].hero].title+'</h3><p>'+newPage+'</p>':'')+
-    (completeStory()?button('Enter the belfry','finale'):''):''
+    (completeStory()?button('Enter the Headgate','finale'):'<small>'+chapters[nextChapter()].hook+'</small>'):''
   const checkpoint=game.road===2?'Blades':'Ash'
   const fallen=game.players[mode==='guest'?1:0].a==='fall'
   const retry=win?'Fight again':!game.path?'Retry':game.road===1?'Restart at trailhead':'Retry from '+checkpoint+' shrine'
-  const summary=!win&&fallen?'Your roll carried you over the edge.':game.road?'You fell on the path to '+roster[encounter].name+'.':roster[encounter].name+(win?' has fallen.':' endures.')
+  const summary=!win&&fallen?'Your roll carried you over the edge.':game.road?'You fell on the path to '+roster[encounter].name+'.':roster[encounter].name+(win?' yields.':' endures.')
   const actions=mode==='guest'?'<p>Waiting for the host to choose a fight…</p>':
-    (win&&next?button('Face '+next.name,'next'):'')+button(retry,'retry',!!(win&&next))+button('Choose boss','pick',true)
+    (win&&next?button(game.path?'Continue · '+chapters[nextChapter()].title:'Face '+next.name,'next'):'')+button(retry,'retry',!!(win&&next))+button('Choose boss','pick',true)
   const time=(game.path?'Path · ':'Boss only · ')+fightTime(game.time)+(personalBest?' · <strong class="best">New best!</strong>':'')
   const tips=[game.road?'Watch the gold line. Roll just before it fills.':roster[encounter].tip,
     'Roll through, then punish.', 'Keep enough stamina for a roll.', 'Drink during recovery. A hit interrupts healing.']
   const tip=win||fallen?'':'<p class="blessing">'+tips[hintIndex++%tips.length]+'</p>'
-  show(win?'Veil broken':'You fell','<p>'+summary+'<br>'+time+'</p>'+tip+relic+actions+
+  show(win&&game.path?chapter.title:win?'Victory':'You fell','<p>'+summary+'<br>'+time+'</p>'+tip+relic+actions+
     button('Scoreboard','scoreboard',true)+button('Main menu','home',true),null)
   if(!win){
     // Only arm Retry after the result has actually been on screen for half a second.
@@ -389,7 +398,6 @@ function checkSummary(){
       controls[0].focus({preventScroll:true})
     },500)
   }
-  if(win&&game.path)speak('clue'+encounter)
 }
 let last=performance.now(),acc=0
 function advance(now){
