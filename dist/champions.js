@@ -8,7 +8,7 @@ const bossCloth=[
   ['#05211f','#2f9c8d','#0b2d33'],['#26140a','#8a4a1f','#1a0f0a'],['#1c1030','#f0d8ee','#4a2a63']
 ]
 const guardCloth={10:['#0b1a24','#2f6f86','#112833'],11:['#1a1420','#7d6a94','#241b2e']}
-function heroFace(id,ally=false){return id?22+id:ally?7:0}
+function heroFace(id,ally=false){return id?(ally?26:22)+id:ally?7:0}
 function bossFace(id){return id<6?id+1:10+id}
 function guardFace(kind){return kind<8?kind+8:kind+11}
 function heroHead(id,cloth,lit){
@@ -163,27 +163,4 @@ function wisp(b,t,q){
   path([-r*.9,-r,0,-r-19,r*.9,-r],'#81533c',black,2);oval(0,-r-25,7,7,null,brass)
   for(const x of [-6,7])oval(x,-2,3,5,black)
   path([-6,10,1,7,8,10],null,black,2.4)
-}
-// Portraits past the painted atlas are close-ups of the combat figures.
-const plates=new Map()
-function plate(n){
-  if(plates.has(n))return plates.get(n)
-  const layer=surface(),image=layer.canvas,size=96,held=c
-  image.width=image.height=size
-  c=layer
-  const hue=['#112d48','#573731','#2c1d41','#25283d','#573731','#112d48','#2c1d41','#6f3b49','#312128','#2c1d41','#13342f'][n-16]
-  c.fillStyle=gradient(0,0,size,size,'#070911',hue,'#101321');c.fillRect(0,0,size,size)
-  const still={x:0,dir:1,hp:1,t:0,a:'',move:0,step:0,flash:0,phase:1,hero:0}
-  const boss=n<19,kind=n-11,person=!boss&&n>22,height=boss?[1.72,1.95,1.8][n-16]:person?1.12:.92
-  const beast=n===19||n===20
-  // Focal point above the ground, and the world width that fits the frame.
-  const [fx,fy,span]=beast?(n===19?[14,118,120]:[0,96,112]):[7*height,(boss?121:113)*height,(boss?96:66)*height]
-  c.translate(size/2,size/2);c.scale(size/span,size/span);c.translate(-fx,fy-615)
-  if(boss)knight({...still,id:n-10},-1,0)
-  else if(person)knight({...still,hero:n-22},0,0)
-  else if(n===19||n===20){c.translate(0,615);(n===19?gargoyle:wisp)(still,0,0)}
-  else knight({...still,kind},-2,0,guards[kind])
-  inkLayer(layer);c=held
-  plates.set(n,image)
-  return image
 }

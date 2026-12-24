@@ -648,25 +648,22 @@ function drawHazards(g,t){
     }
   }
 }
-const faces=new Image()
-faces.src='faces.jpg'
+const faces=new Image(),faces2=new Image()
+faces.src='faces.jpg';faces2.src='faces2.jpg'
+// Portraits 0-15 are on the first sheet and 16-31 on the second.
+function drawFace(ctx,n,x,y,size){
+  const sheet=n>15?faces2:faces,s=sheet.naturalWidth/4,cell=n%16
+  if(s)ctx.drawImage(sheet,cell%4*s+2,Math.floor(cell/4)*s+2,s-4,s-4,x,y,size,size)
+  return !!s
+}
 function portraitFor(canvas,id){
-  const draw=()=>{
-    const n=bossFace(id)
-    if(n>15){const d=canvas.getContext('2d');d.imageSmoothingEnabled=false;d.drawImage(plate(n),0,0,canvas.width,canvas.height);return}
-    const s=faces.naturalWidth/4
-    canvas.getContext('2d').drawImage(faces,n%4*s+2,Math.floor(n/4)*s+2,s-4,s-4,0,0,canvas.width,canvas.height)
-  }
-  if(faces.naturalWidth)draw()
-  else faces.addEventListener('load',draw,{once:true})
+  const n=bossFace(id),draw=()=>drawFace(canvas.getContext('2d'),n,0,0,canvas.width)
+  if(!draw())(n>15?faces2:faces).addEventListener('load',draw,{once:true})
 }
 function medallion(n,x,y,r){
-  const s=faces.naturalWidth/4,close=n>15?plate(n):null
   oval(x,y,r+3, r+3,'#0b1014',brass)
-  if(!s&&!close)return
   c.save();c.beginPath();c.arc(x,y,r,0,PI*2);c.clip()
-  if(close)c.drawImage(close,x-r,y-r,r*2,r*2)
-  else c.drawImage(faces,n%4*s+2,Math.floor(n/4)*s+2,s-4,s-4,x-r,y-r,r*2,r*2)
+  drawFace(c,n,x-r,y-r,r*2)
   c.restore()
   oval(x,y,r,r,null,'#f4d497')
 }

@@ -17,7 +17,7 @@ async function verify(browser){
     Object.defineProperty(navigator,'getGamepads',{value:()=>[window.testPad]})
   })
   await page.goto(process.argv[2]||pathToFileURL(join(__dirname,'dist/Veilfall.html')).href)
-  await page.evaluate(()=>Promise.all([...arenas,faces].map(i=>i.decode())))
+  await page.evaluate(()=>Promise.all([...arenas,faces,faces2].map(i=>i.decode())))
   await page.click('[data-act=solo]')
   await page.click('.routes button:nth-child(2)')
   await page.click('.boss[data-id="0"]')

@@ -60,8 +60,9 @@ function stats(p){
   ].map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl>'
 }
 function faceIcon(index){
-  if(index>15)return '<i class="avatar" style="background:url('+plate(index).toDataURL()+') 0 0/100% 100%;image-rendering:pixelated"></i>'
-  return '<i class="avatar" style="background-position:'+index%4*100/3+'% '+Math.floor(index/4)*100/3+'%"></i>'
+  const second=index>15
+  if(second)index-=16
+  return '<i class="avatar'+(second?' second':'')+'" style="background-position:'+index%4*100/3+'% '+Math.floor(index/4)*100/3+'%"></i>'
 }
 function spoils(p){
   return '<section class="spoils">'+roster.map((boss,i)=>'<div class="'+(p.crowns.includes(i)?'won':'')+'">'+faceIcon(bossFace(i))+
