@@ -787,6 +787,13 @@ function meter(x,y,w,h,value,base,shine){
   c.fillStyle=base;c.fillRect(x,y,n,h)
   c.fillStyle=shine;c.fillRect(x,y,n,1)
 }
+function fitLabel(value,maxWidth){
+  const label=lettering(value)
+  if(measure(label)<=maxWidth)return label
+  let cut=label
+  while(cut.length>1&&measure(cut+'…')>maxWidth)cut=cut.slice(0,-1)
+  return cut+'…'
+}
 function drawStatus(g,me,touch,floor){
   const p=g.players[me],b=g.boss,portrait=W<H
   const alive=g.enemies.filter(enemy=>enemy.hp)
@@ -796,17 +803,25 @@ function drawStatus(g,me,touch,floor){
     c.fillStyle='#08090cf2';c.fillRect(x,y,w,h)
     c.fillStyle='#7a6240';c.fillRect(x+2,y+h-1,w-4,1)
   }
+  const nameX=38,gap=5
+  const hpWidth=measure('100 HP')
+  const echoWidth=measure('◆')
+  const longest=Math.max(measure('Fallen'),...heroes.map(hero=>measure(hero.tag)))
+  const hpRight=nameX+longest+gap+echoWidth+gap+hpWidth
+  const cardRight=hpRight+5
+  const echoLeft=hpRight-hpWidth-gap-echoWidth
+  const nameMax=echoLeft-gap-nameX
   g.players.forEach((q,i)=>{
     const top=6+i*33
-    band(6,top,140,31)
+    band(6,top,cardRight-6,31)
     medallion(heroFace(q.hero||0,!!i),21,top+15,11)
     const label=q.a==='fall'?'Fallen':g.players.length===1?heroes[q.hero||0].tag:i===me?'You':'Ally'
-    textAt(label,38,top+10,7,ivory,'left')
-    textAt(q.hp+' HP',141,top+10,7,paper,'right')
-    meter(38,top+13,103,4,q.hp/100,'#6e2422','#8e3430')
-    meter(38,top+21,55,3,q.st/100,'#364438','#6a7864')
-    textAt(q.a==='heal'&&q.t<.76?'Flask':'Flask ×'+q.flasks,142,top+27,7,gold,'right')
-    if(q.echo)textAt('◆',98,top+10,7,gold)
+    textAt(fitLabel(label,nameMax),nameX,top+10,7,ivory,'left')
+    textAt(q.hp+' HP',hpRight,top+10,7,paper,'right')
+    meter(nameX,top+13,hpRight-nameX,4,q.hp/100,'#6e2422','#8e3430')
+    meter(nameX,top+21,55,3,q.st/100,'#364438','#6a7864')
+    textAt(q.a==='heal'&&q.t<.76?'Flask':'Flask ×'+q.flasks,cardRight-4,top+27,7,gold,'right')
+    if(q.echo)textAt('◆',echoLeft+echoWidth/2,top+10,7,gold)
   })
   const nearEdge=p.hp&&Math.min(p.x,g.end-p.x)<225
   const mid=Math.round(W/2)
