@@ -1,13 +1,13 @@
 // Heads and weapons for the playable heroes, the last three bosses and the
 // armoured guards. All shapes are posed by knight() in draw.js.
 const heroCloth=[
-  ['#28070c','#ad1c24','#410812'],['#2b160c','#a8622b','#3b1d10'],['#17202b','#c8a23f','#2b2f3a'],
-  ['#160d24','#6f46a0','#23133a'],['#0e2417','#4f8a42','#17301f']
+  ['#1c0c0e','#6e2428','#2a1014'],['#22160e','#6e4a28','#2a1a10'],['#161a20','#8a7848','#242830'],
+  ['#16121c','#4a3c58','#1c1824'],['#121814','#3c5840','#161c18']
 ]
 const bossCloth=[
-  ['#05211f','#2f9c8d','#0b2d33'],['#26140a','#8a4a1f','#1a0f0a'],['#1c1030','#f0d8ee','#4a2a63']
+  ['#101816','#3a6860','#121c1c'],['#1c140c','#6a4020','#140e0a'],['#18141c','#b8a8b0','#2c2434']
 ]
-const guardCloth={10:['#0b1a24','#2f6f86','#112833'],11:['#1a1420','#7d6a94','#241b2e']}
+const guardCloth={10:['#10161a','#3a5864','#141c22'],11:['#16141a','#5a5060','#1c1822']}
 function heroFace(id,ally=false){return id?(ally?26:22)+id:ally?7:0}
 function bossFace(id){return id<6?id+1:10+id}
 function guardFace(kind){return kind<8?kind+8:kind+11}
@@ -31,7 +31,7 @@ function heroHead(id,cloth,lit){
     path([-19,25,-20,-8,-6,-23,12,-19,20,-3,13,6,-2,2,-7,26],gradient(-18,0,18,0,...cloth),black,2)
     path([-3,-9,11,-11,15,0,10,11,1,9],gradient(0,0,14,0,'#a9775f','#e8bf9f'),black,1.2)
     path([-6,-11,-10,18,-1,24,-1,-7],'#2c1d41',black)
-    for(let i=0;i<5;i++){const x=-15+i*7,y=-14-7*sin(i*.8);path([x-4,y+4,x-2,y-10,x+5,y+3],'#53a975',black)}
+    for(let i=0;i<5;i++){const x=-15+i*7,y=-14-7*sin(i*.8);path([x-4,y+4,x-2,y-10,x+5,y+3],'#4c5c4a',black)}
     path([7,-3,13,-3],null,lit,2.4)
   }else{
     // Peaked travelling hood and a scarf across the mouth.
@@ -52,19 +52,19 @@ function heroWeapon(id,lit){
     for(let i=-2;i<=2;i++)path([60,i*3,70,i*9-2,87,i*9,97,i*3],metal(78,18),black,1.6)
     oval(79,0,11,9,brass,black);path([90,-4,107,0,90,4],metal(97,6),black)
   }else if(id===3){
-    path([72,0,80,-14,95,-17,104,-7,98,2,92,-6,84,-5,82,3],'#34775a',black,1.6)
-    for(let i=0;i<4;i++)path([i*17,-2,i*17+5,-9,i*17+8,-2],'#53a975',black)
-    glow(93,-3,22,lit+'bb');oval(93,-3,5,5,'#fffbee')
+    path([72,0,80,-14,95,-17,104,-7,98,2,92,-6,84,-5,82,3],'#364438',black,1.6)
+    for(let i=0;i<4;i++)path([i*17,-2,i*17+5,-9,i*17+8,-2],'#4c5c4a',black)
+    glow(93,-3,22,lit+'bb');oval(93,-3,5,5,'#d4c09a')
   }else{
     path([78,-2,96,-2,96,2,78,2],'#81533c',black)
     path([90,-8,124,0,90,8,96,0],metal(105,10),black,1.6)
-    path([82,-3,74,-15,86,-6],'#b42d32',black);path([82,3,74,17,88,6],'#b42d32',black)
+    path([82,-3,74,-15,86,-6],'#6e2422',black);path([82,3,74,17,88,6],'#6e2422',black)
   }
 }
 function lateHead(id,lit){
   if(id===6){
     // Wimple, coral crown and beads of water.
-    path([-24,30,-22,-8,-9,-25,10,-23,20,-4,17,22,6,29,4,8,-6,10,-9,31],gradient(-22,0,20,0,'#a1eff5','#ebffff','#4595b6','#13342f'),black,2)
+    path([-24,30,-22,-8,-9,-25,10,-23,20,-4,17,22,6,29,4,8,-6,10,-9,31],gradient(-22,0,20,0,'#6a8080','#a0b0b0','#3e5c6a','#161c1c'),black,2)
     path([-5,-10,13,-12,16,3,8,14,-2,9],'#a4b5c1',black,1.4)
     for(let i=-2;i<=2;i++){
       const x=i*8+1,h=-24+Math.abs(i)*4
@@ -91,7 +91,7 @@ function lateHead(id,lit){
 }
 function lateWeapon(id,lit){
   if(id===6){
-    path([-34,-3,84,-3,84,3,-34,3],gradient(0,-3,0,3,'#a1eff5','#215346'),black)
+    path([-34,-3,84,-3,84,3,-34,3],gradient(0,-3,0,3,'#8aa0a0','#243838'),black)
     path([82,-3,100,-14,119,-6,118,12,102,17,94,8,103,8,110,3,107,-4,99,-5,88,4],'#c57b72',black,2)
     oval(101,2,5,5,'#ebffff');glow(101,2,24,lit+'aa')
   }else if(id===7){
@@ -101,7 +101,7 @@ function lateWeapon(id,lit){
     for(let i=0;i<5;i++)oval(-46-i*9,i*3,6,4,null,'#dca557')
   }else{
     path([-17,-3,15,-3,15,3,-17,3],brass,black)
-    path([12,-10,88,-8,112,0,88,8,12,10],gradient(0,-9,0,9,'#fffbee','#be92d5','#4b3061'),black,1.8)
+    path([12,-10,88,-8,112,0,88,8,12,10],gradient(0,-9,0,9,'#d4c09a','#7a7080','#2c2630'),black,1.8)
     path([18,0,102,0],null,lit,3)
     path([13,-3,3,-23,18,-14,23,0,18,14,3,23],brass,black)
   }
@@ -123,9 +123,9 @@ function guardWeapon(kind,charge){
     path([112,-7,146,0,112,7],metal(128,8),black);path([106,3,99,23,117,17,116,3],metal(108,12),black)
   }else{
     c.rotate(-.05)
-    path([8,-46,22,-30,28,0,22,30,8,46],null,'#dca557',5)
-    path([8,-46,8-charge*24,0,8,46],null,'#e3edf1',1.6)
-    path([-20*charge,0,48,0],null,'#fff1c2',2.4);path([44,-5,56,0,44,5],metal(50,6),black)
+    path([8,-46,22,-30,28,0,22,30,8,46],null,'#9a7e52',5)
+    path([8,-46,8-charge*24,0,8,46],null,'#c8ced2',1.6)
+    path([-20*charge,0,48,0],null,'#d4c09a',2.4);path([44,-5,56,0,44,5],metal(50,6),black)
   }
 }
 function gargoyle(b,t,q){
@@ -134,7 +134,7 @@ function gargoyle(b,t,q){
   for(const side of [-1,1]){
     c.save();c.translate(-6,-84);c.scale(side,1);c.rotate(-.35*q+.06*sin(t*3))
     path([0,0,42,-58,96,-70,78,-34,86,-10,58,-18,47,10,28,-6],stone,black,2)
-    path([0,0,42,-58,96,-70],null,'#b4cce0',2);path([42,-58,58,-18],null,black,2)
+    path([0,0,42,-58,96,-70],null,'#8a9098',2);path([42,-58,58,-18],null,black,2)
     c.restore()
   }
   for(const x of [-20,18]){
@@ -145,20 +145,20 @@ function gargoyle(b,t,q){
   for(let i=0;i<3;i++)path([-20,-86+i*13,3,-80+i*13,26,-88+i*13],null,black,2)
   path([32,-88,54,-68+q*22,46,-46+q*28,30,-62],stone,black,2)
   path([-3,-106,4,-134,28,-132,44,-114,36,-98,14,-94],stone,black,2)
-  path([6,-130,-8,-154,17,-137],'#b4cce0',black);path([24,-132,29,-158,35,-129],'#b4cce0',black)
-  path([26,-104,44,-108,38,-99],black);oval(28,-118,4,4,'#ff9f71');glow(28,-118,18,'#ff6946aa')
+    path([6,-130,-8,-154,17,-137],'#8a9098',black);path([24,-132,29,-158,35,-129],'#8a9098',black)
+  path([26,-104,44,-108,38,-99],black);oval(28,-118,4,4,'#a07068');glow(28,-118,18,'#6e3430aa')
 }
 function wisp(b,t,q){
   const r=22+q*16,bob=sin(t*4)*8
   c.translate(0,-88+bob)
-  glow(0,0,64+q*80,'#f8d383cc')
+  glow(0,0,64+q*80,'#8a7450cc')
   for(let i=0;i<7;i++){
     const x=(i-3)*8
     path([x-5,18,x+sin(t*5+i)*9,54+12*sin(i*2),x+5,18],'#dca557','#573731')
   }
-  path([-r,r,-r*.8,-r,r*.8,-r,r,r],q>.7?'#ff9f71':'#573731',brass,3)
-  path([-r*.55,r*.72,-r*.45,-r*.66,r*.45,-r*.66,r*.55,r*.72],'#fff1c2')
-  path([-r*.9,-r,0,-r-19,r*.9,-r],'#81533c',black,2);oval(0,-r-25,7,7,null,brass)
+  path([-r,r,-r*.8,-r,r*.8,-r,r,r],q>.7?'#a07068':'#3a2e22',brass,3)
+  path([-r*.55,r*.72,-r*.45,-r*.66,r*.45,-r*.66,r*.55,r*.72],'#c8b48a')
+  path([-r*.9,-r,0,-r-19,r*.9,-r],'#5a4630',black,2);oval(0,-r-25,7,7,null,brass)
   for(const x of [-6,7])oval(x,-2,3,5,black)
-  path([-6,10,1,7,8,10],null,black,2.4)
+  path([-8,8,8,8],null,black,2.2)
 }
