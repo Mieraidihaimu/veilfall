@@ -117,10 +117,10 @@ function drawCreature(b,t){
   c.save();c.translate(snap(b.x),615);c.scale(b.dir,1)
   oval(0,0,dragon?142:67,8,'#080515aa')
   if(casting&&age<.42){
-    const marks=hex?b.marks.map(x=>(x-b.x)*b.dir):[0]
-    const color=['','','#44ffdf','#a550ff','#ff5515','#ffc342','#ec6031','#beda40'][b.kind]
+    const marks=hex||b.a==='drop'?b.marks.map(x=>(x-b.x)*b.dir):[0]
+    const color=['','','#44ffdf','#a550ff','#ff5515','#ffc342','#ec6031','#beda40','#94aaca','#f8d383'][b.kind]
     for(const x of marks){
-      const left=hex?x-spec.reach:dragon?0:-28,right=x+spec.reach
+      const left=hex||b.kind>7?x-spec.reach:dragon?0:-28,right=x+spec.reach
       if(age<0){
         c.fillStyle=gradient(0,-118,0,0,color+'00',color+'de')
         c.fillRect(left,-118,right-left,122)
@@ -140,6 +140,8 @@ function drawCreature(b,t){
   else if(b.kind===5)griffin(b,t,charge)
   else if(b.kind===6)minotaur(b,t,charge)
   else if(b.kind===7)basilisk(b,t,charge)
+  else if(b.kind===8)gargoyle(b,t,charge)
+  else if(b.kind===9)wisp(b,t,charge)
   else apparition(b,t,charge)
   if(b.flash>0)glow(0,-96,110,'#fff4dccc')
   c.restore()
