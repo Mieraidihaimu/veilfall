@@ -1,52 +1,58 @@
-# Veilfall · The Thirteenth Toll
+# Veilfall · The Flood Roads
 
 [Play Veilfall](https://mieraidihaimu.github.io/veilfall/)
 
-Lowtown drowned thirty years ago. This morning a wet invitation arrived for your sister’s wedding. She was in the church when the water came in.
+Thirty years ago the Crown drowned Lowtown to save the capital. Tonight a message arrives on the back of a wedding seating plan.
 
-Choose **Play Solo → Walk the path** or host a co-op room. Nine two-phase bosses guard the road to your sister’s wedding. Recover the first six story relics to enter the belfry and choose an ending. Three more chapters follow, and all nine relics plus one hero’s complete story open a third ending. You can revisit the belfry from **Chronicle**, which also keeps the testimony of Mara the ferrywoman, Cal the bellfounder and Linn the bride.
+> The third stair is under. There are twenty-three of us. Bring the old map.
+
+Choose **Play Solo**, pick a hero and press **Begin** to take the first road. **Continue** resumes the first unfinished chapter. **Choose chapter or duel** gives direct access to every encounter. For co-op, choose **Host Game** or **Join Game**.
+
+Each path victory adds evidence to **Chronicle**. Complete all nine to operate the Headgate. Preview each route and its cost before committing. Revisit the gate through Chronicle to see the other outcomes. Earlier saves retain their victories, hero progress and earned bonuses. The new ending is saved separately.
+
+[Read the background story and campaign outline (spoilers)](NARRATIVE.md)
 
 ## Heroes
 
 Pick a hero on the boss screen or under **Character**. Talents, relics and blessings are shared by all five. In co-op each player brings their own, and the guest picks before the first fight.
 
-| Hero | Weapon | Differences from the Bell Knight |
+| Hero | Weapon | Differences from the Knight |
 | --- | --- | --- |
-| Bell Knight | Longsword | The base numbers used throughout this page |
-| Barbarian | Great axe | Heavy ×1.28, strike ×1.05, heavy cost +5, slower. Damage ×1.3 below 40 HP |
-| Mace-bearer | Flanged mace | 15% of base less damage taken, heavy ×1.1, strike ×0.95, roll cost +5, slower. Boss poise breaks 60% faster |
-| Witch | Thorn staff | +62 reach, heavy ×1.05, strike ×0.9, 15% of base more damage taken. Each enemy hit restores 7 stamina |
+| Knight | Longsword | The base numbers used throughout this page |
+| Highlander | Great axe | Heavy ×1.28, strike ×1.05, heavy cost +5, slower. Damage ×1.3 below 40 HP |
+| Gaoler | Flanged mace | 15% of base less damage taken, heavy ×1.1, strike ×0.95, roll cost +5, slower. Boss poise breaks 60% faster |
+| Hedge Witch | Thorn staff | +62 reach, heavy ×1.05, strike ×0.9, 15% of base more damage taken. Each enemy hit restores 7 stamina |
 | Ranger | Ash spear | Roll cost −6, faster, +26 reach, strike ×0.92, heavy ×0.86. Echo window 0.24 seconds |
 
-Each hero has a three-page story. Pages open after 1, 3 and 6 different path bosses fall to that hero. Saves from before this update credit their victories to the Bell Knight.
+Each hero has a three-page story. Pages open after 1, 3 and 6 different path bosses fall to that hero. Saves from before hero selection credit their victories to the Knight.
 
 ## Walk the path
 
-Move left and right with **A / D**, arrow keys, a controller or the touch stick. **J** strikes, **K** performs a heavy attack, **Space** rolls and **F** drinks a flask. The knight faces nearby enemies automatically. Move while rolling to pick a direction. A stationary roll dodges backwards. **Rolling past a red edge kills you**, even during the invulnerable part of a roll. Walking and knockback stop at the boundary.
+Move left and right with **A / D**, arrow keys, a controller or the touch stick. **J** strikes, **K** performs a heavy attack, **Space** rolls and **F** drinks a flask. The hero faces nearby enemies automatically. Move while rolling to pick a direction. A stationary roll dodges backwards. **Rolling past a red edge kills you**, even during the invulnerable part of a roll. Walking and knockback stop at the boundary.
 
 Hollows on the first road hit for 8 HP and the Warden hits for 15. Watch the pale line fill across the red warning zone. A flask takes 0.76 seconds to drink. If a hit interrupts the drink, you keep the flask. After a loss, the retry button arms half a second after “You fell” appears. Release a held roll key and press again to retry.
 
-Each chapter has two roads, two shrines and a duel. Clear each patrol, then follow the arrow to the glowing shrine. Retry after death to start the current road again, or retry the duel directly from the Shrine of Ash. You return with full health, stamina and flasks. The timer includes failed attempts. Leaving the run ends the checkpoint. Talents, bell rewards, boss blessings and story progress stay in your browser. Old four-chapter saves get credit for completed chapters.
+Each chapter has two roads, two shrines and a duel. Clear each patrol, then follow the arrow to the glowing shrine. Retry after death to start the current road again, or retry the duel directly from the Shrine of Ash. You return with full health, stamina and flasks. The timer includes failed attempts. Leaving the run ends the checkpoint. Talents, road memories, boss blessings and story progress stay in your browser. Old four-chapter saves get credit for completed chapters.
 
 | Chapter | Arena and tactic | Permanent path blessing |
 | --- | --- | --- |
 | I · The Last Crossing | The Shattered Span. Stagger Wardens with heavy blows and dodge through griffin dives. | Veyr grants +5 strike damage. |
-| II · The Missing Verse | The Frozen Choir. Leave the frost marks and watch for Iskra’s blink. | Iskra grants +6 stamina per second. |
-| III · A Heart of Brass | The Ember Vault. Escape the vents, slip past dragon breath and roll through Torven’s waves. | Torven grants +18 heavy damage. |
-| IV · Something Borrowed | The Violet Hour. The second road leads left. Interrupt ghosts and watch for Nyx’s second cut. | Nyx reduces damage by 10% of base. |
-| V · The Witness Tree | Orchard of Vows. Avoid the basilisk’s draining gaze and keep moving to escape the roots. | Alder grants one more flask. |
+| II · The Breath in the Ice | The Frozen Choir. Leave the frost marks and watch for Iskra’s blink. | Iskra grants +6 stamina per second. |
+| III · The Spare Gate | The Ember Vault. Escape the vents, slip past dragon breath and roll through Torven’s waves. | Torven grants +18 heavy damage. |
+| IV · The Road Under Glass | The Violet Hour. The second road leads left. Interrupt ghosts and watch for Nyx’s second cut. | Nyx reduces damage by 10% of base. |
+| V · The Witness Tree | The Witness Tree. Avoid the basilisk’s draining gaze and keep moving to escape the roots. | Alder grants one more flask. |
 | VI · A Day Without End | Crown of Dawn. Dodge the chain of eruptions. Stand inside Solenne’s halo, then dodge her second-phase fire. | Solenne grants +12 strike, +24 heavy and +30 Echo damage. |
-| VII · The Guest List | The Sunken Cloister. Roll into the tide on your side as it closes from both edges. | Maelis adds 10 HP to each flask. |
+| VII · The Living Roll | The Sunken Cloister. Roll into the tide on your side as it closes from both edges. | Maelis adds 10 HP to each flask. |
 | VIII · What the Anchor Holds | The Chain Foundry. Roll as the anchor lands or it drags you in. | Grusk reduces damage by 8% of base. |
-| IX · The Fourteenth Toll | The Fourteenth Hour. Hold your blade during a riposte, then punish the counter. | Evren grants +10 strike and +20 heavy damage. |
+| IX · The Crown’s Measure | The Headgate. Hold your blade during a riposte, then punish the counter. | Evren grants +10 strike and +20 heavy damage. |
 
 An **Echo** charges when you dodge a hit in the first 0.15 seconds of a roll. Your next hit gets 30 bonus damage before upgrades. One charge carries across shrines. Each distinct blessing applies once and works on later runs through any chapter.
 
-**Boss only** lets each knight pick one of the six talents for the duel. Retry keeps your choice and resets the clock. Choose a boss again to change talents. Your campaign build stays separate, and Echo is only available on the path. Try Ironhide to give yourself more room to learn Veyr’s attacks.
+**Boss only** lets each hero pick one of the six talents for the duel. Retry keeps your choice and resets the clock. Choose a boss again to change talents. Your campaign build stays separate, and Echo is only available on the path. Try Ironhide to give yourself more room to learn Veyr’s attacks.
 
-## Optional bell puzzles
+## Road memories
 
-After the last guard falls, approach Sun, Moon or Star. Look for the glow, arrow and brackets around its name, then strike to play a note. Each player sees their own range indicator. Use a heavy attack only where the clue calls for one. The green bell marks the last correct note. A wrong note resets the sequence. The Violet Hour’s countdown starts on the first correct note. Walk on to the shrine to skip a puzzle. Both knights share the reward.
+After the last guard falls, find the pool with golden pears. Stand still there until the bar fills, or walk on to skip it. Either player can recover the memory for both heroes. Open it at the shrine or under **Character**. A missed memory is available on a return trip.
 
 | Chapter | First road | Second road |
 | --- | --- | --- |
@@ -60,11 +66,11 @@ After the last guard falls, approach Sun, Moon or Star. Look for the glow, arrow
 | VIII | Heavy cost −4 | Stamina recovery +3/s |
 | IX | Echo damage +20 | Heal 2 HP per enemy hit |
 
-**Character** shows your knight’s attributes, talents, blessings and hidden relics. Select a talent for its effects or a recovered relic to hear its story. The pause menu shows your current build.
+**Character** shows your hero’s attributes, talents, blessings and road memories. Select a talent for its effects or a recovered memory to read its story. The pause menu shows your current build.
 
 ## Shrine talents
 
-Each knight chooses one skill at each shrine. Both knights recover health, stamina and flasks when the party moves on. Each talent and hidden relic stays with that knight across chapters, retries and browser reloads. Distinct effects add together, including trade-offs. Choosing a learned talent keeps the same build. The numbers below describe a first purchase from base stats. The hosted and standalone copies have separate saves.
+Each hero chooses one skill at each shrine. Both heroes recover health, stamina and flasks when the party moves on. Each talent and road memory stays with that hero across chapters, retries and browser reloads. Distinct effects add together, including trade-offs. Choosing a learned talent keeps the same build. The numbers below describe a first purchase from base stats. The hosted and standalone copies have separate saves.
 
 | Shrine | Skill | Benefit | Trade-off |
 | --- | --- | --- | --- |
@@ -77,7 +83,7 @@ Each knight chooses one skill at each shrine. Both knights recover health, stami
 
 ## Play together
 
-One player chooses Host Game. The other chooses Join Game and types the six-character code. Both players need the updated build. Once connected, the host chooses a route and a boss for both players. Either knight can reach the shrine once the guards fall. Play resumes after both players choose. Keep the host tab active. A and D move, J strikes, K performs a heavy attack, Space rolls and F consumes a flask. Leave stamina for a roll as the gold line fills. Stand near a fallen ally without attacking for 1.5 seconds to revive them. Knights lost over an edge return at the next shrine or retry. The team can revive again after six seconds. Escape pauses solo play only.
+One player chooses Host Game. The other chooses Join Game and types the six-character code. Both players need the updated build. Once connected, the host chooses a route and a boss for both players. Either hero can reach the shrine once the guards fall. Play resumes after both players choose. Keep the host tab active. A and D move, J strikes, K performs a heavy attack, Space rolls and F consumes a flask. Leave stamina for a roll as the gold line fills. Stand near a fallen ally without attacking for 1.5 seconds to revive them. Heroes lost over an edge return at the next shrine or retry. The team can revive again after six seconds. Escape pauses solo play only.
 
 PeerJS Cloud handles room discovery and signaling. The manual connection option exchanges WebRTC offers and answers by copy and paste. Both modes use Google and Cloudflare STUN for address discovery. Only connect with trusted players, as connection details can reveal network addresses. Gameplay runs on a direct WebRTC data channel. No relay is configured, so restrictive NAT or firewall settings may prevent a connection. The host simulates combat at 60 Hz and sends snapshots to the guest. A disconnect ends the session.
 
@@ -89,7 +95,7 @@ Records are saved in the current browser. The hosted and standalone editions kee
 
 ## Voices and battle music
 
-The game includes 51 synthetic voice clips rendered offline with Kokoro using ten voices. Listen to the introduction from Chronicle, open follow-up questions at shrines and discover voiced memories at the bells. Bosses speak at half health. Dialogue lowers the score automatically. Toggle speech independently under **How to Play → Dialogue**. All lines have accompanying text. Chapters VII to IX and the third ending are text only. The game makes no calls to a voice service. See [the voice rendering script](music/voices.mjs) for casting and processing.
+The story is told through shrine conversations, optional questions, road memories and the Chronicle. Veyr, Iskra, Nyx and Alder retain their recorded phase changes. Toggle these clips under **How to Play → Dialogue**.
 
 Two original orchestral themes play during combat and build in the second phase. The music note button toggles the score while keeping combat sounds audible. See the [score notes](music/README.md) for the composition and rendering tools.
 

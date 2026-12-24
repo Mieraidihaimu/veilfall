@@ -17,8 +17,15 @@ async function verify(browser){
     Object.defineProperty(navigator,'getGamepads',{value:()=>[window.testPad]})
   })
   await page.goto(process.argv[2]||pathToFileURL(join(__dirname,'dist/Veilfall.html')).href)
-  await page.evaluate(()=>Promise.all([...arenas,faces,faces2].map(i=>i.decode())))
+  await page.evaluate(()=>Promise.all([...arenas,faces,faces2,lowtownFaces].map(i=>i.decode())))
+  await shot('title')
   await page.click('[data-act=solo]')
+  await shot('departure')
+  await page.setViewportSize({width:390,height:844})
+  await shot('departure-phone')
+  await page.setViewportSize({width:1280,height:720})
+  await page.click('#browse')
+  await shot('picker')
   await page.click('.routes button:nth-child(2)')
   await page.click('.boss[data-id="0"]')
   assert.equal(await page.locator('[data-skill]').count(),6)
@@ -82,12 +89,10 @@ async function verify(browser){
       game.solved=false
       paused=true
       game.enemies.forEach(b=>b.hp=0)
-      game.players[0].x=bellX(game,2)+136
-      game.notes=2
+      game.players[0].x=poolX(game,game.fruit)+90
     })
     await page.waitForTimeout(90)
-    await shot('star-'+width)
-    await page.keyboard.press('j')
+    await shot('pool-'+width)
     await page.evaluate(()=>{paused=false})
     await page.waitForFunction(()=>game.solved)
     await page.evaluate(()=>{game.players[0].x=game.end-100})
@@ -111,8 +116,51 @@ async function verify(browser){
     },id)
     await shot('boss-'+id)
   }
+  // Exercise the normal campaign, speeding through combat already covered by test.mjs.
+  await page.evaluate(()=>home())
+  await page.click('[data-act=solo]')
+  await page.click('[data-hero="3"]')
+  await page.click('#depart')
+  for(let id=0;id<9;id++){
+    assert.equal(await page.evaluate(()=>game.boss.id),id)
+    for(const road of [1,2]){
+      await page.evaluate(()=>{
+        game.enemies.forEach(b=>b.hp=0)
+        game.players[0].x=fromGate(game,game.end-100)
+      })
+      await page.waitForSelector('.shrine .witness')
+      await page.click('.witness summary')
+      assert.equal(await page.locator('.witness p').first().textContent(),
+        await page.evaluate(()=> '“'+chapters[encounter].scenes[game.road-1][1]+'”'))
+      await page.click('[data-skill="'+(road===1?1:4)+'"]')
+    }
+    await page.evaluate(()=>{game.boss.hp=0})
+    await page.waitForSelector('[data-act=retry]')
+    assert.equal(await page.evaluate(()=>relicCount()),id+1)
+    if(id<8){
+      assert.equal(await page.locator('[data-act=finale]').count(),0)
+      await page.click('[data-act=next]')
+    }
+  }
+  await page.click('[data-act=home]')
+  await page.click('[data-act=chronicle]')
+  await page.click('[data-act=finale]')
+  for(let id=0;id<3;id++){
+    await page.click('[data-route="'+id+'"]')
+    assert.equal(await page.locator('#warning').textContent(),await page.evaluate(i=>endings[i].warning,id))
+    assert.equal(await page.locator('#reflection .flooded').count(),[0,1,3][id])
+    await shot('gate-'+id)
+    await page.click('#release')
+    assert.equal(await page.evaluate(()=>journal.ending),id)
+    assert.equal(await page.evaluate(()=>panel.textContent.includes(reunion)),id!==0)
+    await page.evaluate(()=>Promise.all(panel.getAnimations({subtree:true}).map(a=>a.finished)))
+    await shot('ending-'+id)
+    await page.click('[data-act=finale]')
+  }
+  await page.reload()
+  assert.equal(await page.evaluate(()=>journal.ending),2)
   assert.deepEqual(errors,[])
-  console.log('Verified the palette, grayscale separation, controller switching, death lock, retries, Star and shrine.')
+  console.log('Verified the palette, grayscale separation, controller switching, death lock, retries, pools, shrines and all three outcomes.')
 }
 ;(async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true})

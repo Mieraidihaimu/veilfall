@@ -4,7 +4,7 @@ const read=f=>readFileSync('dist/'+f,'utf8')
 const url=(name,type)=>'data:'+type+';base64,'+readFileSync('dist/'+name).toString('base64')
 let page=read('index.html').replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+read('style.css')+'</style>')
   .replace(/<script src="([^"]+)"><\/script>/g,(_,file)=>'<script>'+read(file).replace(/\/\/# sourceMappingURL=.*/g,'').replace(/<\/script/gi,'<\\/script')+'\n</script>')
-for(const file of ['cinzel.woff2','eb-garamond.woff2','faces.jpg','faces2.jpg','realms.jpg','title.jpg','arena.jpg','choir.jpg','vault.jpg','hour.jpg','witnesses.jpg']){
+for(const file of ['cinzel.woff2','eb-garamond.woff2','faces.jpg','faces2.jpg','realms.jpg','title.jpg','arena.jpg','choir.jpg','gates.jpg','orchard.jpg','lowtown.jpg','hour.jpg','witnesses.jpg']){
   const uri=url(file,file.endsWith('.jpg')?'image/jpeg':'font/woff2')
   page=page.replaceAll(file,()=>uri)
 }

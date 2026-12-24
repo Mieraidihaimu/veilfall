@@ -68,17 +68,10 @@ function scenery(id,floor,pan){
   if(plateKey!==key){
     backdrop.canvas.width=width;backdrop.canvas.height=H+8
     backdrop.fillStyle='#070911';backdrop.fillRect(0,0,width,H+8)
-    const h=image.naturalHeight/(id===4||id===5?2:1)
+    const h=image.naturalHeight/([2,4,5,6,7,8].includes(id)?2:1)
     // Filter the painted source once, before indexing it to the native grid.
     backdrop.imageSmoothingQuality='high'
-    backdrop.save()
-    if(duskTints[id]){backdrop.translate(width,0);backdrop.scale(-1,1)}
-    backdrop.drawImage(image,0,id===5?h:0,image.naturalWidth,h,0,0,width,height)
-    if(duskTints[id]){
-      backdrop.globalCompositeOperation='color';backdrop.globalAlpha=.72
-      backdrop.fillStyle=duskTints[id];backdrop.fillRect(0,0,width,height)
-    }
-    backdrop.restore()
+    backdrop.drawImage(image,0,lowerPlate.includes(id)?h:0,image.naturalWidth,h,0,0,width,height)
     inkLayer(backdrop,true)
     plateKey=key
   }

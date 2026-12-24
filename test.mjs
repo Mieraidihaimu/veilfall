@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import vm from 'node:vm'
 const saves=new Map()
 const localStorage={getItem:key=>saves.get(key)??null,setItem:(key,value)=>saves.set(key,value)}
-const {newBattle,tick,roster,attacks,validBoss,takeSkill,hurt,guards,attributes,restartAt,bellX,trials,reversed,guardStats,nearbyBell,heroes}=vm.runInNewContext(readFileSync('dist/battle.js','utf8')+'\n;({newBattle,tick,roster,attacks,validBoss,takeSkill,hurt,guards,attributes,restartAt,bellX,trials,reversed,guardStats,nearbyBell,heroes})')
+const {newBattle,tick,roster,attacks,validBoss,takeSkill,hurt,guards,attributes,restartAt,poolX,inPool,reversed,guardStats,poolRadius,heroes}=vm.runInNewContext(readFileSync('dist/battle.js','utf8')+'\n;({newBattle,tick,roster,attacks,validBoss,takeSkill,hurt,guards,attributes,restartAt,poolX,inPool,reversed,guardStats,poolRadius,heroes})')
 const loadScores=()=>vm.runInNewContext(readFileSync('dist/scoreboard.js','utf8')+
   '\n;({recordFight,bossRecord,recordKey,fightTime})',{roster,validBoss,localStorage})
 const {recordFight,bossRecord,recordKey,fightTime}=loadScores()
@@ -361,6 +361,8 @@ story.remember(2,3)
 assert.equal(story.completeStory(),false)
 story.remember(4,3)
 story.remember(5,3)
+assert.equal(story.completeStory(),false)
+for(const id of [6,7,8])story.remember(id,3)
 assert.ok(story.completeStory())
 story.journal.ending=0
 story.saveJournal()
@@ -390,7 +392,7 @@ vm.runInContext(`
   assert.equal(grid.height,234)
   assert.equal(zoom,3)
   assert.equal(display.imageSmoothingEnabled,false)
-  for(const value of [...trials.map(t=>t[0]),...advice,...roster.map(r=>r.title),'○ □ × ◆']){
+  for(const value of [...vaults.map(v=>v[1]),...advice,...roster.map(r=>r.title),'○ □ × ◆']){
     for(const ch of lettering(value))assert.ok(glyphs[ch],ch)
   }
   for(const [width,height] of [[1280,720],[390,844]]){
@@ -415,35 +417,25 @@ vm.runInContext(`
 `,render)
 console.log('Rendered all paths, boss arrivals and phase changes at two aspect ratios.')
 
-// Solve each bell sequence using movement and combat input, including a reset.
+// Stillness in the right pool grants both heroes a memory. Moving resets it.
 assert.equal(roster.length,9)
 assert.equal(guards.length,12)
-assert.equal(trials.length,18)
+assert.equal(vm.runInContext('vaults.length',render),18)
 for(let id=0;id<roster.length;id++){
   const g=newBattle(2,id,true)
   for(const road of [1,2]){
     const p=g.players[0]
     assert.ok(g.end>3200)
     g.enemies.forEach(b=>b.hp=0)
-    function playNote(note){
-      const x=bellX(g,'ABC'.indexOf(note.toUpperCase()))
-      for(let i=0;i<1800&&Math.abs(x-p.x)>4;i++){
-        tick(g,[{move:Math.sign(x-p.x)},idle],1/60)
-      }
-      assert.ok(Math.abs(x-p.x)<5)
-      steps(g,60,note===note.toUpperCase()?'hit':'heavy')
-    }
-    const code=trials[g.trial][1]
-    playNote(code[0])
-    assert.equal(g.notes,1)
-    if(id===3){
-      steps(g,800)
-      assert.equal(g.notes,0)
-      playNote(code[0])
-    }
-    playNote(code[1]==='C'?'A':'C')
-    assert.equal(g.notes,0)
-    for(const note of code)playNote(note)
+    p.x=poolX(g,(g.fruit+1)%3)
+    steps(g,60)
+    assert.equal(g.stillTime,0)
+    p.x=poolX(g,g.fruit)
+    steps(g,30)
+    assert.ok(g.stillTime>0&&!g.solved)
+    tick(g,[{move:1},idle],1/60)
+    assert.equal(g.stillTime,0)
+    steps(g,60)
     assert.ok(g.solved)
     assert.ok(g.players.every(q=>q.finds.includes(g.trial)))
     for(let i=0;i<300&&!g.choosing;i++)tick(g,[{move:reversed(g)?-1:1},idle],1/60)
@@ -476,7 +468,7 @@ cliff.players[0].x=1390
 tick(cliff,[{move:1,action:'roll'}],1/60)
 steps(cliff,40)
 assert.equal(cliff.result,'loss')
-console.log('Verified all bell puzzles, both edges, shrine retries and six boss blessings.')
+console.log('Verified all reflection pools, both edges, shrine retries and nine boss blessings.')
 
 const profileStore=new Map()
 function loadHero(){
@@ -518,9 +510,9 @@ assert.deepEqual(Array.from(loadHero().hero.crowns),[0,2,5])
 console.log('Verified character progression, legacy saves, reload and stacking.')
 
 const lines=vm.runInNewContext(readFileSync('dist/lines.js','utf8')+';voiceFiles')
-assert.equal(Object.keys(lines).length,51)
+assert.equal(Object.keys(lines).length,4)
 for(const file of Object.values(lines))assert.ok(readFileSync('dist/'+file).length>1000)
-console.log('Verified 51 voice assets.')
+console.log('Verified retained boss voices.')
 
 // Intro damage and timing are local to chapter one.
 g=newBattle(1,0,true)
@@ -572,17 +564,17 @@ assert.deepEqual([patient.hp,patient.flasks],[42,3])
 steps(g,47,'heal')
 assert.deepEqual([patient.hp,patient.flasks],[90,2])
 g.enemies.forEach(b=>b.hp=0)
-g.notes=2
-patient.x=bellX(g,2)+147
-assert.equal(nearbyBell(g,patient),-1)
+patient.x=poolX(g,g.fruit)+poolRadius+1
+assert.equal(inPool(g,patient,g.fruit),false)
 patient.x--
-assert.equal(nearbyBell(g,patient),2)
-steps(g,30)
-steps(g,18,'hit')
+assert.equal(inPool(g,patient,g.fruit),true)
+steps(g,10)
+assert.equal(g.stillTime,0) // The flask animation is still playing.
+steps(g,65)
 assert.ok(g.solved)
-console.log('Verified opening balance, duel picks, interruption-safe flasks and the Star bell boundary.')
+console.log('Verified opening balance, duel picks, interruption-safe flasks and the pool boundary.')
 
-// Heroes change the numbers without touching the Bell Knight's.
+// Heroes change the numbers without touching the Knight's.
 const sheet=(id,build={})=>{const p=newBattle(1).players[0];Object.assign(p,{hero:id},build);return attributes(p)}
 assert.deepEqual([sheet(0).hit,sheet(0).heavy,sheet(0).reach,sheet(0).incoming],[39,87,0,1])
 assert.equal(sheet(1).heavy,111)
@@ -648,24 +640,23 @@ steps(duel,72);assert.equal(mark.hp,86)
 steps(duel,40);assert.equal(mark.hp,72)
 console.log('Verified five heroes, riposte, anchor and four new guards.')
 
-// The second act extends old journals. Its last ending needs every relic and
-// one hero's whole memory.
+// Carry over legacy victories, but never reuse an unrelated ending.
 function loadAct(store){
   return vm.runInNewContext(['battle','story'].map(n=>readFileSync('dist/'+n+'.js','utf8')).join('\n')+
-    '\n;({journal,remember,swear,oathPages,oaths,deeds,chapters,roads,roster,blessings,endings,completeStory,everyRelic,trueEnding,suggestedChapter,heroes})',
+    '\n;({journal,remember,swear,oathPages,oaths,deeds,chapters,roads,roster,blessings,endings,completeStory,suggestedChapter,heroes})',
     {localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)}})
 }
 const act=new Map([['veilfall.toll.v1',JSON.stringify({pages:[3,3,3,3,3,3],ending:1})]])
 let tale=loadAct(act)
-assert.equal(tale.journal.ending,1)
-assert.ok(tale.completeStory()&&!tale.everyRelic()&&!tale.trueEnding())
+assert.equal(tale.journal.ending,null)
+assert.ok(!tale.completeStory())
 assert.equal(tale.suggestedChapter(),6)
 assert.equal(tale.oathPages(0),3)
 for(const list of [tale.chapters,tale.roads,tale.blessings])assert.equal(list.length,tale.roster.length)
 assert.equal(tale.oaths.length,tale.heroes.length)
 for(const id of [6,7,8])tale.remember(id,3)
-assert.ok(tale.trueEnding())
-tale=loadAct(act);assert.ok(tale.trueEnding())
+assert.ok(tale.completeStory())
+tale=loadAct(act);assert.ok(tale.completeStory())
 const fresh=loadAct(new Map())
 assert.equal(fresh.swear(3,0),fresh.oaths[3].pages[0])
 assert.equal(fresh.swear(3,0),'')
