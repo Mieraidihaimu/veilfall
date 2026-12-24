@@ -1,4 +1,4 @@
-const battleThemes = ['eclipse', 'winter', 'eclipse', 'winter', 'winter', 'eclipse']
+const battleThemes = ['eclipse', 'winter', 'eclipse', 'winter', 'winter', 'eclipse', 'winter', 'eclipse', 'winter']
 const musicFiles = {
   eclipse: ['music/eclipse.mp3', 'music/eclipse-wrath.mp3'],
   winter: ['music/winter.mp3', 'music/winter-wrath.mp3']

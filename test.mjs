@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import vm from 'node:vm'
 const saves=new Map()
 const localStorage={getItem:key=>saves.get(key)??null,setItem:(key,value)=>saves.set(key,value)}
-const {newBattle,tick,roster,attacks,validBoss,takeSkill,hurt,guards,attributes,restartAt,bellX,trials,reversed,guardStats,nearbyBell}=vm.runInNewContext(readFileSync('dist/battle.js','utf8')+'\n;({newBattle,tick,roster,attacks,validBoss,takeSkill,hurt,guards,attributes,restartAt,bellX,trials,reversed,guardStats,nearbyBell})')
+const {newBattle,tick,roster,attacks,validBoss,takeSkill,hurt,guards,attributes,restartAt,bellX,trials,reversed,guardStats,nearbyBell,heroes}=vm.runInNewContext(readFileSync('dist/battle.js','utf8')+'\n;({newBattle,tick,roster,attacks,validBoss,takeSkill,hurt,guards,attributes,restartAt,bellX,trials,reversed,guardStats,nearbyBell,heroes})')
 const loadScores=()=>vm.runInNewContext(readFileSync('dist/scoreboard.js','utf8')+
   '\n;({recordFight,bossRecord,recordKey,fightTime})',{roster,validBoss,localStorage})
 const {recordFight,bossRecord,recordKey,fightTime}=loadScores()
@@ -38,8 +38,11 @@ Object.assign(g.boss,{x:p.x+100,a:'reap',wind:.89,t:.84})
 steps(g,6,'roll')
 assert.equal(p.hp,100)
 assert.equal(ally.hp,25)
-for(let id=0;id<roster.length;id++){
+// Second-act bosses are tuned for the six blessings earned before them.
+for(let id=0;id<roster.length;id++)for(let champion=0;champion<(id>5?heroes.length:1);champion++){
 g=newBattle(1,id)
+g.players[0].hero=champion
+if(id>5)g.players[0].crowns=[0,1,2,3,4,5]
 let secondPhase=false
 // Approach, dodge into committed attacks, retaliate during recovery.
 for(let i=0;!g.result&&i<60*180;i++){
@@ -47,8 +50,12 @@ for(let i=0;!g.result&&i<60*180;i++){
   const dist=Math.abs(b.x-p.x)
   const warning=attacks[b.a]&&b.wind>b.t
   let move=dist>112?Math.sign(b.x-p.x):0,action=''
+  const wave=id>5&&g.waves.find(w=>w.delay<=0&&(p.x-w.x)*w.dir>0&&(p.x-w.x)*w.dir<82)
   if(!p.a){
-    if(b.a==='dawn'&&b.phase===2&&b.t-b.wind>.3&&b.t-b.wind<.35){
+    if(wave){move=-wave.dir;action='roll'}
+    else if(id>5&&b.a==='riposte'&&warning&&b.wind-b.t>=.18)move=0
+    else if(id>5&&!warning&&p.hp<=62&&p.flasks&&!g.waves.length)action='heal'
+    else if(b.a==='dawn'&&b.phase===2&&b.t-b.wind>.3&&b.t-b.wind<.35){
       move=Math.sign(b.x-p.x);action='roll'
     }else if(warning&&b.a!=='dawn'&&b.wind-b.t<.18){move=Math.sign(b.x-p.x);action='roll'}
     else if(id===5&&!warning&&p.hp<=55&&p.flasks)action='heal'
@@ -59,10 +66,10 @@ for(let i=0;!g.result&&i<60*180;i++){
   if(g.boss.phase===2)secondPhase=true
 }
 assert.ok(secondPhase)
-console.log(roster[id].name,g.result,g.time.toFixed(1)+'s',g.boss.hp,'HP remaining')
+console.log(roster[id].name,heroes[champion].tag,g.result,g.time.toFixed(1)+'s',g.boss.hp,'HP remaining',g.players[0].hp,'HP left')
 assert.equal(g.result,'win')
-assert.equal(recordFight(g),true)
-assert.equal(bossRecord(id,false).wins,1)
+recordFight(g)
+assert.equal(bossRecord(id,false).wins,champion+1)
 }
 
 // Co-op ranks the whole team, independently of solo results.
@@ -98,6 +105,7 @@ for(let id=1;id<roster.length;id++){
   const battle=newBattle(2,id),b=battle.boss
   battle.time=4;b.cool=0;b.phase=2
   const [a,c]=battle.players
+  if(id>6)c.x=b.x-200
   steps(battle,1)
   assert.equal(b.a,roster[id].pattern[0])
   if(id===1){
@@ -113,6 +121,14 @@ for(let id=1;id<roster.length;id++){
     assert.equal(b.marks.length,6)
     steps(battle,53)
     assert.deepEqual([a.hp,c.hp],[71,71])
+  }else if(id===6){
+    steps(battle,68)
+    assert.equal(battle.waves.length,4)
+    assert.deepEqual(Array.from(battle.waves,w=>w.dir),[-1,1,-1,1])
+    steps(battle,200)
+    assert.equal(battle.waves.length,0)
+  }else if(id===7||id===8){
+    // Covered with their own fixtures below.
   }else if(id===5){
     a.x=b.x-120
     steps(battle,75)
@@ -365,7 +381,7 @@ const render=vm.createContext({
   innerWidth:1280,innerHeight:720,devicePixelRatio:1,Image:class{naturalWidth=1672;naturalHeight=940},
   addEventListener(){},speak(){},soundEffect(){},padActive:false,localStorage,assert
 })
-for(const script of ['battle','story','relics','pixels','draw','creatures']){
+for(const script of ['battle','story','relics','pixels','draw','creatures','champions']){
   vm.runInContext(readFileSync('dist/'+script+'.js','utf8'),render,{filename:script+'.js'})
 }
 vm.runInContext(`
@@ -400,9 +416,9 @@ vm.runInContext(`
 console.log('Rendered all paths, boss arrivals and phase changes at two aspect ratios.')
 
 // Solve each bell sequence using movement and combat input, including a reset.
-assert.equal(roster.length,6)
-assert.equal(guards.length,8)
-assert.equal(trials.length,12)
+assert.equal(roster.length,9)
+assert.equal(guards.length,12)
+assert.equal(trials.length,18)
 for(let id=0;id<roster.length;id++){
   const g=newBattle(2,id,true)
   for(const road of [1,2]){
@@ -565,3 +581,95 @@ steps(g,30)
 steps(g,18,'hit')
 assert.ok(g.solved)
 console.log('Verified opening balance, duel picks, interruption-safe flasks and the Star bell boundary.')
+
+// Heroes change the numbers without touching the Bell Knight's.
+const sheet=(id,build={})=>{const p=newBattle(1).players[0];Object.assign(p,{hero:id},build);return attributes(p)}
+assert.deepEqual([sheet(0).hit,sheet(0).heavy,sheet(0).reach,sheet(0).incoming],[39,87,0,1])
+assert.equal(sheet(1).heavy,111)
+assert.equal(sheet(2).incoming,.85)
+assert.ok(sheet(3).reach>50&&sheet(4).rollCost<sheet(0).rollCost)
+for(let id=0;id<heroes.length;id++){
+  const a=sheet(id,{known:[3],finds:[6,13]})
+  assert.ok(a.rollCost>=5&&Number.isInteger(a.hit)&&Number.isInteger(a.heavy))
+}
+function strike(id,setup={},foe={}){
+  const g=newBattle(1),p=g.players[0]
+  p.hero=id;Object.assign(p,setup);g.boss.x=p.x+120;Object.assign(g.boss,foe)
+  steps(g,14,'hit')
+  return g
+}
+assert.equal(900-strike(1).boss.hp,41)
+assert.equal(900-strike(1,{hp:30}).boss.hp,53)
+assert.ok(strike(2).boss.poise>strike(0).boss.poise)
+const far=newBattle(1);far.players[0].hero=3;far.boss.x=far.players[0].x+215
+steps(far,14,'hit');assert.ok(far.boss.hp<900)
+assert.ok(strike(3).players[0].st>strike(0).players[0].st)
+const dodge=(hero,t)=>{const g=newBattle(1,0,true),p=g.players[0];Object.assign(p,{hero,a:'roll',t});hurt(g,p,20,1);return p.echo}
+assert.deepEqual([dodge(0,.2),dodge(4,.2),dodge(4,.25)],[false,true,false])
+g=newBattle(1,0,true);g.players[0].hero=4;restartAt(g);assert.equal(g.players[0].hero,4)
+
+// Striking a riposte halves the blow and brings the counter forward.
+g=strike(0,{},{id:8,a:'riposte',t:.2,wind:1.35})
+assert.equal(900-g.boss.hp,20)
+assert.ok(g.boss.t>=1.1)
+// Each tide breaks at the middle without reaching the far half.
+for(const [x,hp] of [[690,100],[710,86]]){
+  g=newBattle(1,6);g.players[0].x=x
+  g.waves=[{x:760,dir:-1,delay:0,hits:[],end:700,damage:14}]
+  steps(g,20)
+  assert.equal(g.waves.length,0)
+  assert.equal(g.players[0].hp,hp)
+}
+// The anchor drags in anyone it catches, and a roll slips it.
+for(const rolling of [false,true]){
+  g=newBattle(1,7);g.time=4
+  Object.assign(g.boss,{a:'hook',t:1.11,wind:1.12,travel:0,x:800})
+  if(rolling)Object.assign(g.players[0],{a:'roll',t:.1,dir:-1})
+  steps(g,2)
+  assert.equal(g.players[0].hp,rolling?100:84)
+  assert.equal(Math.abs(g.boss.x-g.players[0].x)<110,!rolling)
+}
+// One guard of each new kind, alone with a stationary hero.
+function meet(kind,distance){
+  const g=newBattle(1,6,true),b=g.enemies[0],p=g.players[0]
+  g.enemies.splice(1);g.nextTrap=1e9
+  Object.assign(b,{kind,x:900,hp:guards[kind].hp,max:guards[kind].hp});p.x=900-distance
+  steps(g,1);assert.equal(b.a,guards[kind].cast)
+  return [g,b,p]
+}
+let [duel,foe,mark]=meet(8,400)
+steps(duel,72);assert.equal(mark.hp,76);assert.equal(foe.x,500)
+;[duel,foe,mark]=meet(9,100)
+steps(duel,66);assert.equal(mark.hp,74);assert.equal(foe.hp,0)
+;[duel,foe,mark]=meet(10,260)
+steps(duel,60);assert.equal(mark.hp,80);assert.equal(foe.x,750)
+;[duel,foe,mark]=meet(11,500)
+steps(duel,72);assert.equal(mark.hp,86)
+steps(duel,40);assert.equal(mark.hp,72)
+console.log('Verified five heroes, riposte, anchor and four new guards.')
+
+// The second act extends old journals. Its last ending needs every relic and
+// one hero's whole memory.
+function loadAct(store){
+  return vm.runInNewContext(['battle','story'].map(n=>readFileSync('dist/'+n+'.js','utf8')).join('\n')+
+    '\n;({journal,remember,swear,oathPages,oaths,deeds,chapters,roads,roster,blessings,endings,completeStory,everyRelic,trueEnding,suggestedChapter,heroes})',
+    {localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)}})
+}
+const act=new Map([['veilfall.toll.v1',JSON.stringify({pages:[3,3,3,3,3,3],ending:1})]])
+let tale=loadAct(act)
+assert.equal(tale.journal.ending,1)
+assert.ok(tale.completeStory()&&!tale.everyRelic()&&!tale.trueEnding())
+assert.equal(tale.suggestedChapter(),6)
+assert.equal(tale.oathPages(0),3)
+for(const list of [tale.chapters,tale.roads,tale.blessings])assert.equal(list.length,tale.roster.length)
+assert.equal(tale.oaths.length,tale.heroes.length)
+for(const id of [6,7,8])tale.remember(id,3)
+assert.ok(tale.trueEnding())
+tale=loadAct(act);assert.ok(tale.trueEnding())
+const fresh=loadAct(new Map())
+assert.equal(fresh.swear(3,0),fresh.oaths[3].pages[0])
+assert.equal(fresh.swear(3,0),'')
+assert.equal(fresh.swear(3,1),'')
+assert.equal(fresh.swear(3,2),fresh.oaths[3].pages[1])
+assert.equal(fresh.oathPages(0),0)
+console.log('Verified the second act, hero stories, old saves and the last ending.')
