@@ -413,6 +413,7 @@ function waveStep(g,dt){
     if(w.delay>0)continue
     w.x+=w.dir*388*dt
     g.players.forEach((p,i)=>{
+      if(w.end&&(w.end-p.x)*w.dir<0)return
       if(!w.hits.includes(i)&&Math.abs(p.x-w.x)<31){
         w.hits.push(i)
         hurt(g,p,w.damage??22,w.dir)

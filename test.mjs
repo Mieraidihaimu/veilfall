@@ -612,6 +612,14 @@ g=newBattle(1,0,true);g.players[0].hero=4;restartAt(g);assert.equal(g.players[0]
 g=strike(0,{},{id:8,a:'riposte',t:.2,wind:1.35})
 assert.equal(900-g.boss.hp,20)
 assert.ok(g.boss.t>=1.1)
+// Each tide breaks at the middle without reaching the far half.
+for(const [x,hp] of [[690,100],[710,86]]){
+  g=newBattle(1,6);g.players[0].x=x
+  g.waves=[{x:760,dir:-1,delay:0,hits:[],end:700,damage:14}]
+  steps(g,20)
+  assert.equal(g.waves.length,0)
+  assert.equal(g.players[0].hp,hp)
+}
 // The anchor drags in anyone it catches, and a roll slips it.
 for(const rolling of [false,true]){
   g=newBattle(1,7);g.time=4
