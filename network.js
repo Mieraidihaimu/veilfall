@@ -16,7 +16,7 @@ function sessionFor(host){
     if(session!==s)return
     disconnect()
     if(game){connectionLost();return}
-    show(host?'Host Game':'Join Game','<p>'+message+'</p>'+button('Try again',host?'host':'join')+button('Manual connection',host?'manualHost':'manualJoin',true))
+    show(host?'Summon':'Answer','<p>'+message+'</p>'+button('Again',host?'host':'join')+button('Manual bond',host?'manualHost':'manualJoin',true))
   }
   s.timeout=(ms,message)=>{
     clearTimeout(s.timer)
@@ -30,7 +30,7 @@ function sessionFor(host){
       s.timeout(12000,'Could not sync your ally’s hero. Check that both players have the new version.')
       send({type:'ready'})
     }else{
-      show('Connected',introduction()+'<p>You wear blue. Choose a hero while the host picks a chapter.</p>'+heroPicker())
+      show('Bound',introduction()+'<p>You wear ash-blue. Choose a hero while the host names the road.</p>'+heroPicker())
       wireHeroes(()=>session?.send?.({type:'profile',...profile()}))
       send({type:'profile',...profile()})
     }
@@ -56,7 +56,7 @@ function randomCode(){
   return Array.from(crypto.getRandomValues(new Uint8Array(6)),v=>alphabet[v%32]).join('')
 }
 function joinDialog(){
-  show('Join Game','<p>Enter the host’s six-character room code.</p><form id="joinForm"><input id="room" aria-label="Room code" placeholder="ABC123" maxlength="6" autocomplete="off" spellcheck="false" autofocus><button class="action">Join room</button></form><small id="status">Two players · Peer-to-peer</small>'+button('Manual connection','manualJoin',true))
+  show('Answer','<p>Enter the six-character summons.</p><form id="joinForm"><input id="room" aria-label="Summons" placeholder="ABC123" maxlength="6" autocomplete="off" spellcheck="false" autofocus><button class="action">Answer</button></form><small id="status">Two heroes · Direct bond</small>'+button('Manual bond','manualJoin',true))
   el('joinForm').onsubmit=e=>{
     e.preventDefault()
     const code=el('room').value.trim().toUpperCase()
@@ -66,8 +66,8 @@ function joinDialog(){
 }
 function room(host,code=randomCode()){
   let s=sessionFor(host)
-  const manual=button('Manual connection',host?'manualHost':'manualJoin',true)+(host&&location.protocol!=='file:'?'<a class="portable" href="Veilfall.html" download>Download a copy for your friend</a>':'')
-  show(host?'Host Game':'Join Game','<p id="status">'+(host?'Creating a room…':'Finding your host…')+'</p>'+manual)
+  const manual=button('Manual bond',host?'manualHost':'manualJoin',true)+(host&&location.protocol!=='file:'?'<a class="portable" href="Veilfall.html" download>Carry a copy for your ally</a>':'')
+  show(host?'Summon':'Answer','<p id="status">'+(host?'Opening a summons…':'Seeking the host…')+'</p>'+manual)
   if(!window.RTCPeerConnection){s.fail('This browser does not support WebRTC. Try Chrome or Safari.');return}
   const error='Room service unavailable. Try a manual connection to exchange invitations directly.'
   s.timeout(12000,error)
@@ -87,7 +87,7 @@ function room(host,code=randomCode()){
       if(session!==s)return
       clearTimeout(s.timer)
       if(host){
-        show('Host Game','<p>Ask one friend to choose Join Game and enter this code.</p><div id="roomCode" class="code">'+code+'</div>'+button('Copy code','copy')+'<small id="status">Waiting for a player… &nbsp; 1 / 2</small>'+manual)
+        show('Summon','<p>Give this summons to one ally. They must Answer.</p><div id="roomCode" class="code">'+code+'</div>'+button('Copy summons','copy')+'<small id="status">Awaiting an ally… &nbsp; 1 / 2</small>'+manual)
       }else attach(peer.connect('veilfall-v8-'+code,{reliable:true,serialization:'json'}))
     })
     peer.on('connection',link=>host?attach(link):link.close())

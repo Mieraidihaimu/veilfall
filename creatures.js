@@ -1,13 +1,13 @@
 // Local coordinates face right, with the ground at y = 0. The simulation
 // locks facing and spell positions at the start of each warning.
 function apparition(b,t,charge){
-  const witch=b.kind===2,light=witch?'#96fff1':'#f5d5ff',rim=witch?'#468b9e':'#c2a7ff'
+  const witch=b.kind===2,light=witch?'#8aa0a0':'#b0a8b4',rim=witch?'#4a6870':'#7a7080'
   const dark=witch?'#051423':'#200f38'
   const bob=sin(t*3+b.x*.01)*6-(b.a==='hurt'?-18:charge*12)
   c.translate(0,bob)
   if(!witch){
     c.globalAlpha=b.a==='haunt'&&b.t<.32?.27+2*b.t:.86
-    glow(0,-92,108,'#b47cffaf')
+    glow(0,-92,108,'#6a6070af')
   }
   for(let j=0;j<11;j++){
     const x=(j-5)*10,tip=x*1.12-23+13*sin(t*4+j*.91)
@@ -33,8 +33,8 @@ function apparition(b,t,charge){
     const x=52+charge*13,y=-137-charge*41
     path([31,-5,x,y],null,black,7);path([33,-5,x+2,y],null,brass,2)
     path([x+8,y-28,x-11,y-18,x-10,y,x+10,y+4,x-6,y+9,x-22,y-4,x-22,y-18],brass,black)
-    glow(x,y-10,31+charge*30,'#57ffe9cc')
-    oval(x,y-10,5+charge*6,5+charge*6,'#eaffff')
+    glow(x,y-10,31+charge*30,'#6a8888cc')
+    oval(x,y-10,5+charge*6,5+charge*6,'#c4d0d4')
     path([16,-110,25,-73,x-6,-89-charge*9],null,dark,15)
     oval(x-7,-89-charge*9,7,5,brass)
   }else{
@@ -55,7 +55,7 @@ function apparition(b,t,charge){
 }
 
 function ashDragon(b,t,charge){
-  const hide='#210f18',edge='#a2583e',fire='#ffb449'
+  const hide='#210f18',edge='#7a4a38',fire='#b09060'
   const walk=b.move?gait(b.step*.71):0
   const lift=sin(t*3)*4+charge*11
   // Tapered tail, back leg and the far wing.
@@ -94,18 +94,18 @@ function ashDragon(b,t,charge){
   c.rotate(.24-.33*charge)
   for(let i=0;i<3;i++){
     const x=-i*12,y=-24+i*17
-    path([x+20,y+13,x-40,y-12,x-85,y-43,x-47,y-4,x-7,y+24],gradient(x,y-42,x,y+19,'#ffe1a3',edge,hide),hide,2)
+    path([x+20,y+13,x-40,y-12,x-85,y-43,x-47,y-4,x-7,y+24],gradient(x,y-42,x,y+19,'#c8b48a',edge,hide),hide,2)
   }
   path([-24,-17,4,-35,35,-19,43,-7,78,-10,93,7,74,14,16,12,-11,25],gradient(0,-33,0,18,edge,hide,'#552021'),hide,3)
   path([0,-25,29,-11,13,-11,-2,-2,-25,0],hide,edge)
   path([6,-15,30,-10,17,-6],fire)
-  glow(20,-11,16,'#ff6703cc')
+  glow(20,-11,16,'#8a5030cc')
   oval(76,0,5,3,black)
   for(let i=0;i<6;i++)path([25+i*10,10,29+i*10,20+i%2*6,33+i*10,11],'#f3d4a4')
   c.save();c.translate(4,13);c.rotate(.09+charge*.5)
   path([-13,0,76,3,73,14,19,22],hide,edge,2)
   c.restore()
-  if(charge)glow(64,24,26+56*charge,'#ff9020ef')
+  if(charge)glow(64,24,26+56*charge,'#8a6030ef')
   c.restore()
 }
 
@@ -118,19 +118,19 @@ function drawCreature(b,t){
   oval(0,0,dragon?142:67,8,'#080515aa')
   if(casting&&age<.42){
     const marks=hex||b.a==='drop'?b.marks.map(x=>(x-b.x)*b.dir):[0]
-    const color=['','','#44ffdf','#a550ff','#ff5515','#ffc342','#ec6031','#beda40','#94aaca','#f8d383'][b.kind]
+      const color=['','','#6a8888','#7a7080','#8a5030','#b09060','#8a5040','#6a7864','#788088','#b89a68'][b.kind]
     for(const x of marks){
       const left=hex||b.kind>7?x-spec.reach:dragon?0:-28,right=x+spec.reach
       if(age<0){
         c.fillStyle=gradient(0,-118,0,0,color+'00',color+'de')
         c.fillRect(left,-118,right-left,122)
-        oval((left+right)*.5,-6,(right-left)*.5,12,null,'#fff5c9')
+        oval((left+right)*.5,-6,(right-left)*.5,12,null,'#d4c09a')
         if(hex)for(let i=0;i<4;i++)oval(x,-12-i*26-6*sin(t*7+i),spec.reach-i*18,10,null,'#deffffbc')
       }else{
         c.save();c.globalAlpha=1-age/.42
         for(let i=0;i<14;i++){
           const u=left+(right-left)*(i+.5)/14,h=60+88*(.5+.5*sin(i*21+t*24))
-          path([u-20,0,dragon?90:u+20,-h,dragon?109:u,-h-60,u+17,-4],gradient(0,0,0,-h,'#fff6b1',color,color+'35'))
+          path([u-20,0,dragon?90:u+20,-h,dragon?109:u,-h-60,u+17,-4],gradient(0,0,0,-h,'#d4c09a',color,color+'35'))
         }
         c.restore()
       }
@@ -143,7 +143,7 @@ function drawCreature(b,t){
   else if(b.kind===8)gargoyle(b,t,charge)
   else if(b.kind===9)wisp(b,t,charge)
   else apparition(b,t,charge)
-  if(b.flash>0)glow(0,-96,110,'#fff4dccc')
+  if(b.flash>0)glow(0,-96,110,'#8a3030aa')
   c.restore()
 }
 
@@ -155,9 +155,9 @@ function pinions(t,charge,scale){
     c.scale(scale*(1-j*.2),scale)
     for(let i=0;i<13;i++){
       const u=i/12,x=-134+76*u,y=-118+166*u+7*sin(t*4-i*.3)
-      const fill=gradient(x,y,-8,0,j?'#c9a870':'#fffbe3','#cba86d','#4d3540')
+      const fill=gradient(x,y,-8,0,j?'#8a7450':'#c8c0a8','#8a7450','#3a3030')
       path([0,0,-60,-66,x+21,y+27,x,y,x+4,y+26,-55+39*u,-6+i*2],fill,'#5e463c')
-      path([x,y,x+25,y+29,-16,-12],null,'#fff5d4ac',1.3)
+      path([x,y,x+25,y+29,-16,-12],null,'#c8b48aac',1.3)
     }
     path([0,0,-54,-65,-98,-68,-53,-75,-12,-46],metal(-56,50),brass,3)
     c.restore()
@@ -172,16 +172,16 @@ function griffin(b,t,q){
     segment(37*i,-41,d,-8,10)
     path([d-8,-14,d+8,-16,d+27,-4,d+33,8,d+18,0,d+13,9,d+5,2,d,8],brass,black)
   }
-  oval(-9,-53,65,35,gradient(0,-87,0,-19,'#f8c578','#8f4b21','#281214'),black)
+  oval(-9,-53,65,35,gradient(0,-87,0,-19,'#a08050','#6a4020','#281214'),black)
   c.save();c.translate(-4,-66);pinions(t*1.7,q,1.22);c.restore()
   c.translate(56+q*16,-95+q*20)
   for(let i=5;i>=0;i--){
     path([-39,-26+i*13,-7,-41+i*12,29,-19+i*11,12,23+i*8,-1,7+i*8,-31,24+i*8],
-      gradient(-40,0,24,0,'#765846','#fffbe6','#e0c297'),black)
+      gradient(-40,0,24,0,'#5a4638','#c8c0a8','#a09070'),black)
   }
-  path([10,-9,37,-5,49,5,45,23,34,9,7,8],gradient(0,-9,0,19,'#fff29e','#d7790f','#442007'),black,2)
+  path([10,-9,37,-5,49,5,45,23,34,9,7,8],gradient(0,-9,0,19,'#c8b48a','#8a6030','#442007'),black,2)
   path([-22,-22,19,-14,9,-4,-2,-7],black)
-  oval(6,-9,4,3,'#ffbf33')
+  oval(6,-9,4,3,'#b09060')
 }
 function minotaur(b,t,q){
   const walk=b.move?gait(b.step):0
@@ -199,32 +199,32 @@ function minotaur(b,t,q){
   c.translate(13,-79)
   for(const i of [-1,1]){
     c.save();c.scale(i,1)
-    path([9,-19,39,-33,48,-61,50,-31,34,-10,14,-1],gradient(26,-54,22,-4,'#fff8d3','#dfae6b','#633014'),black,2)
+    path([9,-19,39,-33,48,-61,50,-31,34,-10,14,-1],gradient(26,-54,22,-4,'#c8c0a8','#a08050','#4a2814'),black,2)
     c.restore()
   }
   path([-33,-23,-19,-36,18,-32,32,-17,22,8,29,25,5,35,-22,12],hide,black,2)
   path([-26,-22,10,-11,28,-20,14,-1,0,-4],black)
-  path([-14,-15,6,-9,0,-6],'#ffba44')
+  path([-14,-15,6,-9,0,-6],'#b09060')
   oval(15,16,19,10,'#1f1413',brass)
-  oval(19,27,7,8,null,'#ffd16b')
+  oval(19,27,7,8,null,'#b89a68')
 }
 function basilisk(b,t,q){
-  const scales=gradient(0,-112,0,0,'#b1d967','#1b6149','#041d1b')
+  const scales=gradient(0,-112,0,0,'#6a7864','#243028','#0c100e')
   for(let i=19;i>=0;i--){
     const x=28-i*12,y=-25-12*sin(t*3-i*.44)
-    oval(x,y,33-i,26-i,scales,'#142117')
+    oval(x,y,33-i,26-i,scales,'#121814')
     path([x-8,y-16,x-24,y-48+i*2,x+7,y-16],scales,brass)
   }
   for(let i=0;i<12;i++){
     const x=15-28*sin(i*.39)+q*i*1.5,y=-32-i*9+8*sin(t*3)
-    oval(x,y,36-i,25,scales,'#9dbf55')
-    path([x-19,y+4,x-54,y-22,x-21,y-13],scales,'#9dc757')
+    oval(x,y,36-i,25,scales,'#4c5c4a')
+    path([x-19,y+4,x-54,y-22,x-21,y-13],scales,'#6a7864')
     if(i===11)c.translate(x,y)
   }
-  for(let j=0;j<5;j++)path([-18,-9,-78+j*20,-57-22*sin(j*.75),15,-20],scales,'#d1e969',2)
+  for(let j=0;j<5;j++)path([-18,-9,-78+j*20,-57-22*sin(j*.75),15,-20],scales,'#8a9a78',2)
   path([-28,-23,10,-37,55,-11,70,11,32,5,8,29,-25,13],scales,black,2)
   path([9,-19,44,-9,14,-4],black)
-  oval(22,-12,5,5,'#eafe47')
-  glow(22,-12,19+q*62,'#beff1fca')
-  path([34,6,43,24,52,8],'#ffffe2')
+  oval(22,-12,5,5,'#8a9a68')
+  glow(22,-12,19+q*62,'#6a7864ca')
+  path([34,6,43,24,52,8],'#d4c09a')
 }
