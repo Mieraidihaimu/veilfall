@@ -2322,8 +2322,18 @@ function drawStatus(g,me,touch,floor){
     'A/D Move  J Hit  K Heavy  Space Roll  F Heal  Esc'
   const narrow=touch&&!portrait&&W<630
   const y=touch?(portrait?Math.round(H*.22):narrow?43:13):H-42
-  const x=narrow&&g.players.length===2?Math.round(W/2)+65:mid
-  const span=touch&&!portrait?W-(narrow? (g.players.length===2?190:16) :316):W-8
+  let x=narrow&&g.players.length===2?Math.round(W/2)+65:mid
+  let span=touch&&!portrait?W-(narrow? (g.players.length===2?190:16) :316):W-8
+  const cardsBottom=6+g.players.length*33-2
+  if(touch&&!portrait){
+    const bandTop=y-6,bandBottom=bandTop+33
+    if(bandTop<cardsBottom&&bandBottom>6){
+      const bandLeft=Math.max(x-span/2,cardRight+gap)
+      const bandRight=Math.min(W-4,x+span/2)
+      span=Math.max(48,bandRight-bandLeft)
+      x=bandLeft+span/2
+    }
+  }
   const line=(s,dy,ink=ivory)=>{
     if(measure(s)>span-4){
       const words=s.split(' ')
@@ -2348,11 +2358,16 @@ function drawStatus(g,me,touch,floor){
     line(hint,19,paper)
     if(!foe&&!g.solved&&!padActive&&!touch)line('Optional · '+vaults[g.trial][2],36)
     if(foe&&!touch&&W>=400){
-      const ax=mid-40
-      band(ax,6,101,27)
-      medallion(guardFace(foe.kind),ax+14,19,10)
-      textAt(guards[foe.kind].name,ax+30,17,7,ivory,'left')
-      meter(ax+30,21,65,4,foe.hp/foe.max,'#6e2422','#8e3430')
+      const enemyW=101
+      let ax=mid-40,ay=6
+      if(ax<cardRight+gap||ax+enemyW>W-6){
+        ax=6
+        ay=cardsBottom+4
+      }
+      band(ax,ay,enemyW,27)
+      medallion(guardFace(foe.kind),ax+14,ay+13,10)
+      textAt(guards[foe.kind].name,ax+30,ay+11,7,ivory,'left')
+      meter(ax+30,ay+15,65,4,foe.hp/foe.max,'#6e2422','#8e3430')
     }
   }else{
     const profile=roster[b.id],bw=Math.min(244,span-84),left=x-Math.floor(bw/2)
