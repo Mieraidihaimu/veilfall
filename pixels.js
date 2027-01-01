@@ -1,6 +1,6 @@
-// One logical pixel per 3.75 simulation units. Expand the overscan on
-// wide displays, and use whole device pixels even at fractional browser zoom.
-const grid={width:416,height:234,unit:3.75}
+// Finer logical grid than the old 16-bit plate. Expand overscan on wide
+// displays, and keep whole device pixels even at fractional browser zoom.
+const grid={width:640,height:360,unit:2.45}
 const canvas=document.getElementById('screen'),display=canvas.getContext('2d')
 function surface(){
   return document.createElement('canvas').getContext('2d',{willReadFrequently:true})
@@ -10,7 +10,7 @@ let c=scene,W,H,zoom,originX,originY,unit=grid.unit
 function resize(){
   const w=canvas.width=Math.round(innerWidth*devicePixelRatio)
   const h=canvas.height=Math.round(innerHeight*devicePixelRatio)
-  zoom=Math.max(1,Math.floor(Math.min(w/(w<h?320:grid.width),h/grid.height)))
+  zoom=Math.max(1,Math.floor(Math.min(w/(w<h?360:grid.width),h/grid.height)))
   W=Math.ceil(w/zoom);H=Math.ceil(h/zoom)
   originX=Math.floor((w-W*zoom)/2);originY=Math.floor((h-H*zoom)/2)
   display.imageSmoothingEnabled=false
@@ -21,15 +21,16 @@ function resize(){
 resize();addEventListener('resize',resize)
 
 // Each row is an eight-step ramp, from deep shadow to rim light.
+// Saturation stays low: ash, weathered metal, dried blood, fog, bone.
 const inks=[
-  '070911 101321 1b2031 2a3449 475872 728399 a4b5c1 e3edf1', // steel
-  '160e16 312128 573731 81533c b47c49 dca557 f8d383 fff1c2', // brass
-  '260e20 4d1226 7b1d2b b42d32 e64130 ff6946 ff9f71 ffd4ad', // crimson & fire
-  '081729 112d48 214564 30688a 4595b6 70cbe0 a1eff5 ebffff', // frost
-  '130f24 2c1d41 4b3061 704883 9863ad be92d5 dfb9ed ffe4fc', // dusk
-  '091a20 13342f 215346 34775a 53a975 8bda91 c4f597 eaffc5', // verdigris
-  '161726 25283d 3e425b 5a607b 7885a0 94aaca b4cce0 d6e8ea', // mist
-  '261828 452639 6f3b49 9c5559 c57b72 eaa285 f3c6a1 fffbee'  // dawn
+  '08090b 121418 1c2026 2a3038 454c56 6a727c 9aa2aa c8ced2', // steel
+  '120e0c 241c16 3a2e22 5a4630 7a6240 9a7e52 b89a68 d4c09a', // brass
+  '14080a 2a1012 4a1818 6e2422 8e3430 a84840 c07060 d8a090', // crimson & fire
+  '0a1014 121c24 1c2c38 2a4250 3e5c6a 5a7884 8aa0a8 c4d0d4', // frost
+  '100e12 1c1820 2c2630 443c48 5e5460 7a7080 a098a4 c8c2c8', // dusk
+  '0c100e 161c18 243028 364438 4c5c4a 6a7864 8e9a86 b8c0b0', // verdigris
+  '101214 1a1e22 282e34 3c444c 586068 788088 a0a8ae c8ced2', // mist
+  '14100e 241c18 3a2e26 564438 746050 94806a b8a48c d8ccb8'  // dawn
 ].join(' ').split(' ')
 const palette=inks.map(hex=>parseInt(hex,16))
 // Precompute nearest ink for RGB555. The hot loop only looks up a packed RGBA.
@@ -49,14 +50,37 @@ function inkLayer(layer,distant=false){
   for(let i=0,j=0;i<pixels.length;i++,j+=4){
     if(bytes[j+3]<112){pixels[i]=0;continue}
     let r=bytes[j],g=bytes[j+1],b=bytes[j+2]
-    if(distant){r=24+r*.77;g=27+g*.77;b=32+b*.77}
+    const l=.3*r+.5*g+.2*b
+    r=l+(r-l)*.62;g=l+(g-l)*.62;b=l+(b-l)*.62
+    if(distant){r=22+r*.72;g=22+g*.72;b=24+b*.72}
     pixels[i]=swatch[((r>>3)<<10)|((g>>3)<<5)|(b>>3)]
   }
   layer.putImageData(frame,0,0)
 }
-function present(layer,x=0,y=0){
+function gradePlate(layer,id=0){
+  const frame=layer.getImageData(0,0,layer.canvas.width,layer.canvas.height)
+  const bytes=frame.data
+  const sunlit=[4,5,6,7].includes(id)
+  const keep=sunlit?.2:.28,gain=sunlit?.58:.7,lift=sunlit?10:14,cap=sunlit?108:148
+  for(let j=0;j<bytes.length;j+=4){
+    if(bytes[j+3]<8)continue
+    let r=bytes[j],g=bytes[j+1],b=bytes[j+2]
+    const l=.3*r+.59*g+.11*b
+    r=l+(r-l)*keep;g=l+(g-l)*keep;b=l+(b-l)*keep
+    r=r*gain+lift;g=g*(gain-.02)+lift-1;b=b*(gain-.04)+lift
+    const luma=.3*r+.59*g+.11*b
+    if(luma>cap){const k=cap/luma;r*=k;g*=k;b*=k}
+    bytes[j]=Math.max(0,Math.min(255,r))
+    bytes[j+1]=Math.max(0,Math.min(255,g))
+    bytes[j+2]=Math.max(0,Math.min(255,b))
+  }
+  layer.putImageData(frame,0,0)
+}
+function present(layer,x=0,y=0,smooth=false){
   const image=layer.canvas
+  display.imageSmoothingEnabled=!!smooth
   display.drawImage(image,originX+Math.round(x*zoom),originY+Math.round(y*zoom),image.width*zoom,image.height*zoom)
+  display.imageSmoothingEnabled=false
 }
 let plateKey=''
 function scenery(id,floor,pan){
@@ -64,55 +88,46 @@ function scenery(id,floor,pan){
   const height=Math.ceil((floor+4)/ledges[id])
   const width=Math.max(W+44,Math.ceil(height*1.778))
   const key=[id,width,height,H].join('/')
-  if(!image.naturalWidth){display.fillStyle='#1b2031';display.fillRect(0,0,canvas.width,canvas.height);return}
+  if(!image.naturalWidth){display.fillStyle='#121418';display.fillRect(0,0,canvas.width,canvas.height);return}
   if(plateKey!==key){
     backdrop.canvas.width=width;backdrop.canvas.height=H+8
-    backdrop.fillStyle='#070911';backdrop.fillRect(0,0,width,H+8)
+    backdrop.fillStyle='#0a0b0d';backdrop.fillRect(0,0,width,H+8)
     const h=image.naturalHeight/([2,4,5,6,7,8].includes(id)?2:1)
-    // Filter the painted source once, before indexing it to the native grid.
+    backdrop.imageSmoothingEnabled=true
     backdrop.imageSmoothingQuality='high'
     backdrop.drawImage(image,0,lowerPlate.includes(id)?h:0,image.naturalWidth,h,0,0,width,height)
-    inkLayer(backdrop,true)
+    gradePlate(backdrop,id)
     plateKey=key
   }
-  present(backdrop,(W-width)/2+clamp(pan,(W-width)/2,(width-W)/2),-4)
+  present(backdrop,(W-width)/2+clamp(pan,(W-width)/2,(width-W)/2),-4,true)
 }
 
-// Seven-row bitmap font. Columns are stored top bit first, with a one-pixel gap.
-const glyphs={}
-function letters(chars,columns){
-  columns.split(' ').forEach((hex,i)=>glyphs[chars[i]]=hex.match(/../g).map(v=>parseInt(v,16)))
-}
-letters('ABCDEFGHIJKLMNOPQRSTUVWXYZ',
-  '3f4848483f 7f49494936 3e41414122 7f4141221c 7f49494941 7f48484840 3e4145492e 7f0808087f 417f41 0201417e 7f08142241 7f01010101 7f2010207f 7f1008047f 3e4141413e 7f48484830 3e4145423d 7f484c4a31 3149494946 40407f4040 7e0101017e 7c0201027c 7f0204027f 6314081463 6010081060 4345495161')
-letters('0123456789','3e4549513e 21417f0101 2345494931 2241494936 0c14247f04 7249494946 3e49494926 4047485060 3649494936 324949493e')
-letters(" .,:·/+-!?%[]'<>→←◆○□×“”", '0000 01 0102 14 08 030c3060 081c08 080808 7d 2040454830 6214081323 7f41 417f 60 081422 221408 08082a1c08 081c2a0808 081c3e1c08 1c22414141221c 7f41414141417f 2214081422 30603060 60306030')
-const glyph=ch=>glyphs[ch]||glyphs['?']
 function lettering(value){
   return String(value).toUpperCase().replaceAll('’',"'").replaceAll('−','-').replaceAll('‹','<').replaceAll('›','>')
 }
-function measure(value){
-  let width=0
-  for(const ch of lettering(value))width+=glyph(ch).length+1
-  return width-1
+function hudFont(size){
+  return '400 '+size+'px Cinzel, Garamond, serif'
 }
-function textAt(value,x,y,size,color='#fff1c2',align='center'){
+function measure(value){
+  overlay.font=hudFont(10)
+  overlay.letterSpacing='0.06em'
+  return overlay.measureText(lettering(value)).width
+}
+function textAt(value,x,y,size,color='#d4c09a',align='center'){
   const m=c.getTransform(),label=lettering(value)
-  const scale=m.a===1&&size>=14?2:1
-  const width=measure(label)*scale
+  const title=m.a===1&&size>=14
+  const px=title?Math.max(15,size+2):10
+  const width=(()=>{c.save();c.resetTransform();c.font=hudFont(px);c.letterSpacing=title?'0.12em':'0.06em';const w=c.measureText(label).width;c.restore();return w})()
   let left=Math.round(x*m.a+m.e-(align==='left'?0:align==='right'?width:width/2))
-  const top=Math.round(y*m.d+m.f)-7*scale
+  const top=Math.round(y*m.d+m.f)
   c.save();c.resetTransform()
-  for(const shadow of [1,0]){
-    let u=left
-    c.fillStyle=shadow?'#070911':color
-    for(const ch of label){
-      for(const bits of glyph(ch)){
-        for(let j=0;j<7;j++)if(bits&(64>>j))c.fillRect(u,top+j*scale+shadow,scale,scale)
-        u+=scale
-      }
-      u+=scale
-    }
-  }
+  c.font=hudFont(px)
+  c.letterSpacing=title?'0.12em':'0.06em'
+  c.textAlign='left'
+  c.textBaseline='alphabetic'
+  c.fillStyle='#07080acc'
+  c.fillText(label,left+1,top+1)
+  c.fillStyle=color
+  c.fillText(label,left,top)
   c.restore()
 }

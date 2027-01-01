@@ -201,7 +201,7 @@ function chronicle(id=suggestedChapter()){
     button(ending?'Revisit the Headgate':'Enter the Headgate','finale'):''
   const status=relicCount()+' / '+chapters.length+' chapters · '+(journalTemporary?'Progress lasts this session.':'Saved in this browser.')
   show('Chronicle',introduction()+'<div class="modes chapters">'+tabs+'</div><h3>'+chapter.number+' · '+chapter.title+'</h3><p>'+chapter.hook+'</p>'+entries+reward+'<small>'+status+'</small>'+end+
-    '<button class="'+(end?'sub':'action')+'" id="walk">Walk to '+roster[id].name+'</button>'+button('Main menu','home',true))
+    '<button class="'+(end?'sub':'action')+'" id="walk">Walk to '+roster[id].name+'</button>'+button('Return','home',true))
   panel.classList.add('journal')
   for(const b of panel.querySelectorAll('[data-chapter]'))b.onclick=()=>{
     chronicle(+b.dataset.chapter)

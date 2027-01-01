@@ -4,31 +4,31 @@ const actionTimes={hit:.43,heavy:.82,roll:.53,heal:1.08,hurt:.32}
 const costs={hit:18,heavy:34,roll:23,heal:0}
 const roster=[
   {name:'Veyr',title:'The Hollow King',arena:'The Shattered Span',rage:'Wrath of the Eclipse',hp:900,speed:135,
-    tint:'#ae310b',light:'#ff9448',pattern:['reap','crush','reap','dash','crush'],
+    tint:'#6e3420',light:'#b07048',pattern:['reap','crush','reap','dash','crush'],
     tip:'Roll through the sweeping blade, then strike during his long recovery.'},
   {name:'Iskra',title:'The Frost Seer',arena:'The Frozen Choir',rage:'Winter’s Mirror',hp:800,speed:160,
-    tint:'#025b92',light:'#80f7ff',pattern:['frost','reap','blink','frost','dash'],
+    tint:'#2a4250',light:'#8aa0a8',pattern:['frost','reap','blink','frost','dash'],
     tip:'Leave the glowing ice marks before they erupt. Watch where she reappears.'},
   {name:'Torven',title:'The Ash Titan',arena:'The Ember Vault',rage:'Heart of the Forge',hp:1100,speed:112,
-    tint:'#b33c0a',light:'#ff8535',pattern:['quake','crush','dash','quake','crush'],
+    tint:'#6e3420',light:'#b07048',pattern:['quake','crush','dash','quake','crush'],
     tip:'Get clear of the hammer and roll through the waves of fire. A second wave follows at half health.'},
   {name:'Nyx',title:'The Veil Reaper',arena:'The Violet Hour',rage:'Echo of Dusk',hp:970,speed:198,
-    tint:'#5e2184',light:'#de9dff',pattern:['blink','cleave','dash','blink','reap'],
+    tint:'#3a3040',light:'#9a8aa0',pattern:['blink','cleave','dash','blink','reap'],
     tip:'Turn with the Reaper after each vanish. Save stamina for a second cut in the final phase.'},
   {name:'Alder',title:'The Briar Lord',arena:'The Witness Tree',rage:'The Wild Hunt',hp:1320,speed:153,
-    tint:'#145736',light:'#aafd89',pattern:['roots','dash','cleave','roots','crush'],
+    tint:'#2a3828',light:'#8a9a78',pattern:['roots','dash','cleave','roots','crush'],
     tip:'Escape the thorns. In the hunt, the ground on either side of you blooms too.'},
   {name:'Solenne',title:'The Last Seraph',arena:'Crown of Dawn',rage:'Noon Eternal',hp:1580,speed:183,
-    tint:'#ac421c',light:'#ffe99d',pattern:['dawn','blink','reap','quake','dawn','dash'],
+    tint:'#6e4a30',light:'#c8b48a',pattern:['dawn','blink','reap','quake','dawn','dash'],
     tip:'Shelter inside the halo during Dawn. Roll through the fire that follows in phase two.'},
   {name:'Maelis',title:'The Drowned Abbess',arena:'The Sunken Cloister',rage:'Vespers Below',hp:1400,speed:142,
-    tint:'#0b5a5c',light:'#7cf0d2',pattern:['tide','reap','frost','tide','crush'],
+    tint:'#243838',light:'#8aa098',pattern:['tide','reap','frost','tide','crush'],
     tip:'The tide closes from both edges and breaks in the middle. Roll into the wave on your side.'},
   {name:'Grusk',title:'The Anchor Saint',arena:'The Chain Foundry',rage:'Every Link Remembers',hp:1720,speed:120,
-    tint:'#7a3b16',light:'#ffb35c',pattern:['hook','crush','quake','hook','cleave'],
+    tint:'#4a3020',light:'#b09060',pattern:['hook','crush','quake','hook','cleave'],
     tip:'Roll as the anchor lands or it drags you in. Keep stamina for the blow that follows.'},
   {name:'Evren',title:'Crown Engineer',arena:'The Headgate',rage:'Last Reserve',hp:1880,speed:188,
-    tint:'#4c2a6e',light:'#ffd9f2',pattern:['riposte','blink','cleave','riposte','dawn','dash'],
+    tint:'#3a3040',light:'#b8a8b0',pattern:['riposte','blink','cleave','riposte','dawn','dash'],
     tip:'Hold your blade while Evren waits in riposte. Strike once the counter has passed.'}
 ]
 function validBoss(id){return Number.isInteger(id)&&id>=0&&id<roster.length}
@@ -49,12 +49,12 @@ const attacks={
 }
 // The two shrine rows grant permanent, non-duplicating talents on the path.
 const skills=[
-  {name:'Frenzy',gain:'Strike damage +17',cost:'Heavy damage −22'},
+  {name:'Wrath',gain:'Strike damage +17',cost:'Heavy damage −22'},
   {name:'Sunder',gain:'Heavy damage +33',cost:'Heavy stamina cost +6'},
   {name:'Blood Pact',gain:'Recover 5 HP per enemy hit',cost:'One fewer flask'},
-  {name:'Fleetfoot',gain:'Roll stamina cost −11',cost:'Flask healing −16 HP'},
+  {name:'Light Step',gain:'Roll stamina cost −11',cost:'Flask healing −16 HP'},
   {name:'Ironhide',gain:'Damage taken −25% of base',cost:'Stamina recovery −7/s'},
-  {name:'Overdrive',gain:'Stamina recovery +15/s',cost:'Damage taken +20% of base'}
+  {name:'Second Wind',gain:'Stamina recovery +15/s',cost:'Damage taken +20% of base'}
 ]
 const guards=[
   {name:'Hollow',hp:78,speed:158,reach:123,wind:.78,damage:12},

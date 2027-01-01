@@ -91,7 +91,7 @@ function character(){
     '<h3>'+oath.title+'</h3><section class="oath">'+story+'</section>'+
     '<h3>Boss blessings</h3>'+spoils(p)+
     '<h3>Road memories · '+p.finds.length+' / '+vaults.length+'</h3><section class="keepsakes">'+treasures+'</section>'+
-    '<small>'+(temporaryHero?'Storage unavailable. Progress lasts this session.':'Saved on this device. Boss only grants one temporary talent.')+'</small>'+button('Back','close'))
+    '<small>'+(temporaryHero?'Storage unavailable. Progress lasts this session.':'Kept on this device. A duel grants one temporary talent.')+'</small>'+button('Back','close'))
   panel.classList.add('sheetPanel')
   wireHeroes(()=>{character();panel.querySelector('[data-hero="'+champion+'"]').focus()})
 }
@@ -109,7 +109,7 @@ function dialogue(){
   voicesOn=!voicesOn
   try{localStorage.setItem('veilfall.dialogue',voicesOn?'on':'off')}catch{}
   if(!voicesOn)stopLine()
-  el('dialogue').textContent='Dialogue · '+(voicesOn?'On':'Off')
+  el('dialogue').textContent='Voices · '+(voicesOn?'On':'Off')
 }
 function milestones(g,me){
   if(!g.path)return

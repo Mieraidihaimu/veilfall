@@ -52,10 +52,10 @@ function scoreboard(coop=!!game&&mode!=='solo',focusBoss=null,path=game?.path??t
   }).join('')
   const modes='<div class="modes"><button aria-pressed="'+!coop+'"><svg><use href="#solo"/></svg>Solo</button>'+
     '<button aria-pressed="'+coop+'"><svg><use href="#host"/></svg>Co-op</button></div>'
-  const routes='<div class="modes"><button aria-pressed="'+path+'">Path</button><button aria-pressed="'+!path+'">Boss only</button></div>'
-  const hint=records.some(r=>r.wins)?'Select a defeated boss to see your five fastest wins.':'Defeat a boss to set your first time.'
-  const local=sessionRecords.size?'Storage unavailable. New results may only last this session.':'Saved in this browser.'
-  show('Scoreboard',modes+routes+'<table class="standings"><thead><tr><th>Boss</th><th>Wins</th><th>Losses</th><th>Best time</th></tr></thead><tbody>'+
+  const routes='<div class="modes"><button aria-pressed="'+path+'">Path</button><button aria-pressed="'+!path+'">Duel</button></div>'
+  const hint=records.some(r=>r.wins)?'Choose a fallen foe to see the five swiftest victories.':'Fell a foe to mark the first time.'
+  const local=sessionRecords.size?'Storage unavailable. New results may only last this session.':'Kept in this browser.'
+  show('Records',modes+routes+'<table class="standings"><thead><tr><th>Boss</th><th>Wins</th><th>Losses</th><th>Best time</th></tr></thead><tbody>'+
     rows+'</tbody></table><small>'+hint+' '+local+'</small>'+button('Back','close'),game?checkSummary:home)
   panel.classList.add('scores')
   panel.querySelectorAll('canvas').forEach((node,id)=>portraitFor(node,id))
@@ -76,7 +76,7 @@ function scoreboard(coop=!!game&&mode!=='solo',focusBoss=null,path=game?.path??t
 function fastestWins(id,coop,top,path){
   const rows=top.map((run,i)=>'<tr><td>'+(i+1)+'</td><td>'+fightTime(run.time)+'</td><td>'+
     run.hp+'</td><td>'+run.flasks+'</td></tr>').join('')
-  show(roster[id].name,'<p>'+(coop?'Co-op':'Solo')+(path?' · Path':' · Boss only')+' · Fastest wins</p>'+
+  show(roster[id].name,'<p>'+(coop?'Co-op':'Solo')+(path?' · Path':' · Duel')+' · Fastest victories</p>'+
     '<table class="rankings"><thead><tr><th>Rank</th><th>Time</th><th>HP left</th><th>Flasks left</th></tr></thead><tbody>'+
     rows+'</tbody></table>'+(coop?'<small>HP and flasks include both players.</small>':'')+
     button('Back to scoreboard','close'),()=>scoreboard(coop,id,path))
